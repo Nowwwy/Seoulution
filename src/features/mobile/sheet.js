@@ -17,16 +17,28 @@ export function mountSheet(screen, view) {
   if (!screen) return () => {};
   const bounds=screen.classList.contains('guidance-mode')?guidanceSheetBounds:sheetBounds;
   const sheet = screen.querySelector('.route-sheet'), handle = screen.querySelector('.sheet-handle');
-  let drag = null, moved = false, height = screen.clientHeight, frame;
+  let drag = null, moved = false, height = screen.clientHeight, frame, contentMax = 0, disposed = false;
   const update = value => {
-    view.sheetHeight = Math.max(bounds(height).min,Math.min(bounds(height).max,value));
+    view.sheetHeight = Math.max(bounds(height).min,Math.min(Math.max(bounds(height).max,contentMax),value));
     // CSSOM property updates are compatible with the application's strict CSP.
     screen.style.setProperty('--sheet-height', `${view.sheetHeight}px`);
-    const { min, max } = bounds(height);
+    const { min } = bounds(height), max=Math.max(bounds(height).max,contentMax);
     handle.setAttribute('aria-valuenow', Math.round(view.sheetHeight));
     handle.setAttribute('aria-valuemin', Math.round(min)); handle.setAttribute('aria-valuemax', Math.round(max));
     screen.classList.toggle('sheet-collapsed', view.sheetHeight < 210);
     screen.classList.toggle('sheet-expanded', view.sheetHeight > bounds(height).base + 40);
+  };
+  const fitContent = () => {
+    if(disposed || drag || !screen.classList.contains('guidance-mode') || view.sheetHeight<210)return;
+    const content=screen.querySelector('.sheet-content');
+    if(!content?.querySelector('.active-guidance'))return;
+    const overflow=Math.max(0,content.scrollHeight-content.clientHeight);
+    if(overflow<2)return;
+    const needed=Math.ceil(view.sheetHeight+overflow+2);
+    contentMax=Math.max(bounds(height).max,Math.min(height-160,needed));
+    if(view.sheetHeight>=contentMax)return;
+    screen.classList.add('sheet-dragging');update(Math.min(needed,contentMax));
+    sheet.getBoundingClientRect();screen.classList.remove('sheet-dragging');
   };
   const down = event => {
     drag = { y: event.clientY, start: sheet.getBoundingClientRect().height };
@@ -42,7 +54,7 @@ export function mountSheet(screen, view) {
     if (!drag) return;
     drag = null; screen.classList.remove('sheet-dragging');
     const limits = bounds(height), snaps = [limits.min,limits.base,limits.max];
-    update(snaps.reduce((a,b) => Math.abs(b-view.sheetHeight) < Math.abs(a-view.sheetHeight) ? b : a));
+    update(snaps.reduce((a,b) => Math.abs(b-view.sheetHeight) < Math.abs(a-view.sheetHeight) ? b : a));fitContent();
   };
   const click = () => {
     if (moved) { moved = false; return; }
@@ -55,15 +67,19 @@ export function mountSheet(screen, view) {
   const resize = new ResizeObserver(() => {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const old = height; height = screen.clientHeight;
-      update(!view.sheetHeight || Math.abs(view.sheetHeight-bounds(old).base) < 2 ? bounds(height).base : view.sheetHeight);
+      const old = height; height = screen.clientHeight;contentMax=0;
+      update(!view.sheetHeight || Math.abs(view.sheetHeight-bounds(old).base) < 2 ? bounds(height).base : view.sheetHeight);fitContent();
     });
   });
   // Mount directly at the saved height; language changes must not animate from CSS defaults.
   screen.classList.add('sheet-dragging');
   update(view.sheetHeight || bounds(height).base);
-  sheet.getBoundingClientRect();
+  sheet.getBoundingClientRect();fitContent();
   screen.classList.remove('sheet-dragging');
   handle.addEventListener('pointerdown',down); handle.addEventListener('pointermove',move); handle.addEventListener('pointerup',up); handle.addEventListener('pointercancel',up); handle.addEventListener('click',click); handle.addEventListener('keydown',keydown); resize.observe(screen);
-  return () => { resize.disconnect(); cancelAnimationFrame(frame); handle.removeEventListener('pointerdown',down); handle.removeEventListener('pointermove',move); handle.removeEventListener('pointerup',up); handle.removeEventListener('pointercancel',up); handle.removeEventListener('click',click); handle.removeEventListener('keydown',keydown); };
+  const contentResize=new ResizeObserver(fitContent);
+  const measured=screen.querySelector('.active-guidance');if(measured)contentResize.observe(measured);
+  screen.querySelectorAll('.guidance-locations,.color-route-launcher').forEach(node=>contentResize.observe(node));
+  document.fonts?.ready.then(()=>{if(!disposed)fitContent();});
+  return () => { disposed=true;contentResize.disconnect();resize.disconnect(); cancelAnimationFrame(frame); handle.removeEventListener('pointerdown',down); handle.removeEventListener('pointermove',move); handle.removeEventListener('pointerup',up); handle.removeEventListener('pointercancel',up); handle.removeEventListener('click',click); handle.removeEventListener('keydown',keydown); };
 }

@@ -439,3 +439,10 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
  .phone-shell .guidance-body:has(.route-toolbar) .sector-current .place-name {font-size:9px;}
  .phone-shell .guidance-body:has(.route-toolbar) .sector-current .location-source {font-size:8px;}
 }
+/* Never let flex shrink the location text through the route preview. */
+.phone-shell .sector-card .guidance-locations {flex:0 0 auto;min-height:max-content;}
+.phone-shell .sector-card {min-height:max-content;flex-shrink:0;}
+.phone-shell .sector-card > * {flex-shrink:0;}
+.phone-shell .guidance-mode .active-guidance {min-height:max-content;}
+.phone-shell .guidance-mode .sheet-content {overflow-y:auto;}
+.phone-shell .sector-card .color-route-launcher {margin-top:6px;}

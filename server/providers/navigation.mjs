@@ -38,15 +38,16 @@ export async function stationPlaces(query, language) {
 export function mobileRoute(plan, input) {
   const start = place('origin',input.origin,xy(plan.origin));
   const destination = place('destination',input.destination,xy(plan.destination.coordinate));
+  const boardings=plan.legs.map(leg=>leg.mode==='WALK'?null:
+    place(leg.legId+':from',leg.startName || leg.stations?.[0]?.name,xy(leg.start ?? leg.stations?.[0]?.coordinate)));
   const steps = [];
   for (const [i,leg] of plan.legs.entries()) {
     const ride = leg.mode !== 'WALK';
     const transfer = !ride && i > 0 && i < plan.legs.length-1;
-    if (!ride && !leg.distanceMeters && !transfer) continue;
-    const from = ride ? place(leg.legId+':from',leg.startName || leg.stations[0]?.name,xy(leg.start ?? leg.stations[0]?.coordinate)) : steps.at(-1)?.to || start;
-    const next = plan.legs[i+1];
-    const to = ride ? place(leg.legId+':to',leg.endName || leg.stations.at(-1)?.name,xy(leg.end ?? leg.stations.at(-1)?.coordinate)) :
-      next?.startName ? place(next.legId+':from',next.startName,xy(next.start)) : destination;
+    if (!ride && !leg.distanceMeters && !leg.sectionMinutes && !transfer) continue;
+    const from = ride ? boardings[i] : steps.at(-1)?.to || start;
+    const to = ride ? place(leg.legId+':to',leg.endName || leg.stations?.at(-1)?.name,xy(leg.end ?? leg.stations?.at(-1)?.coordinate)) :
+      boardings[i+1] || destination;
     const parts = leg.geometry?.type==='LineString' ? [leg.geometry.coordinates] : leg.geometry?.coordinates || [];
     const {color,label} = legStyle(leg);
     const step = {id:leg.legId, kind:ride?'ride':transfer?'transfer':'walk', from,to,color,

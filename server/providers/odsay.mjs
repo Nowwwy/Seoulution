@@ -204,9 +204,11 @@ export function normalizePath(path, input) {
     const minutes = num(sub.sectionTime);
     const between = rides.some(r => r.index < index) && nextRide;
     if (meters === 0 && !between) continue; // 출발·도착 지점의 0m 도보는 생략
-    steps.push(meters === 0
-      ? { id: `step-${index}`, kind: 'transfer', from: previous, to, title: TEXT.transferTitle, instruction: TEXT.transferInstruction(nextRide.startName), geometry: null, geometryStatus: 'UNAVAILABLE' }
-      : { id: `step-${index}`, kind: 'walk', from: previous, to, title: TEXT.walkTitle(meters), instruction: TEXT.walkInstruction(nextRide ? nextRide.startName : input.destination, minutes), geometry: null, geometryStatus: 'UNAVAILABLE' });
+    const transfer=meters===0 && between;
+    steps.push({id:`step-${index}`,kind:transfer?'transfer':'walk',from:previous,to,
+      title:transfer?TEXT.transferTitle:TEXT.walkTitle(meters),
+      instruction:transfer?TEXT.transferInstruction(nextRide.startName):TEXT.walkInstruction(to.name.ko,minutes),
+      distanceMeters:meters,durationMinutes:minutes ?? undefined,geometry:null,geometryStatus:'UNAVAILABLE'});
     previous = to;
   }
   steps.push({ id: 'arrive', kind: 'arrive', from: destination, to: destination, title: TEXT.arriveTitle(input.destination), instruction: TEXT.arriveInstruction, geometry: null, geometryStatus: 'UNAVAILABLE' });

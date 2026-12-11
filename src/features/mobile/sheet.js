@@ -16,7 +16,7 @@ export function guidanceSheetBounds(height) {
 export function mountSheet(screen, view) {
   if (!screen) return () => {};
   const bounds=screen.classList.contains('guidance-mode')?guidanceSheetBounds:sheetBounds;
-  const plannerResults=screen.querySelector('.inline-results:not([hidden]),.planner-recommendations');
+  let plannerResults;
   const sheet = screen.querySelector('.route-sheet'), handle = screen.querySelector('.sheet-handle');
   let drag = null, moved = false, height = screen.clientHeight, frame, contentMax = 0, disposed = false;
   const update = value => {
@@ -75,11 +75,16 @@ export function mountSheet(screen, view) {
   // Mount directly at the saved height; language changes must not animate from CSS defaults.
   screen.classList.add('sheet-dragging');
   update(view.sheetHeight || bounds(height).base);
-  if(plannerResults) {
-    const content=screen.querySelector('.sheet-content');
-    const needed=Math.ceil(content.scrollHeight+handle.getBoundingClientRect().height+8);
-    update(Math.max(bounds(height).base,needed));
-  }
+  const fitPlanner = () => {
+    const wasOpen = Boolean(plannerResults);
+    plannerResults=screen.querySelector('.inline-results:not([hidden]),.planner-recommendations');
+    if(plannerResults) {
+      const content=screen.querySelector('.sheet-content');
+      const needed=Math.ceil(content.scrollHeight+handle.getBoundingClientRect().height+8);
+      update(Math.max(bounds(height).base,needed));
+    } else if(wasOpen) update(bounds(height).base);
+  };
+  fitPlanner();
   sheet.getBoundingClientRect();fitContent();
   screen.classList.remove('sheet-dragging');
   handle.addEventListener('pointerdown',down); handle.addEventListener('pointermove',move); handle.addEventListener('pointerup',up); handle.addEventListener('pointercancel',up); handle.addEventListener('click',click); handle.addEventListener('keydown',keydown); resize.observe(screen);
@@ -87,5 +92,7 @@ export function mountSheet(screen, view) {
   const measured=screen.querySelector('.active-guidance');if(measured)contentResize.observe(measured);
   screen.querySelectorAll('.guidance-locations,.color-route-launcher').forEach(node=>contentResize.observe(node));
   document.fonts?.ready.then(()=>{if(!disposed)fitContent();});
-  return () => { disposed=true;contentResize.disconnect();resize.disconnect(); cancelAnimationFrame(frame); handle.removeEventListener('pointerdown',down); handle.removeEventListener('pointermove',move); handle.removeEventListener('pointerup',up); handle.removeEventListener('pointercancel',up); handle.removeEventListener('click',click); handle.removeEventListener('keydown',keydown); };
+  const cleanup = () => { disposed=true;contentResize.disconnect();resize.disconnect(); cancelAnimationFrame(frame); handle.removeEventListener('pointerdown',down); handle.removeEventListener('pointermove',move); handle.removeEventListener('pointerup',up); handle.removeEventListener('pointercancel',up); handle.removeEventListener('click',click); handle.removeEventListener('keydown',keydown); };
+  cleanup.fitPlanner = fitPlanner;
+  return cleanup;
 }

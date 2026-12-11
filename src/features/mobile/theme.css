@@ -387,6 +387,8 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .planner-candidates button {position:relative;width:100%;min-height:72px;display:grid;grid-template-columns:1fr 24px;gap:4px;text-align:left;padding:10px 12px;border:1px solid #DDE1E6;border-radius:12px;background:#F5F6F7;color:#11151C;}
 .planner-candidates button strong {font-size:18px;}
 .planner-candidates button span,.planner-candidates button small {grid-column:1;font-size:12px;line-height:1.4;overflow-wrap:anywhere;}
+.candidate-walk {color:#495461;}
+.candidate-walk > svg {vertical-align:-2px;margin-inline-end:3px;}
 .planner-candidates button > svg {grid-column:2;grid-row:1/4;align-self:center;}
 .planner-recommendations > button {min-height:44px;border-radius:10px;font-size:13px;}
 
@@ -470,6 +472,14 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .phone-shell .paired-locations .place-name strong {display:block;line-height:1.35;white-space:normal;overflow-wrap:anywhere;-webkit-line-clamp:unset;}
 .phone-shell .paired-locations .place-name small {font-size:11px;line-height:1.4;overflow-wrap:anywhere;}
 .phone-shell .paired-locations .location-kind {font-size:11px;line-height:1.4;}
+.walk-facts {display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin:4px 0 0;font-size:12px;font-weight:650;color:#303941;}
+.walk-facts small,.paired-locations .alight-place > small {font-size:11px;line-height:1.4;color:#495461;overflow-wrap:anywhere;}
+.navigation-pin-label {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:5px;padding:2px 5px;border-radius:5px;background:white;color:#11151C;white-space:nowrap;font:600 11px/1.4 system-ui;box-shadow:0 1px 4px #0003;}
+.navigation-pin {position:relative;}
+.walk-map-target .navigation-pin-label {bottom:auto;top:100%;margin:5px 0 0;}
+.map-overlays .journey-map-position circle {fill:#11151C;}
+.map-overlays .walk-map-target circle {fill:#176852;}
+.map-overlays text {font:650 11px system-ui;fill:#11151C;stroke:white;stroke-width:3px;paint-order:stroke;stroke-linejoin:round;}
 @media(max-width:360px) {.phone-shell .paired-locations .place-name {font-size:16px;}.phone-shell .paired-locations .place-name small {font-size:10px;}}
 .map-gps-status {position:absolute;left:12px;right:12px;bottom:45px;z-index:3;pointer-events:none;background:#fffffff2;color:#59636F;border-radius:8px;padding:6px 8px;font-size:11px;line-height:1.4;}
 .map-gps-status[hidden] {display:none;}

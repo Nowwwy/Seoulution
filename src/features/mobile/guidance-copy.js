@@ -1,4 +1,13 @@
+import {localized} from '../../shared/contracts.js';
 const rows = {
+  subwayService:['지하철 {line}','Subway {line}','地下鉄{line}','地铁{line}'],
+  busService:['{line}번 버스','Bus {line}','{line}番バス','{line}路公交车'],
+  walkFrom:['도보 출발','Walk from','徒歩の出発地','步行起点'],
+  walkBoard:['걸어서 탑승할 곳','Walk to board','徒歩で乗車地点へ','步行至乘车点'],
+  walkEnd:['걸어서 갈 곳','Walk to','徒歩の目的地','步行目的地'],
+  walking:['도보 이동','Walk','徒歩移動','步行'],
+  walkGapHint:['상세 보행로 미제공','Walking path unavailable','詳細な徒歩経路なし','暂无详细步行路线'],
+  progressPin:['안내 위치','Journey position','案内位置','导航位置'],
   alightPosition:['하차 위치','Alighting location','降車位置','下车位置'],
   currentPosition:['현재 위치','Current location','現在地','当前位置'],nextPosition:['다음 위치','Next location','次の場所','下一位置'],nextStation:['다음 역','Next station','次の駅','下一站'],nextBusStop:['다음 정류장','Next bus stop','次の停留所','下一站'],nextTransfer:['다음 환승 위치','Transfer location','乗り換え先','换乘位置'],nextWalk:['다음 도보 위치','Walk to','徒歩の目的地','步行目的地'],
   sourceRoute:['안내 경로 기준','Based on the planned route','予定経路に基づく位置','根据计划路线'],sourceSign:['표지에서 확인','Confirmed from a sign','案内表示で確認','已通过标志确认'],displayChecked:['전광판의 다음 역 확인','Next station checked on display','表示の次の駅を確認','已核对显示屏下一站'],
@@ -31,4 +40,11 @@ export const guidanceDictionaries=Object.fromEntries(['ko','en','ja','zh'].map((
 export function guidanceText(language,key,values={}) {
   if (key==='lineSubway' && values.line && !/^\d+$/.test(values.line)) return String(values.line);
   return (guidanceDictionaries[language]?.[key] || guidanceDictionaries.ko[key] || key).replace(/\{(\w+)\}/g,(_,k)=>values[k] ?? '');
+}
+export function transitLabel(step,language) {
+  const line=String(step.line || '').trim();
+  if(!line) return localized(step.title,language);
+  if(step.transport==='bus' || step.mode==='BUS') return guidanceText(language,'busService',{line});
+  const numbered=line.match(/^(?:수도권\s*)?(\d+)(?:호선)?$/);
+  return guidanceText(language,'subwayService',{line:numbered?guidanceText(language,'lineSubway',{line:numbered[1]}):line});
 }

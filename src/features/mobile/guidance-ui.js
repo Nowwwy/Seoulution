@@ -4,7 +4,9 @@ import { sectorText } from './sector-copy.js';
 import { itineraryText, guidanceMilestone } from './itinerary.js';
 import { escapeHTML as e, icon } from './html.js';
 import { t } from './i18n.js';
-import { localized } from '../../shared/contracts.js';
+import {transitLabel} from './guidance-copy.js';
+import {readableAddress} from '../../shared/search-intent.js';
+import { hasGeometry, localized } from '../../shared/contracts.js';
 import { currentStep, guidanceLocations, remainingMinutes } from '../../shared/guidance.js';
 
 export function placeName(place,language,cls='') {
@@ -16,16 +18,28 @@ export function destinationCard(state) {
   const destination=state.route.steps.at(-1).to, minutes=remainingMinutes(state);
   return `<div class="destination-card"><div class="destination-label"><span>${e(t(state.language,'destination'))}</span>${renderJourneyProgress(state)}</div>${placeName(destination,state.language)}<span class="remaining-time"><strong>${minutes===null?'—':minutes}</strong><span>${e(t(state.language,minutes===null?'etaUnavailable':'minutesLeft'))}</span></span></div>`;
 }
-export function guidancePanel(state,config,ui={}) {
+function walkingLocations(state,step,draft) {
+  const language=state.language, next=state.route.steps[state.stepIndex+1];
+  const tr=key=>e(t(language,key));
+  const nextRide=next?.kind==='ride'?next:null;
+  const metrics=[];
+  if(Number.isFinite(step.distanceMeters) && step.distanceMeters>0) metrics.push(new Intl.NumberFormat(language,{style:'unit',unit:'meter',unitDisplay:'short'}).format(Math.round(step.distanceMeters)));
+  if(Number.isFinite(step.durationMinutes) && step.durationMinutes>0) metrics.push(new Intl.NumberFormat(language,{style:'unit',unit:'minute',unitDisplay:'short'}).format(step.durationMinutes));
+  const address=readableAddress(step.to.address || (draft.destinationPlace?.coordinates?.every((n,i)=>n===step.to.coordinates[i]) ? draft.destinationPlace.address : ''));
+  return `<div class="guidance-locations paired-locations"><div class="current-place"><span class="location-kind">${tr('walkFrom')}</span>${placeName(step.from,language)}</div><div class="alight-place"><span class="location-kind">${tr(nextRide?'walkBoard':'walkEnd')}</span>${placeName(step.to,language)}${nextRide?`<small>${e(transitLabel(nextRide,language))}</small>`:''}${address?`<small>${e(address)}</small>`:''}</div></div>
+    <p class="walk-facts">${icon('walk',15)}${e([t(language,'walking'),...metrics].join(' · '))}${!hasGeometry(step) && step.kind==='walk'?`<small>${tr('walkGapHint')}</small>`:''}</p>`;
+}
+export function guidancePanel(state,config,ui={},draft={}) {
   const actual=currentStep(state), focus=Number.isInteger(state.timelineFocusIndex)?state.timelineFocusIndex:state.stepIndex;
   const preview=focus!==state.stepIndex,step=state.route.steps[focus] || actual;
   const shown={...state,stepIndex:focus},milestone=guidanceMilestone(shown),places=guidanceLocations(state);
   const tr=key=>e(t(state.language,key)),copy=key=>e(sectorText(state.language,key));
   const action=sectorAction(state), swipe=['complete','finish'].includes(action.action) && !preview;
-  const title=state.journeyComplete?sectorText(state.language,'finish'):localized(step.title,state.language);
+  const onFoot=['walk','transfer'].includes(actual.kind);
+  const title=state.journeyComplete?sectorText(state.language,'finish'):!preview && actual.kind==='walk'?t(state.language,'walking'):localized(step.title,state.language);
   return `<section class="active-guidance"><div class="guidance-step"><span>${state.journeyComplete?state.route.steps.length:focus+1} / ${state.route.steps.length}</span><h1>${e(title)}</h1>${config.mode==='demo'?`<span class="route-demo-label">${tr('routeExample')}</span>`:''}</div>
     <article class="sector-card ${state.journeyComplete?'is-complete':''}" data-swipe-enabled="${swipe}" aria-label="${e(title)}">
-    ${state.journeyComplete?`<div class="sector-arrival-check">${icon('check',27)}</div><p class="sector-arrival-copy">${copy('arrived')}</p>${placeName(state.route.steps.at(-1).to,state.language)}`:`${preview?`<p class="sector-preview">${icon('locate',13)}${copy('preview')}</p>`:''}<div class="guidance-locations paired-locations"><div class="current-place"><span class="location-kind">${tr('currentPosition')}</span>${placeName(places.current,state.language)}</div><div class="alight-place"><span class="location-kind">${tr(actual.kind==='ride'?'alightPosition':milestone.label)}</span>${placeName(actual.kind==='ride'?actual.to:milestone.place,state.language)}</div></div>${preview?`<p class="sector-swipe-hint"><button data-action="focus-current">${copy('current')}</button></p>`:''}${renderMiniRoute(state)}`}
+    ${state.journeyComplete?`<div class="sector-arrival-check">${icon('check',27)}</div><p class="sector-arrival-copy">${copy('arrived')}</p>${placeName(state.route.steps.at(-1).to,state.language)}`:`${preview?`<p class="sector-preview">${icon('locate',13)}${copy('preview')}</p>`:''}${onFoot?walkingLocations(state,actual,draft):`<div class="guidance-locations paired-locations"><div class="current-place"><span class="location-kind">${tr('currentPosition')}</span>${placeName(places.current,state.language)}</div><div class="alight-place"><span class="location-kind">${tr(actual.kind==='ride'?'alightPosition':milestone.label)}</span>${placeName(actual.kind==='ride'?actual.to:milestone.place,state.language)}</div></div>`}${preview?`<p class="sector-swipe-hint"><button data-action="focus-current">${copy('current')}</button></p>`:''}${renderMiniRoute(state)}`}
     </article></section>`;
 }
 export function sectorDock(state,ui={}) {

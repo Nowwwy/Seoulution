@@ -1,6 +1,6 @@
-import { pathsForStep } from './journey-path.js';
+import { pathsForStep, stepProgressPaths, progressStroke, guidanceMapPlace } from './journey-path.js';
 import { mountGoogleJourney } from './google-journey.js';
-import { hasGeometry, validPoint } from '../../shared/contracts.js';
+import { hasGeometry, validPoint, localized } from '../../shared/contracts.js';
 import { escapeHTML as e, icon } from '../mobile/html.js';
 import { t } from '../mobile/i18n.js';
 
@@ -21,6 +21,9 @@ export function mountMap(el,state,config,view={},selectedPlace=null) {
 function mountTiles(el, state, mode, view, selectedPlace) {
   if (!el) return () => {};
   const language = state.language, points = state.route?.steps.flatMap(s=>[s.from.coordinates,...pathsForStep(s).flat(),s.to.coordinates]) || [];
+  const activeStep = state.route?.steps[state.stepIndex], progressPlace=guidanceMapPlace(state);
+  const onFoot = activeStep && ['walk','transfer'].includes(activeStep.kind);
+  const paths = state.route?.steps.map((_,i)=>stepProgressPaths(state,i)) || [];
   let width = el.clientWidth || 390, height = el.clientHeight || 480, frame;
   let zoom = view.zoom || 14, center = project(view.center || [126.995,37.563],zoom);
   const pointers = new Map(); let gesture = null;
@@ -57,14 +60,20 @@ function mountTiles(el, state, mode, view, selectedPlace) {
     for (const [key,node] of tileNodes) if (!visible.has(key)) { node.remove(); tileNodes.delete(key); }
     const screen = p => { const v=project(p,zoom); return [v[0]-left,v[1]-top]; };
     const marker = (p, cls) => { const [x,y]=screen(p); return `<circle class="${cls}" cx="${x}" cy="${y}" r="8"/>`; };
-    overlays.innerHTML = (state.route?.steps || []).flatMap(s=>pathsForStep(s).map(path=>{
+    const labeledPin=(place,label,cls,above)=>{
+      const [x,y]=screen(place.coordinates), caption=t(language,label);
+      return `<g class="${cls}" role="img" aria-label="${e(caption+' · '+localized(place.name,language))}" transform="translate(${x} ${y})"><circle r="7"/><text text-anchor="middle" y="${above?-13:22}">${e(caption)}</text></g>`;
+    };
+    overlays.innerHTML = (state.route?.steps || []).flatMap((s,i)=>paths[i].map(({path,passed})=>{
       const walk=s.kind!=='ride', dash=(mode==='demo' || !hasGeometry(s))?'stroke-dasharray="7 6"':'';
       const coords=path.map(p=>screen(p).join(',')).join(' ');
       const line=(color,width)=>`<polyline points="${coords}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" ${dash}/>`;
-      return (walk?line('#fff',9):'')+line(/^#[0-9a-f]{6}$/i.test(s.color)?s.color:walk?'#576879':'#474253',walk?6:5);
+      return (walk && !passed?line('#fff',9):'')+line(progressStroke(s,passed),passed?4:walk?6:5);
     })).join('') +
       (points.length ? marker(points[0],'route-start-marker')+marker(points.at(-1),'route-end-marker') : '') +
-      (validPoint(selectedPlace?.coordinates) ? marker(selectedPlace.coordinates,'destination-marker') : '') +
+      (!state.route && validPoint(selectedPlace?.coordinates) ? marker(selectedPlace.coordinates,'destination-marker') : '') +
+      (onFoot && !state.routePreview && !state.journeyComplete ? labeledPin(activeStep.to,'walkEnd','walk-map-target',false) : '') +
+      (progressPlace ? labeledPin(progressPlace,onFoot && !state.journeyComplete?'walkFrom':'progressPin','journey-map-position',true) : '') +
       (state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates) ? marker(state.gps.position.coordinates,'gps-marker') : '');
     save();
   };
@@ -98,11 +107,11 @@ function mountTiles(el, state, mode, view, selectedPlace) {
   const wheel = event => { event.preventDefault(); if (Math.abs(event.deltaY)>10) changeZoom(event.deltaY<0?1:-1); };
   const resize = new ResizeObserver(()=> { cancelAnimationFrame(frame); frame=requestAnimationFrame(()=> { width=el.clientWidth; height=el.clientHeight; if (width && height) draw(); }); });
   if (state.route?.id && view.routeId!==state.route.id) { fit(); view.routeId=state.route.id; }
-  if (selectedPlace && view.placeId!==selectedPlace.id) { zoom=16; center=project(selectedPlace.coordinates,zoom); view.placeId=selectedPlace.id; }
+  if (!state.route && selectedPlace && view.placeId!==selectedPlace.id) { zoom=16; center=project(selectedPlace.coordinates,zoom); view.placeId=selectedPlace.id; }
   if (view.followLocation && state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates)) center=project(state.gps.position.coordinates,zoom);
   draw(); resize.observe(el);
   el.addEventListener('click',click); el.addEventListener('pointerdown',down); el.addEventListener('pointermove',move); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('wheel',wheel,{passive:false});
   const cleanup=()=> { save(); resize.disconnect(); cancelAnimationFrame(frame); el.removeEventListener('click',click); el.removeEventListener('pointerdown',down); el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up); el.removeEventListener('wheel',wheel); };
-  cleanup.updateGPS=gps=>{state={...state,gps};if(view.followLocation && validPoint(gps.position?.coordinates))center=project(gps.position.coordinates,zoom);draw();};
+  cleanup.updateGPS=gps=>{state={...state,gps};if(onFoot)paths[state.stepIndex]=stepProgressPaths(state,state.stepIndex);if(view.followLocation && validPoint(gps.position?.coordinates))center=project(gps.position.coordinates,zoom);draw();};
   return cleanup;
 }

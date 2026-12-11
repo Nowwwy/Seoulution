@@ -21,3 +21,15 @@ test('field searches are rendered inside the route banner, separate from map sea
  assert.ok(html.indexOf('inline-results')>html.indexOf('<section class="route-sheet"'));
  assert.match(html,/data-place-index="0"/);
 });
+test('editing either route endpoint preserves the map search text across redraws',()=>{
+ const state=createStore('ko').get();
+ const draft={mapQuery:'광화문',origin:'명동역',destination:'성수역'};
+ for(const field of ['origin','destination']) {
+  const search={field,query:draft[field],status:'loading',results:[]};
+  const html=renderJourney(state,{mode:'service'},draft,{search});
+  assert.match(html,/<input id="place-query"[^>]*value="광화문"/);
+  assert.match(html,/<input id="origin"[^>]*value="명동역"/);
+  assert.match(html,/<input id="destination"[^>]*value="성수역"/);
+  assert.doesNotMatch(html.match(/<form id="place-search-form"[^]*?<\/form>/)[0],/<button[^>]*disabled/);
+ }
+});

@@ -1,7 +1,7 @@
 import { navigationMessages } from '../navigation/i18n.js';
 import { guidanceDictionaries } from './guidance-copy.js';
 const ko = {
-  placeSearch: "장소를 검색하세요", searchPlaces: "장소 검색", placeResults: "검색 결과", noPlaces: "검색 결과가 없어요. 다른 이름으로 찾아보세요.", routePlanner: "대중교통 길찾기", adjustSheet: "경로 검색 배너 높이 조절", expandSheet: "배너 펼치기", swapPlaces: "출발지와 목적지 바꾸기", originPlaceholder: "출발지를 입력하세요", destinationPlaceholder: "어디로 가시나요?", useCurrentLocation: "현위치를 출발지로", currentLocation: "현재 위치", navigation: "화면 이동", routeExample: "시연 경로",
+  placeSearch: "장소를 검색하세요", searchPlaces: "장소 검색", placeResults: "검색 결과", noPlaces: "검색 결과가 없어요. 다른 이름으로 찾아보세요.", routePlanner: "Seoulution 길찾기", adjustSheet: "경로 검색 배너 높이 조절", expandSheet: "배너 펼치기", swapPlaces: "출발지와 목적지 바꾸기", originPlaceholder: "출발지를 입력하세요", destinationPlaceholder: "어디로 가시나요?", useCurrentLocation: "현위치를 출발지로", currentLocation: "현재 위치", navigation: "화면 이동", routeExample: "시연 경로",
   menu: '메뉴',
   demoOrigin: '명동', demoDestination: '성수',
   cardWrongBefore: '아직 타지 않았어요. 올바른 방향의 승강장을 알려주실 수 있나요?', recoveryTitle: '내린 역에서 경로를 다시 확인하세요', recoveryBody: '하차한 역 이름을 출발지에 입력해 경로를 다시 찾거나, 위치 확인을 켜고 현재 위치에서 경로를 조회하세요. 역 이름을 모르면 도움 카드를 보여주세요.', unknownLocation: '내린 역 확인 필요', alightAt: '{station}에서 내렸어요',

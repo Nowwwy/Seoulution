@@ -15,6 +15,8 @@ import { suggestPlaces, createPlaceSession, placesLibrary } from './features/nav
 import { createGPS } from './features/navigation/gps.js';
 import { mountMap } from './features/navigation/map.js';
 import { renderApp } from './features/mobile/views.js';
+import { renderPlaceResults } from './features/mobile/journey.js';
+import { icon } from './features/mobile/html.js';
 import { t } from './features/mobile/i18n.js';
 import { readLanguage, rememberLanguage } from './features/mobile/preferences.js';
 import { renderWelcome, mountWelcome } from './features/mobile/welcome.js';
@@ -40,9 +42,10 @@ function freshFix(gps, maxAge=10000) {
 let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
 const guidanceView={itineraryOpen:false,expandedLegs:null,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null,feedbackKey:null};
 let photoSelection=0, itineraryRoute=null;
-const mapView = {}, panelView = {}, diagramView = {}, placeSearch = { query: '', results: [], status: 'idle' };
+const mapView = {}, panelView = {}, diagramView = {}, placeSearch = { field: null, results: [], status: 'idle' };
 const facilities = createFacilitySearch(input=>providers.facilities.search(input),()=>{if(config && store.get().tab==='facilities') render();});
-const draft = { origin: '', destination: '' };
+const draft = { mapQuery: '', origin: '', destination: '' };
+let composingInput = null, deferredRender = false;
 function invalidateRoute() {
   guidanceView.routeChoices=null;
   if (store.get().route) store.update({ route: null, routePreview:false, stepIndex: 0, boarded: false, direction: null, recoveryRequired: false, offRoute: false });
@@ -50,6 +53,8 @@ function invalidateRoute() {
 const errorKey = code => ({ PLACE_NOT_SELECTED:'errorPlaceNotSelected', NO_ROUTE:'errorNoRoute',
   COMPLIANCE_PENDING:'errorCompliance', PROVIDER_AUTH_FAILED:'errorProviderAuth', QUOTA_EXCEEDED:'errorQuota', SERVICE_NOT_CONFIGURED: 'errorConfig', UPSTREAM_UNAVAILABLE: 'errorNetwork', NETWORK_ERROR: 'errorNetwork', INVALID_IMAGE: 'errorImage', BODY_TOO_LARGE: 'errorImage', DEMO_ROUTE_ONLY: 'errorDemo' }[code] || 'errorGeneric');
 function render() {
+  if (composingInput?.isConnected) { deferredRender = true; return; }
+  deferredRender = false;
   const key=photoJourneyKey(store.get());
   if(guidanceView.cameraKey!==key) { photo=null; guidanceView.cameraResult=null; guidanceView.cameraError=null; guidanceView.cameraKey=key; photoSelection++; }
   const focused = document.activeElement?.id;
@@ -278,12 +283,34 @@ async function departFacility(index) {
   } catch { facilities.state.departError=true; }
   finally { store.update({busy:false}); }
 }
+// Keep the native input and its IME composition alive while suggestions change.
+function updatePlaceResults() {
+  const screen = root.querySelector('.map-screen');
+  if (!screen) return;
+  screen.querySelector('.place-results')?.remove();
+  const field = placeSearch.field;
+  const anchor = field ? screen.querySelector('#' + field)?.closest('.route-field') : screen.querySelector('#place-search-form')?.closest('.map-topbar');
+  if (anchor && placeSearch.status !== 'idle') {
+    anchor.insertAdjacentHTML('afterend', renderPlaceResults(store.get().language,config,placeSearch));
+  }
+  const button = screen.querySelector('#place-search-form button');
+  const loading = !field && placeSearch.status === 'loading';
+  if (button && button.disabled !== loading) {
+    button.disabled = loading;
+    button.innerHTML = loading ? '<span class="spinner"></span>' : icon('search',22);
+  }
+  sheetCleanup.fitPlanner?.();
+}
+function resetPlaceSearch(field = null) {
+  clearTimeout(fieldTimer);
+  placeOperation++;
+  Object.assign(placeSearch,{field,status:'idle',results:[]});
+}
 async function searchPlaces() {
-  const query = placeSearch.query.trim();
+  const query = draft[placeSearch.field || 'mapQuery'].trim();
   if (!query) return;
   const id = ++placeOperation, language = store.get().language;
-  if(placeSearch.field)panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).max;
-  Object.assign(placeSearch,{status:'loading',results:[]}); render();
+  Object.assign(placeSearch,{status:'loading',results:[]}); updatePlaceResults();
   try {
     const sources=await Promise.allSettled([
       providers.places.search(query,language),
@@ -295,32 +322,47 @@ async function searchPlaces() {
     // Google station predictions already include suffix-free station names and per-request language.
     for(const place of [...(sources[1].value || []),...(sources[0].value || [])])if(!seen.has(place.id) && (stationQuery(query) || !place.station && !stationQuery(place.name.ko))){seen.add(place.id);results.push({...place,address:readableAddress(place.address)});}
     if (id !== placeOperation) return;
-    Object.assign(placeSearch,{status:'done',results}); render();
+    Object.assign(placeSearch,{status:'done',results}); updatePlaceResults();
   } catch (error) {
     if (id !== placeOperation) return;
-    Object.assign(placeSearch,{status:'error',results:[],error:errorKey(error.code || error.message)}); render();
+    Object.assign(placeSearch,{status:'error',results:[],error:errorKey(error.code || error.message)}); updatePlaceResults();
   }
 }
 root.addEventListener('submit', event => {
+  if (composingInput && event.target === composingInput.form) { event.preventDefault(); return; }
   if (event.target.id === 'route-form') { event.preventDefault(); findRoute(); }
-  if (event.target.id === 'place-search-form') { event.preventDefault(); clearTimeout(fieldTimer);placeSearch.field=null;searchPlaces(); }
+  if (event.target.id === 'place-search-form') { event.preventDefault(); resetPlaceSearch(); searchPlaces(); }
   if (event.target.id === 'bus-stop-form') { event.preventDefault(); const result=verifyBusStop(store.get(),new FormData(event.target).get('stopId')); store.recordDirection(result,result.status==='correct'?store.get().route.steps[store.get().stepIndex].from:null); }
 });
-root.addEventListener('input', event => {
-  if (['origin','destination'].includes(event.target.id)) { draft[event.target.id] = event.target.value; delete draft[`${event.target.id}Place`]; invalidateRoute();
-    {
-      clearTimeout(fieldTimer);placeOperation++;placeSearch.field=event.target.id;placeSearch.query=event.target.value;
-      placeSearch.status='idle';placeSearch.results=[];
-      const panel=root.querySelector('.place-results');if(panel)panel.hidden=true;
-      if(placeSearch.query.trim().length>=2)fieldTimer=setTimeout(searchPlaces,400);
-      else panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;
-      render();
-    } }
-  if (event.target.id === 'place-query') {
-    clearTimeout(fieldTimer);placeSearch.field=null;placeSearch.query=event.target.value; placeOperation++; placeSearch.status='idle'; placeSearch.results=[];
-    const results=root.querySelector('.place-results'); if(results) results.hidden=true;
-    if(placeSearch.query.trim().length>=2)fieldTimer=setTimeout(searchPlaces,350);
+const searchInputs = ['place-query','origin','destination'];
+function editPlace(input) {
+  if (!searchInputs.includes(input.id)) return;
+  const field = input.id === 'place-query' ? null : input.id;
+  const key = field || 'mapQuery';
+  if (placeSearch.field === field && draft[key] === input.value && !draft[key+'Place']) return;
+  draft[key] = input.value;
+  if (field) {
+    delete draft[field+'Place'];
+    invalidateRoute();
   }
+  resetPlaceSearch(field);
+  updatePlaceResults();
+  if (input.value.trim().length >= 2) fieldTimer = setTimeout(searchPlaces, field ? 400 : 350);
+}
+root.addEventListener('focusin', ({target}) => {
+  if (!searchInputs.includes(target.id)) return;
+  const field = target.id === 'place-query' ? null : target.id;
+  if (field !== placeSearch.field) { resetPlaceSearch(field); updatePlaceResults(); }
+});
+root.addEventListener('compositionstart', ({target}) => {
+  if (searchInputs.includes(target.id)) composingInput = target;
+});
+root.addEventListener('input', ({target}) => editPlace(target));
+root.addEventListener('compositionend', ({target}) => {
+  if (target !== composingInput) return;
+  composingInput = null;
+  editPlace(target);
+  if (deferredRender) queueMicrotask(render);
 });
 root.addEventListener('change', async event => {
   if(event.target.matches('[data-route-choice]')) {
@@ -373,7 +415,7 @@ root.addEventListener('click', async event => {
       const version=++placeOperation;
       try {const resolved=await place.resolve();if(version!==placeOperation)return;
         place={...place,name:{ko:resolved.name},coordinates:resolved.coordinates,address:resolved.address || place.address};placeSession=createPlaceSession();
-      }catch{if(version===placeOperation){Object.assign(placeSearch,{status:'error',error:'errorPlaces'});render();}return;}
+      }catch{if(version===placeOperation){Object.assign(placeSearch,{status:'error',error:'errorPlaces'});updatePlaceResults();}return;}
     }
     draft[field]=localized(place.name,'ko');draft[field+'Place']=place;placeSearch.field=null;
     placeSearch.status='idle'; placeSearch.results=[]; placeOperation++;
@@ -400,7 +442,7 @@ root.addEventListener('click', async event => {
     case 'not-listed': store.recordDirection({status:'uncertain',reason:'not-listed',method:'adjacent',observation:{text:'',nextStops:[],context:'unknown',confidence:0}}); break;
     case 'edit-route': gps.stop();surfaceFocus.reset();invalidateRoute();panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;history.replaceState({screen:'journey'},'',location.pathname+location.search);store.update({tab:'journey',journeyComplete:false,undoSector:null,timelineFocusIndex:null});break;
     case 'edit-route-choices': guidanceView.routeChoices=null;panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;render();break;
-    case 'close-results': panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;placeOperation++; placeSearch.status='idle'; placeSearch.results=[]; render(); break;
+    case 'close-results': resetPlaceSearch(placeSearch.field); updatePlaceResults(); break;
     case 'expand-sheet': panelView.sheetHeight=(state.route?guidanceSheetBounds:sheetBounds)(root.querySelector('.phone-shell').clientHeight).base; render(); break;
     case 'swap-places': {
       [draft.origin,draft.destination]=[draft.destination,draft.origin];

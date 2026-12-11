@@ -20,8 +20,8 @@ const language = savedLanguage || navigator.language.slice(0,2);
 const store = createStore(language), providers = createProviders(), root = document.querySelector('#app');
 let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, showWelcome = !savedLanguage, deviations = 0, lastTimestamp = 0, operation = 0;
 let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
-const guidanceView={itineraryOpen:false,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null};
-let photoSelection=0;
+const guidanceView={itineraryOpen:false,expandedLegs:null,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null};
+let photoSelection=0, itineraryRoute=null;
 const mapView = {}, panelView = {}, placeSearch = { query: '', results: [], status: 'idle' };
 const facilities = createFacilitySearch(input=>providers.facilities.search(input),()=>{if(config && store.get().tab==='facilities') render();});
 const draft = { origin: '', destination: '' };
@@ -35,7 +35,8 @@ function render() {
   const focused = document.activeElement?.id;
   const selection = ['origin','destination','place-query'].includes(focused) ? document.activeElement.selectionStart : null;
   const itinerary=root.querySelector('#full-itinerary'), photoPanel=root.querySelector('#photo-verification');
-  if(itinerary) guidanceView.itineraryOpen=itinerary.open;
+  if(itineraryRoute!==store.get().route) { guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; itineraryRoute=store.get().route; }
+  else if(itinerary) { guidanceView.itineraryOpen=itinerary.open; guidanceView.expandedLegs=Object.fromEntries([...itinerary.querySelectorAll('[data-route-leg]')].map(leg=>[leg.dataset.routeLeg,leg.open])); }
   if(photoPanel) guidanceView.photoOpen=photoPanel.open;
   const menuOpen = root.querySelector('#main-menu')?.open;
   mapCleanup(); welcomeCleanup(); sheetCleanup();
@@ -100,7 +101,7 @@ async function findRoute(recover = false) {
     const routeInput = { origin: draft.origin, destination: draft.destination, language: store.get().language, ...(recover ? { originCoordinates: position.coordinates } : draft.originPlace && (config.mode !== 'demo' || draft.originPlace.id === 'current' || draft.originPlace.id.startsWith('demo:')) ? { originCoordinates: draft.originPlace.coordinates } : {}), ...(draft.destinationPlace ? { destinationCoordinates: draft.destinationPlace.coordinates } : {}) };
     const route = await providers.routes.find(routeInput);
     gps.stop(); deviations = 0; lastTimestamp = 0; photo = null;
-    guidanceView.itineraryOpen=false; guidanceView.photoOpen=false;
+    guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; guidanceView.photoOpen=false;
     store.setRoute(route,{destination:routeInput.destination,...(routeInput.destinationCoordinates?{destinationCoordinates:routeInput.destinationCoordinates}:{})});
     mapView.placeId = draft.destinationPlace?.id;
     panelView.sheetHeight = sheetBounds(root.querySelector('.phone-shell').clientHeight).max;
@@ -170,7 +171,7 @@ async function departFacility(index) {
     draft.destination=input.destination;
     // Keep the originally selected destination and its translations; a route's final stop can differ.
     if (!draft.destinationPlace && input.destinationCoordinates) draft.destinationPlace={id:'original-destination',name:Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,input.destination])),coordinates:input.destinationCoordinates};
-    guidanceView.itineraryOpen=false; guidanceView.photoOpen=false;
+    guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; guidanceView.photoOpen=false;
     store.setRoute(route,previous.destinationRequest);
     mapView.placeId=null;
     history.replaceState({screen:'journey'},'',location.pathname+location.search);

@@ -93,3 +93,37 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .camera-fallback { display:grid; gap:10px; margin-top:23px; }
 .camera-fallback button { display:flex; align-items:center; justify-content:center; gap:8px; font-size:13px; }
 @media(max-width:360px) { .phone-shell .guidance-shortcuts .shortcut-label { padding:8px 6px; gap:4px; } .shortcut-label span { font-size:10px; } }
+/* Journey overview: one row per boarding, transfer, walk or arrival; stops stay inside the ride. */
+.phone-shell .journey-itinerary > summary { color:#11151C; font-weight:650; }
+.phone-shell .journey-itinerary > .journey-segments { margin:10px 0; padding:0; list-style:none; }
+.phone-shell .journey-itinerary .journey-segment { display:block; padding:0; border:0; color:#11151C; margin:0 0 10px; background:#F5F6F7; border:1px solid #E5E7EB; border-radius:12px; overflow:hidden; }
+.phone-shell .journey-itinerary .journey-segment.is-active { border-color:#89919C; }
+.phone-shell .journey-itinerary .journey-leg > summary, .journey-milestone { display:flex; align-items:start; gap:10px; padding:15px 12px; }
+.phone-shell .journey-itinerary .journey-leg > summary { color:#11151C; min-height:64px; }
+.journey-leg > summary > svg:last-child { flex-shrink:0; margin-top:4px; }
+.journey-leg[open] > summary > svg:last-child { transform:rotate(180deg); }
+.journey-kind { display:flex; align-items:center; gap:5px; color:#59636F; font-size:11px; flex-shrink:0; padding-top:3px; }
+.journey-leg-copy { display:flex; flex-direction:column; flex:1; min-width:0; gap:8px; }
+.journey-leg-copy > strong { font-size:14px; line-height:1.6; }
+.journey-endpoints { display:flex; gap:8px; align-items:start; }
+.journey-endpoints > .place-name { flex:1; min-width:0; }
+.phone-shell .journey-itinerary .journey-endpoints .place-name { font-size:12px; }
+.journey-leg-copy > small { color:#59636F; font-size:11px; line-height:1.7; }
+.journey-line { padding:0 15px 15px; background:#fff; border-top:1px solid #E5E7EB; }
+.journey-line-direction { display:flex; align-items:center; gap:5px; padding:13px 0; color:#59636F; font-size:11px; line-height:1.6; }
+.phone-shell .journey-itinerary .journey-line-direction .place-name { font-size:11px; }
+.phone-shell .journey-itinerary .journey-stations { list-style:none; padding:0; margin:0; }
+.phone-shell .journey-itinerary .journey-station { position:relative; display:flex; align-items:center; gap:12px; min-height:57px; padding:10px 0; border:0; color:#11151C; }
+.journey-station:not(:last-child)::after { content:''; position:absolute; left:7px; top:50%; bottom:-50%; width:3px; background:#B7BEC8; z-index:0; }
+.station-node { position:relative; width:17px; height:17px; flex-shrink:0; border:3px solid #89919C; border-radius:50%; background:#fff; z-index:1; }
+.journey-station.is-current .station-node { background:#11151C; border-color:#11151C; box-shadow:0 0 0 4px #E5E7EB; }
+.journey-station.is-passed .station-node { background:#D1D5DB; border-color:#C1C7D0; }
+.station-copy { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.phone-shell .journey-itinerary .station-copy .place-name { font-size:14px; }
+.phone-shell .journey-itinerary .station-copy .place-name small { font-size:11px; }
+.station-state { font-size:10px; line-height:1.7; color:#59636F; }
+.station-event { padding:4px 7px; background:#F5F6F7; color:#59636F; border-radius:6px; font-size:10px; line-height:1.6; flex-shrink:0; }
+.journey-station.is-current .station-event { background:#11151C; color:#F9FAFB; }
+.journey-no-stops { padding:0 15px 15px; font-size:12px; line-height:1.8; color:#59636F; }
+.phone-shell .journey-leg > summary > svg:last-child { transform:none; }
+.phone-shell .journey-leg[open] > summary > svg:last-child { transform:rotate(180deg); }

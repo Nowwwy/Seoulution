@@ -1,3 +1,4 @@
+import { renderRouteDiagram } from './route-diagram.js';
 import { renderItinerary, itineraryText } from './itinerary.js';
 import { renderCamera } from './camera.js';
 import { renderFacilities } from './facilities.js';
@@ -12,6 +13,7 @@ import { placeName } from './guidance-ui.js';
 import { buildQuestion } from './questions.js';
 
 export function renderApp(state,config,draft,photo,ui={}) {
+  if(state.tab==='route-diagram') return renderRouteDiagram(state);
   if(state.tab==='itinerary') return `<header class="dedicated-header"><button data-action="back-guidance" aria-label="${e(t(state.language,'backGuidance'))}">${icon('chevron-left',25)}</button><h1>${e(itineraryText(state.language,'journey'))}</h1>${renderMenu(state.language)}</header><main id="main-content" class="dedicated-main journey-itinerary itinerary-screen">${state.route?renderItinerary(state,ui):`<p>${e(t(state.language,'noRoute'))}</p>`}${state.route?`<button class="secondary full-width" data-action="edit-route">${e(t(state.language,'newSearch'))}</button>`:''}<button class="secondary full-width" data-action="back-guidance">${e(t(state.language,'backGuidance'))}</button></main>`;
   if(state.tab==='camera') return renderCamera(state,config,photo,ui);
   if(state.tab==='facilities') return renderFacilities(state,ui.facilities);

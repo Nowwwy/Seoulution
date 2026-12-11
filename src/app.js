@@ -1,4 +1,4 @@
-import { mountMiniRoute } from './features/mobile/mini-route.js';
+import { mountRouteDiagram } from './features/mobile/route-diagram.js';
 import { createSurfaceFocus, sectorAction } from './shared/sectors.js';
 import { mountSectorSwipe, celebrate } from './features/mobile/sector-motion.js';
 import { photoContext, photoJourneyKey, photoDirection } from './features/recognition/photo-card.js';
@@ -27,7 +27,7 @@ const surfaceFocus=createSurfaceFocus();
 let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
 const guidanceView={itineraryOpen:false,expandedLegs:null,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null,feedbackKey:null};
 let photoSelection=0, itineraryRoute=null;
-const mapView = {}, panelView = {}, placeSearch = { query: '', results: [], status: 'idle' };
+const mapView = {}, panelView = {}, diagramView = {}, placeSearch = { query: '', results: [], status: 'idle' };
 const facilities = createFacilitySearch(input=>providers.facilities.search(input),()=>{if(config && store.get().tab==='facilities') render();});
 const draft = { origin: '', destination: '' };
 function invalidateRoute() {
@@ -54,7 +54,7 @@ function render() {
     return;
   }
   root.innerHTML = `<div class="phone-shell">${state.tab === 'journey' ? '' : '<div class="secondary-screen">'}${renderApp(state, config, draft, photo, { search: placeSearch, facilities:facilities.state, ...guidanceView })}${state.tab === 'journey' ? '' : '</div>'}</div>`;
-  miniRouteCleanup=mountMiniRoute(root);
+  miniRouteCleanup=mountRouteDiagram(root,store.get(),diagramView);
   swipeCleanup=mountSectorSwipe(root.querySelector('.sector-card'),performSector);
   sheetCleanup = mountSheet(root.querySelector('.map-screen'),panelView);
   mapCleanup = mountMap(root.querySelector('#route-map'), state, config.mode, mapView, draft.destinationPlace);
@@ -172,16 +172,16 @@ async function analyzeCamera() {
 }
 function tab(value) {
   if(value==='journey') {
-    if(['help','scan','facilities','camera','itinerary'].includes(history.state?.screen)) { history.back(); return; }
+    if(['help','scan','facilities','camera','itinerary','route-diagram'].includes(history.state?.screen)) { history.back(); return; }
   } else {
-    const next={screen:value}, hash=value==='help'?'#question':value==='facilities'?'#facilities':value==='camera'?'#camera':value==='itinerary'?'#itinerary':'#direction';
-    if(['help','scan','facilities','camera','itinerary'].includes(history.state?.screen)) history.replaceState(next,'',hash);
+    const next={screen:value}, hash=value==='help'?'#question':value==='facilities'?'#facilities':value==='camera'?'#camera':value==='itinerary'?'#itinerary':value==='route-diagram'?'#route-diagram':'#direction';
+    if(['help','scan','facilities','camera','itinerary','route-diagram'].includes(history.state?.screen)) history.replaceState(next,'',hash);
     else history.pushState(next,'',hash);
   }
   store.update({tab:value,error:null});
   if(value==='facilities') loadFacilities();
 }
-window.addEventListener('popstate',()=> { store.update({tab:['help','scan','facilities','camera','itinerary'].includes(history.state?.screen)?history.state.screen:'journey',error:null}); if(store.get().tab==='facilities') loadFacilities(); });
+window.addEventListener('popstate',()=> { store.update({tab:['help','scan','facilities','camera','itinerary','route-diagram'].includes(history.state?.screen)?history.state.screen:'journey',error:null}); if(store.get().tab==='facilities') loadFacilities(); });
 function loadFacilities(category=facilities.state.category) {
   facilities.state.departError=null;
   return facilities.load(facilityContext(store.get()),category,store.get().language);
@@ -301,7 +301,7 @@ root.addEventListener('click', event => {
     case 'origin-gps': originFromGPS=true; mapView.followLocation=true; gps.start(); break;
     case 'photo-credits': root.querySelector('#photo-credits').showModal(); break;
     case 'close-credits': root.querySelector('#photo-credits').close(); break;
-    case 'journey': case 'scan': case 'help': case 'facilities': case 'camera': case 'itinerary': tab(target.dataset.action); break;
+    case 'journey': case 'scan': case 'help': case 'facilities': case 'camera': case 'itinerary': case 'route-diagram': tab(target.dataset.action); break;
     case 'board': if (!state.recoveryRequired && state.direction?.status!=='wrong') store.update({ boarded: true, direction: null }); break;
     case 'alight': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.alight(); break;
     case 'advance': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.advance(); break;

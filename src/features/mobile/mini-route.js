@@ -4,7 +4,6 @@ import {escapeHTML as e,icon} from './html.js';
 const rows={progress:['전체 여정 진행','Journey progress','行程の進み具合','整体行程进度'],route:['전체 노선도','Route overview','全体の路線図','完整线路图'],details:['전체 노선도 자세히 보기','Open full route details','路線図を詳しく見る','查看完整线路详情'],missing:['일부 정차역 정보 없음','Some stop details unavailable','一部の停車駅情報なし','部分停靠站信息缺失'],current:['현재 안내 위치','Guidance location','案内上の現在地','导航位置'],transfer:['환승','Transfer','乗り換え','换乘']};
 export const miniText=(language,key)=>rows[key]?.[['ko','en','ja','zh'].indexOf(language)] || rows[key]?.[0] || key;
 const color=value=>/^#[0-9a-f]{6}$/i.test(value || '')?value:'#11151C';
-const shortened=(name,max)=>{const chars=Array.from(name);return chars.length>max?chars.slice(0,max-1).join('')+'…':name;};
 export function journeyProgress(state) {
  const total=state.route?.steps.length || 0;
  const done=state.journeyComplete?total:Math.max(0,Math.min(state.stepIndex || 0,total));
@@ -32,24 +31,6 @@ export function routeDiagram(state) {
  return {nodes,currentIndex:index,missing};
 }
 export function renderMiniRoute(state) {
- const {nodes,currentIndex,missing}=routeDiagram(state);if(!nodes.length)return '';
- const width=Math.max(250,nodes.length*25+30),spacing=(width-62)/Math.max(1,nodes.length-1),x=i=>12+i*spacing;
- const label=nodes.map(n=>bilingualName(n.place.name,state.language)).join(' → ');
- return `<div class="mini-route" data-swipe-ignore><div class="mini-route-heading"><span>${e(miniText(state.language,'route'))}${missing?` · ${e(miniText(state.language,'missing'))}`:''}</span><button data-action="itinerary" aria-label="${e(miniText(state.language,'details'))}">${icon('chevron-right',14)}</button></div><div class="mini-route-scroll" tabindex="0" aria-label="${e(miniText(state.language,'route'))}"><svg class="mini-route-svg" width="${width}" height="64" viewBox="0 0 ${width} 64" role="img" aria-label="${e(label)}">${nodes.slice(1).map((node,i)=>`<path d="M${x(i)} 52H${x(i+1)}" stroke="${nodes[i].outgoing}" stroke-width="3" ${node.gapBefore?'stroke-dasharray="3 3"':''}/>`).join('')}${nodes.map((node,i)=>{
- const primary=localized(node.place.name,state.language),ko=localized(node.place.name,'ko'),current=i===currentIndex;
- const stateLabel=current?miniText(state.language,'current'):node.transfer?miniText(state.language,'transfer'):'';
- return `<g class="mini-route-stop ${current?'is-current':''}" ${current?`data-current-x="${x(i)}"`:''}><title>${e(bilingualName(node.place.name,state.language))}${stateLabel?' · '+e(stateLabel):''}</title><g transform="translate(${x(i)+1},40) rotate(-47)"><text class="mini-station-label" font-size="8.5" fill="#11151C">${e(shortened(primary,state.language==='ko'?6:11))}</text>${state.language!=='ko' && primary!==ko?`<text class="mini-station-ko" y="9" font-size="7" fill="#59636F">${e(shortened(ko,7))}</text>`:''}</g>${node.transfer?`<circle cx="${x(i)}" cy="52" r="6.5" fill="#fff" stroke="#11151C" stroke-width="1.5"/>`:''}<circle cx="${x(i)}" cy="52" r="${current?5:4}" fill="${current?'#11151C':'#fff'}" stroke="${current?'#11151C':node.outgoing}" stroke-width="2"/>${current?`<circle cx="${x(i)}" cy="52" r="1.5" fill="#fff"/>`:''}</g>`;
- }).join('')}${missing?`<text x="24" y="63" font-size="7" fill="#59636F">${e(miniText(state.language,'missing'))}</text>`:''}</svg></div></div>`;
+ if(!routeDiagram(state).nodes.length)return '';
+ return `<button class="route-diagram-launcher" data-swipe-ignore data-action="route-diagram">${icon('route',19)}<span>${e(miniText(state.language,'route'))}</span>${icon('chevron-right',17)}</button>`;
 }
-export function mountMiniRoute(root) {
- const scroll=root.querySelector('.mini-route-scroll'),node=scroll?.querySelector('[data-current-x]');
- if(!scroll)return ()=>{};
- if(node)scroll.scrollLeft=Math.max(0,Number(node.dataset.currentX)-scroll.clientWidth/2);
- let drag=null;
- const down=event=>{if(event.button===0)drag={x:event.clientX,start:scroll.scrollLeft,pointer:event.pointerId};};
- const move=event=>{if(!drag || drag.pointer!==event.pointerId)return;const delta=event.clientX-drag.x;if(Math.abs(delta)>5){scroll.setPointerCapture(event.pointerId);scroll.scrollLeft=drag.start-delta;event.preventDefault();}};
- const up=()=>{drag=null;};
- scroll.addEventListener('pointerdown',down);scroll.addEventListener('pointermove',move);scroll.addEventListener('pointerup',up);scroll.addEventListener('pointercancel',up);
- return ()=>{scroll.removeEventListener('pointerdown',down);scroll.removeEventListener('pointermove',move);scroll.removeEventListener('pointerup',up);scroll.removeEventListener('pointercancel',up);};
-}
-

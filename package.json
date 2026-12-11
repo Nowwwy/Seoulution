@@ -1,0 +1,13 @@
+{
+  "name": "seoulution",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env server/index.mjs --demo",
+    "start": "node --env-file-if-exists=.env server/index.mjs --service",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check.mjs"
+  }
+}

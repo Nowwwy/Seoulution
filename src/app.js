@@ -171,6 +171,7 @@ async function analyzeCamera() {
   });
 }
 function tab(value) {
+  const menu=root.querySelector('#main-menu');if(menu)menu.open=false;
   if(value==='journey') {
     if(['help','scan','facilities','camera','itinerary','route-diagram'].includes(history.state?.screen)) { history.back(); return; }
   } else {

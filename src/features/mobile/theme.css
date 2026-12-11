@@ -242,3 +242,29 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .route-position-marker {position:absolute;left:0;top:0;display:grid;place-items:center;width:30px;height:30px;background:#11151C;color:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #11151C;z-index:3;pointer-events:none;transform:translate(var(--marker-x,0px),var(--marker-y,0px));transition:transform .55s cubic-bezier(.2,.75,.25,1);}
 .diagram-note {font-size:12px;color:#59636F;line-height:1.8;margin:14px 5px;}
 @media(prefers-reduced-motion:reduce) {.route-position-marker {transition:none;}.phone-shell .secondary-screen main.route-diagram-screen{scroll-behavior:auto;}}
+/* One task per screen; the diagram is a horizontally pannable rail canvas. */
+.phone-shell .secondary-screen main.route-diagram-screen {overflow:auto;touch-action:pan-x;user-select:none;cursor:grab;padding:16px 0;scroll-behavior:auto;}
+.route-diagram-track {width:max-content;padding:0 calc(50vw - 75px);min-width:100%;}
+.diagram-stations {display:flex;width:max-content;}
+.diagram-station {display:block;flex:0 0 var(--station-width,150px);width:var(--station-width,150px);height:330px;padding:0;min-height:330px;background:transparent!important;}
+.diagram-station-copy {position:absolute;left:50%;top:135px;width:160px;transform:rotate(-45deg);transform-origin:0 100%;padding:0 0 15px;}
+.phone-shell .diagram-station-copy .place-name {font-size:calc(14px * var(--diagram-zoom,1));}
+.phone-shell .diagram-station.is-current .place-name {font-size:calc(19px * var(--diagram-zoom,1));}
+.diagram-station-point {position:absolute;top:173px;left:calc(50% - 7px);margin:0;}
+.station-rail {left:50%;right:-50%;top:177px;bottom:auto;width:auto;height:6px;background:transparent;}
+.station-rail svg {width:100%;height:6px;transform:none;}
+.station-rail line {display:block;}
+.diagram-station-flags {margin-top:3px;}
+.diagram-controls {display:flex;justify-content:center;gap:10px;padding:8px;background:#fff;border-bottom:1px solid #E5E7EB;flex-shrink:0;}
+.diagram-controls button {display:grid;place-items:center;width:46px;min-height:44px;border-radius:12px;background:#11151C;color:#fff;}
+.diagram-legend,.route-diagram-screen > .diagram-note {margin:8px 16px;}
+.route-diagram-screen > .diagram-note {max-width:280px;}
+.feature-menu {display:grid;grid-template-columns:1fr!important;gap:3px;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid #E5E7EB;}
+.phone-shell .feature-menu button {display:flex;justify-content:flex-start;gap:10px;background:#F5F6F7;color:#11151C;border:0;min-height:44px;}
+.language-menu {max-height:calc(100dvh - 110px);overflow:auto;}
+@media(min-width:681px){.route-diagram-track{padding-inline:120px;}}
+/* Keep bilingual labels entirely above the rail, even when names wrap. */
+.diagram-station-copy {top:auto;bottom:170px;}
+
+.diagram-controls output {align-self:center;min-width:42px;color:#59636F;font-size:12px;font-variant-numeric:tabular-nums;}
+.diagram-controls button:disabled {opacity:.35;}

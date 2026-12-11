@@ -1,4 +1,4 @@
-// Keep service identifiers intact for routing and OCR. Format line names only for display.
+// Provider identifiers stay on the route. Resolve spelling variants for station lookups and labels.
 const named = {
   '공항철도':['Airport Railroad','空港鉄道','机场铁路'],
   '경의중앙선':['Gyeongui–Jungang Line','京義・中央線','京义中央线'],
@@ -14,9 +14,16 @@ const named = {
   '용인경전철':['Yongin EverLine','龍仁軽電鉄','龙仁轻轨'],
   '에버라인':['EverLine','エバーライン','爱宝线']
 };
-export function railLineLabel(line, language) {
-  const name=String(line || '').trim().replace(/^수도권\s*/, '');
+export function railLineKey(line) {
+  const name=String(line ?? '').trim().replace(/^수도권\s*/, '');
   const number=name.match(/^(인천)?\s*(\d+)(?:호선)?$/);
+  if (number) return (number[1] || '')+number[2]+'호선';
+  const compact=name.replace(/[\s.．·ㆍ・-]+/gu,'');
+  return Object.hasOwn(named,compact) ? compact : name;
+}
+export function railLineLabel(line, language) {
+  const name=railLineKey(line);
+  const number=name.match(/^(인천)?(\d+)호선$/);
   if (number) {
     const n=number[2], city=number[1];
     return {ko:(city || '')+n+'호선', en:(city?'Incheon ':'')+'Line '+n,

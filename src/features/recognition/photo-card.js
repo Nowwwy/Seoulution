@@ -1,18 +1,25 @@
 import {verifyBusStop} from './verification.js';
-import {currentStep,guidanceLocations,rideStops,adjacencyFor} from '../../shared/guidance.js';
+import {railLineKey} from '../../shared/rail-lines.js';
+import {currentStep,guidanceLocations,rideStops,adjacencyFor,transferRide} from '../../shared/guidance.js';
 const normalize=value=>String(value || '').normalize('NFKC').replace(/[\s·・()\-]/g,'').toLowerCase();
-export function photoContext(state) {
+export function photoRideState(state) {
+ if (!transferRide(state)) return state;
+ // Check the next platform while keeping the passenger on the transfer step.
+ return {...state, stepIndex:state.stepIndex+1, stopIndex:0, boarded:false, direction:null, locationEvidence:null};
+}
+export function photoContext(journey) {
+ const state=photoRideState(journey);
  const step=currentStep(state),current=guidanceLocations(state).current;
- if(step?.kind!=='ride' || !current || state.recoveryRequired) return null;
+ if(step?.kind!=='ride' || !current || state.recoveryRequired || state.journeyComplete) return null;
  const bus=step.transport==='bus';
  const stops=step.stops?.length>=2?rideStops(step).slice(state.stopIndex || 0):[];
  const ordered=step.orderedStopNames || [];
  const currentIndex=ordered.indexOf(current.name.ko);
  const remaining=stops.length?stops.map(p=>p.name.ko):currentIndex>=0?ordered.slice(currentIndex):[];
- const line=String(step.line || '');
+ const line=bus ? String(step.line || '') : railLineKey(step.line);
  if(!line) return null;
  const data=step.stopVerification;
- return {leg:{mode:bus?'bus':'subway',line:!bus && /^\d+$/.test(line)?`${line}호선`:line,board:current.name.ko,alight:step.to.name.ko,stops:remaining,stopCode:bus && !state.boarded && data?.verified && data.sourceUrl?.startsWith('https://') && current.id===step.from.id && /^\d{5}$/.test(data.boardingStopId || '')?data.boardingStopId:''},state:state.boarded?'aboard':'platform',lang:state.language};
+ return {leg:{mode:bus?'bus':'subway',line,board:current.name.ko,alight:step.to.name.ko,stops:remaining,stopCode:bus && !state.boarded && data?.verified && data.sourceUrl?.startsWith('https://') && current.id===step.from.id && /^\d{5}$/.test(data.boardingStopId || '')?data.boardingStopId:''},state:state.boarded?'aboard':'platform',lang:state.language};
 }
 const routeVersions=new WeakMap();let routeVersion=0;
 export const photoJourneyKey=state=>{if(state.route && !routeVersions.has(state.route))routeVersions.set(state.route,++routeVersion);return JSON.stringify([state.route?routeVersions.get(state.route):null,state.stepIndex,state.stopIndex,state.boarded,state.recoveryRequired]);};

@@ -111,3 +111,22 @@ export async function enrichWalkingPaths(route, lookup) {
     candidate.steps.map((step,index) => fill(step,index,candidate.steps,candidate.summary))));
   return route;
 }
+
+export async function facilityWalkingRoute({origin, destination, originCoordinates, destinationCoordinates, originSource}, lookup=cachedFootRoute) {
+  if (![origin, destination].every(name=>typeof name==='string' && name.trim() && name.length<=200) ||
+      ![originCoordinates,destinationCoordinates].every(validPoint)) throw new Error('INVALID_INPUT');
+  // Longer journeys belong in the regular multimodal planner.
+  const point=([lng,lat])=>({lng,lat});
+  if (metersBetween(point(originCoordinates),point(destinationCoordinates))>3000) return null;
+  const shape=await lookup(originCoordinates,destinationCoordinates);
+  if (!shape) return null;
+  const names=name=>Object.fromEntries(['ko','en','ja','zh'].map(lang=>[lang,name]));
+  const from={id:'origin',coordinates:originCoordinates,name:originSource==='gps'?TEXT.currentLocation:names(origin)};
+  const to={id:'destination',coordinates:destinationCoordinates,name:names(destination)};
+  const walk={id:'walk',kind:'walk',from,to,title:TEXT.walkTitle(shape.distanceMeters),
+    instruction:TEXT.walkInstruction(destination,shape.durationMinutes),...shape};
+  const arrive={id:'arrive',kind:'arrive',from:to,to,title:TEXT.arriveTitle(destination),instruction:TEXT.arriveInstruction,
+    durationMinutes:0,geometry:null,geometryStatus:'UNAVAILABLE'};
+  return {id:'foot-'+originCoordinates.join(',')+'-'+destinationCoordinates.join(','),source:'service',provider:'OpenStreetMap',
+    origin:originCoordinates,summary:{totalMinutes:shape.durationMinutes,transfers:0,fare:0},steps:[walk,arrive]};
+}

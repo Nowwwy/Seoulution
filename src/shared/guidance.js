@@ -1,6 +1,19 @@
 import { localized } from './contracts.js';
 
 export function currentStep(state) { return state.route?.steps[state.stepIndex] || null; }
+export function transferRide(state) {
+  const step = currentStep(state), steps = state.route?.steps, index = state.stepIndex;
+  if (step?.kind !== 'transfer' && !(step?.kind === 'walk' && steps[index - 1]?.kind === 'ride')) return null;
+  return steps[index + 1]?.kind === 'ride' ? steps[index + 1] : null;
+}
+export function plannedNextStation(ride, index = 0) {
+  const expected = index === 0 ? ride.expectedNext || [] : [];
+  const ordered = ride.stops?.[index + 1]?.name;
+  const next = ordered || (expected.length === 1 ? expected[0] : null);
+  const current = ride.stops?.[index]?.name || ride.from.name;
+  if (!next?.ko || next.ko === current.ko || (expected.length && !expected.some(n => n.ko === next.ko))) return null;
+  return next;
+}
 export function rideStops(step) { return step?.stops?.length >= 2 ? step.stops : step ? [step.from,step.to] : []; }
 export function guidanceLocations(state) {
   const step=currentStep(state);

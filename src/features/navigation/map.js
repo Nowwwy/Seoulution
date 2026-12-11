@@ -34,6 +34,11 @@ function mountTiles(el, state, mode, view, selectedPlace) {
   const alternatives=(state.previewRoutes || []).slice(1).flatMap(route=>route.steps.flatMap(pathsForStep));
   const draw = () => {
     const left = center[0]-width/2, top = center[1]-height/2, visible = new Set();
+    const [west,north]=unproject([left,top],zoom), [east,south]=unproject([left+width,top+height],zoom);
+    const wrap=lng=>((lng+180)%360+360)%360-180;
+    const [centerLng,centerLat]=unproject(center,zoom);
+    view.facilityViewport={center:[wrap(centerLng),centerLat],bounds:{west:east-west>=360?-180:wrap(west),
+      east:east-west>=360?180:wrap(east),south,north}};
     svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
     const tileZoom=Math.round(zoom), tileSize=256*2**(zoom-tileZoom), count=2**tileZoom;
     for (let x=Math.floor(left/tileSize); x<=Math.floor((left+width)/tileSize); x++) for (let y=Math.floor(top/tileSize); y<=Math.floor((top+height)/tileSize); y++) {

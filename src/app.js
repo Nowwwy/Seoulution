@@ -3,12 +3,15 @@ import { mountRouteDiagram } from './features/mobile/route-diagram.js';
 import { createSurfaceFocus, sectorAction } from './shared/sectors.js';
 import { mountSectorSwipe, celebrate } from './features/mobile/sector-motion.js';
 import { photoContext, photoJourneyKey, photoDirection, prepareSignPhoto } from './features/recognition/photo-card.js';
-import { createFacilitySearch, facilityContext, facilityRouteInput } from './shared/facilities.js';
+import {facilitySearchContext,facilityFixAge,facilityGPSReading} from './shared/facility-area.js';
+import {renderFacilityPreview} from './features/mobile/facilities.js';
+import { createFacilitySearch } from './shared/facilities.js';
+
 import { createStore } from './shared/store.js';
 import { createProviders } from './providers/index.js';
 import { request } from './providers/http.js';
 import { chooseAdjacent, verifyPhoto, confirmedCurrentLocation, verifyBusStop } from './features/recognition/verification.js';
-import { guidanceLocations } from './shared/guidance.js';
+import { guidanceLocations, transferRide } from './shared/guidance.js';
 import { trackJourney } from './features/navigation/journey-path.js';
 import { deviationDialog, gpsConsentDialog } from './features/navigation/views.js';
 import { independentEndpoint, suggestPlaces, createPlaceSession, placesLibrary } from './features/navigation/google.js';
@@ -39,7 +42,9 @@ let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
 const guidanceView={itineraryOpen:false,expandedLegs:null,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null,feedbackKey:null};
 let photoSelection=0, itineraryRoute=null;
 const mapView = {}, panelView = {}, diagramView = {}, placeSearch = { field: null, results: [], status: 'idle' };
-const facilities = createFacilitySearch(input=>providers.facilities.search(input),()=>{if(config && store.get().tab==='facilities') render();});
+let facilityPreview=null, pendingFacilityDestination=null;
+let facilityGPS=store.get().gps;
+const facilities = createFacilitySearch(input=>providers.facilities.search(input),()=>{if(config && !facilityPreview && store.get().tab==='facilities') render();});
 let draft = { mapQuery: '', origin: '', destination: '' };
 let routeEditor = null;
 let composingInput = null, deferredRender = false;
@@ -73,7 +78,8 @@ function render() {
     welcomeCleanup = mountWelcome(root);
     return;
   }
-  root.innerHTML = `<div class="phone-shell">${state.tab === 'journey' ? '' : '<div class="secondary-screen">'}${renderApp(state, config, draft, photo, { editingRoute:Boolean(routeEditor), search: placeSearch, facilities:facilities.state, ...guidanceView })}${state.gpsConsent ? gpsConsentDialog(state.language) : deviationDialog(state)}${state.tab === 'journey' ? '' : '</div>'}</div>`;
+  const preview=state.tab==='facilities' && facilityPreview;
+  root.innerHTML = `<div class="phone-shell">${state.tab === 'journey' ? '' : '<div class="secondary-screen">'}${preview ? renderFacilityPreview(state,preview) : renderApp(state, config, draft, photo, { editingRoute:Boolean(routeEditor), search: placeSearch, facilities:facilities.state, ...guidanceView })}${state.gpsConsent ? gpsConsentDialog(state.language) : deviationDialog(state)}${state.tab === 'journey' ? '' : '</div>'}</div>`;
   const dialog=root.querySelector('#deviation-dialog');
   if(dialog) {dialog.showModal();dialog.addEventListener('cancel',e=>{e.preventDefault();closeDeviation();});}
   const consent=root.querySelector('#gps-consent');
@@ -84,7 +90,10 @@ function render() {
   miniRouteCleanup=mountRouteDiagram(root,store.get(),diagramView);
   swipeCleanup=mountSectorSwipe(root.querySelector('.sector-card'),performSector);
   sheetCleanup = mountSheet(root.querySelector('.map-screen'),panelView);
-  mapCleanup = mountMap(root.querySelector('#route-map'), mapDisplayState(state,guidanceView.routeChoices), config, mapView, draft.destinationPlace);
+  const display=preview ? {...state,route:preview.route,routePreview:Boolean(preview.route),stepIndex:0,stopIndex:0,
+    previewRoutes:undefined,location:null,timelineFocusIndex:null,journeyComplete:false} : mapDisplayState(state,guidanceView.routeChoices);
+  mapCleanup = mountMap(root.querySelector('#route-map'),display,config,preview ? preview.mapView : mapView,
+    preview ? preview.place : draft.destinationPlace);
   const target = focused && document.getElementById(focused);
   if (target) { target.focus({ preventScroll: true }); if (typeof selection === 'number' && target.setSelectionRange) target.setSelectionRange(selection, selection); }
 
@@ -138,6 +147,7 @@ const gps=createGPS(acceptPosition,status=>{
   store.update({gps:{status,position:idle?null:store.get().gps.position},...(clearDeviation?{offRoute:false,deviation:null,deviationDialog:false}:{})});
 }, (heading) => {
   mapView.heading = heading;
+  if(facilityPreview) facilityPreview.mapView.heading=heading;
   mapCleanup.updateHeading?.();
 });
 function askForGuidanceGPS() {
@@ -204,7 +214,7 @@ async function recoverRoute() {
     }
   });
 }
-async function findRoute() {
+async function findRoute(walkingPreview) {
   const state = store.get();
   if (state.recovery) return recoverRoute();
   const editor = routeEditor;
@@ -217,7 +227,9 @@ async function findRoute() {
     const routeInput={origin:draft.origin, destination:draft.destination, language:state.language,
       ...(draft.originPlace && useOriginCoordinates?{originCoordinates:draft.originPlace.coordinates,originSource:draft.originPlace.source}:{}),
       ...(draft.destinationPlace?{destinationCoordinates:draft.destinationPlace.coordinates,destinationSource:draft.destinationPlace.source}:{})};
-    const route=await providers.routes.find(routeInput,editor?.controller.signal);
+    const walk=walkingPreview===undefined && draft.destinationPlace?.helpFacility
+      ? await fetchFacilityWalk(draft.originPlace,draft.destinationPlace,editor?.controller.signal) : walkingPreview;
+    const route=walk || await providers.routes.find(routeInput,editor?.controller.signal);
     if (editor !== routeEditor) return;
     const {destination, destinationCoordinates, destinationSource}=routeInput;
     guidanceView.routeChoices={options:[route,...(route.alternatives || [])],destinationRequest:{destination,destinationCoordinates,destinationSource}};
@@ -301,18 +313,29 @@ function performSector() {
 async function analyzeCamera() {
   const state=store.get(), context=photoContext(state), image=photo, key=photoJourneyKey(state);
   if(!context || !image || !config.photoOCR) return;
+  let verdict;
   await busy(async()=>{
     guidanceView.cameraError=null;
+    guidanceView.cameraResult=null;
     try {
       const result=await providers.camera.check({image,context});
       if(photoJourneyKey(store.get())!==key || photo!==image) return;
-      const mapped=photoDirection(store.get(),result);
-      store.recordDirection(mapped.direction,mapped.current);
+      if (!transferRide(state)) {
+        const mapped=photoDirection(store.get(),result);
+        store.recordDirection(mapped.direction,mapped.current);
+        photo=image;
+      }
       guidanceView.cameraKey=photoJourneyKey(store.get());
-      guidanceView.cameraResult={...result,language:context.lang};
-      render();
-    } catch(error) { guidanceView.cameraError=error.code==='SERVICE_NOT_CONFIGURED'?'unavailable':error.code==='INVALID_IMAGE' || error.code==='BODY_TOO_LARGE'?'invalid':'failed'; }
+      verdict={...result,language:context.lang};
+      guidanceView.cameraResult=verdict;
+    } catch(error) {
+      if(photoJourneyKey(store.get())===key && photo===image) guidanceView.cameraError=error.code==='SERVICE_NOT_CONFIGURED'?'unavailable':error.code==='INVALID_IMAGE' || error.code==='BODY_TOO_LARGE'?'invalid':'failed';
+    }
   });
+  if (verdict && guidanceView.cameraResult===verdict && store.get().tab==='camera') {
+    root.querySelector('.camera-screen')?.scrollTo(0,0);
+    root.querySelector('#camera-verdict')?.focus({preventScroll:true});
+  }
 }
 function tab(value) {
   const menu=root.querySelector('#main-menu');if(menu)menu.open=false;
@@ -324,46 +347,127 @@ function tab(value) {
     else history.pushState(next,'',hash);
   }
   store.update({tab:value,error:null});
-  if(value==='facilities') loadFacilities();
 }
 window.addEventListener('popstate',()=> {
-  if (routeEditor) { cancelRouteEdit(); return; }
+  if (pendingFacilityDestination) {
+    const destination=pendingFacilityDestination;
+    pendingFacilityDestination=null;
+    setFacilityDestination(destination);
+    return;
+  }
+  if(facilityPreview) {
+    const preview=facilityPreview;
+    facilityPreview=null;
+    preview.controller.abort();
+    if(history.state?.screen==='facilities') {
+      if(preview.confirmed) {
+        pendingFacilityDestination=preview;
+        history.back();
+      }
+      else { render(); refreshFacilityLocation(); }
+      return;
+    }
+  }
+  if(history.state?.screen==='facility-preview') {
+    const facility=facilities.state.items.find(item=>item.id===history.state.facilityId);
+    if(facility && store.get().tab==='facilities') { openFacilityPreview(facility,false); return; }
+    history.replaceState({screen:'facilities'},'','#facilities');
+  }
+  if (routeEditor && history.state?.screen==='edit-route') {
+    store.update({tab:'journey',error:null});
+    return;
+  }
+  if (routeEditor && history.state?.screen==='journey') { cancelRouteEdit(); return; }
   if (history.state?.screen==='edit-route') {
     if (store.get().route && !store.get().busy) { openRouteEditor(); return; }
     history.replaceState({screen:'journey'},'',location.pathname+location.search);
   }
   store.update({tab:['help','scan','facilities','camera','itinerary','route-diagram'].includes(history.state?.screen)?history.state.screen:'journey',error:null});
-  if(store.get().tab==='facilities') loadFacilities();
+
 });
-function loadFacilities(category=facilities.state.category) {
-  facilities.state.departError=null;
-  return facilities.load(facilityContext(store.get()),category,store.get().language);
+let facilityExpiry;
+function currentFacilityContext() {
+  return facilitySearchContext(facilityGPS,mapView.facilityViewport);
 }
-async function departFacility(index) {
-  const previous=store.get(), facility=facilities.state.items[index];
-  if(previous.busy || !facility || facilityContext(previous)?.key!==facilities.state.context?.key) return;
-  const input=facilityRouteInput(previous,facility);
-  facilities.state.departError=null;
-  store.update({busy:true,error:null});
+function loadFacilities(category=facilities.state.category) {
+  return facilities.load(currentFacilityContext(),category,store.get().language);
+}
+function refreshFacilityLocation(force=false) {
+  clearTimeout(facilityExpiry);
+  const context=currentFacilityContext();
+  if(context?.scope==='gps') {
+    const expires=facilityGPS.position.timestamp+facilityFixAge+1-Date.now();
+    facilityExpiry=setTimeout(()=>{if(store.get().tab==='facilities') refreshFacilityLocation();},Math.max(1,expires));
+  }
+  if(force || context?.key!==facilities.state.context?.key) loadFacilities();
+}
+function facilityOrigin(state) {
+  if(currentFacilityContext()?.scope==='gps') return gpsOrigin(facilityGPS.position);
+  if(routeEditor || !state.route) return draft.originPlace;
+  const {current,currentSource}=guidanceLocations(state);
+  if(currentSource==='sign' || (!state.offRoute && !state.recoveryRequired && state.direction?.status!=='wrong')) return current;
+}
+async function fetchFacilityWalk(origin,place,signal) {
+  if(!origin || !validPoint(origin.coordinates)) return null;
   try {
-    const route=await providers.routes.find(input);
-    // A response for an abandoned/replaced journey cannot overwrite a newer journey.
-    if(store.get().route!==previous.route) return;
-    gps.stop(); resetTracking(); photo=null;
-    draft.origin=facility.name;
-    draft.originPlace={id:facility.id,name:Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,facility.name])),coordinates:facility.coordinates};
-    draft.destination=input.destination;
-    // Keep the originally selected destination and its translations; a route's final stop can differ.
-    if (!draft.destinationPlace && input.destinationCoordinates) draft.destinationPlace={id:'original-destination',name:Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,input.destination])),coordinates:input.destinationCoordinates};
-    guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; guidanceView.photoOpen=false;
-    panelView.sheetHeight=guidanceSheetBounds(root.querySelector('.phone-shell').clientHeight).base;
-    store.setRoute(route,previous.destinationRequest);
-    mapView.placeId=null;
+    const {route}=await request('/api/facilities/walk',{origin:localized(origin.name,'ko'),originSource:origin.source,
+      originCoordinates:origin.coordinates,destination:place.name.ko,destinationCoordinates:place.coordinates},signal);
+    return route;
+  } catch(error) { if(signal?.aborted) throw error; return null; }
+}
+function openFacilityPreview(facility,push=true) {
+  if(!facility || facilityPreview || store.get().busy) return;
+  const origin=facilityOrigin(store.get());
+  const place={id:facility.id,coordinates:facility.coordinates,helpFacility:true,source:facilities.state.source==='osm'?'osm':undefined,
+    name:Object.fromEntries(['ko','en','ja','zh'].map(lang=>[lang,facility.name]))};
+  const preview={facility,origin,place,route:null,loading:Boolean(origin),mapView:{heading:mapView.heading},controller:new AbortController()};
+  if(push) history.pushState({screen:'facility-preview',facilityId:facility.id},'','#facility-preview');
+  facilityPreview=preview;
+  clearTimeout(facilityExpiry);
+  if(origin) loadFacilityWalk(preview,origin);
+  else render();
+}
+async function loadFacilityWalk(preview,origin) {
+  preview.origin=origin;
+  preview.loading=true;
+  render();
+  try { preview.route=await fetchFacilityWalk(origin,preview.place,preview.controller.signal); }
+  catch(error) { if(!preview.controller.signal.aborted) throw error; }
+  if(facilityPreview!==preview) return;
+  preview.loading=false;
+  render();
+}
+function setFacilityDestination(preview) {
+  const state=store.get();
+  if(state.busy) {render();return;}
+  if (!preview.route && state.route && !routeEditor) openRouteEditor();
+  if (preview.route) {
+    routeEditor?.controller.abort();
+    routeEditor=null;
     history.replaceState({screen:'journey'},'',location.pathname+location.search);
-    store.update({tab:'journey',gps:{status:'idle',position:null}});
-    askForGuidanceGPS();
-  } catch { facilities.state.departError=true; }
-  finally { store.update({busy:false}); }
+  }
+  originFromGPS=false;
+  resetPlaceSearch();
+  guidanceView.routeChoices=null;
+  draft.originPlace=preview.origin;
+  draft.origin=localized(preview.origin?.name,'ko');
+  draft.destinationPlace=preview.place;
+  draft.destination=preview.facility.name;
+  if(preview.route) {
+    resetTracking();surfaceFocus.reset();photo=null;
+    panelView.sheetHeight=guidanceSheetBounds(root.querySelector('.phone-shell').clientHeight).base;
+    store.setRoute(preview.route,{destination:draft.destination,destinationCoordinates:preview.place.coordinates,
+      destinationSource:preview.place.source},[preview.route]);
+    store.update({tab:'journey',error:null});
+    if(freshFix(state.gps)) acceptPosition(state.gps.position);
+    else if (!gps.active) askForGuidanceGPS();
+    return;
+  }
+  invalidateRoute();
+  surfaceFocus.reset();
+  store.update({tab:'journey',error:null});
+  if(preview.origin) findRoute(preview.loading ? undefined : null);
+  else root.querySelector('#origin')?.focus();
 }
 // Keep the native input and its IME composition alive while suggestions change.
 function updatePlaceResults() {
@@ -468,23 +572,25 @@ root.addEventListener('change', async event => {
   if (['photo','photo-gallery'].includes(event.target.id)) {
     const file = event.target.files[0];
     if (!file || store.get().busy) return;
+    const selected=++photoSelection, key=photoJourneyKey(store.get());
     guidanceView.cameraResult=null; guidanceView.cameraError=null;
     photo=null;
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) {guidanceView.cameraError='invalid';render();return;}
-    const selected=++photoSelection, key=photoJourneyKey(store.get());
     try {
       const image=await prepareSignPhoto(file);
       if(selected!==photoSelection || key!==photoJourneyKey(store.get())) return;
       photo=image;
-      store.update({ direction: null, error: null });
-    } catch {guidanceView.cameraError='invalid'; render();}
+      store.update(transferRide(store.get()) ? {error:null} : {direction:null,error:null});
+    } catch {
+      if(selected===photoSelection && key===photoJourneyKey(store.get())) {guidanceView.cameraError='invalid'; render();}
+    }
   }
 });
 root.addEventListener('click', async event => {
-  const facilityChoice=event.target.closest('[data-facility-category], [data-facility-depart]');
+  const facilityChoice=event.target.closest('[data-facility-category], [data-facility-preview]');
   if(facilityChoice && !store.get().busy) {
     if(facilityChoice.dataset.facilityCategory) loadFacilities(facilityChoice.dataset.facilityCategory);
-    else departFacility(Number(facilityChoice.dataset.facilityDepart));
+    else openFacilityPreview(facilities.state.items[Number(facilityChoice.dataset.facilityPreview)]);
     return;
   }
   const targetChoice=event.target.closest('[data-help-target], [data-adjacent], [data-boarded]');
@@ -553,6 +659,18 @@ root.addEventListener('click', async event => {
     case 'undo-sector': if(store.undoSector()) {sectorLockUntil=0;surfaceFocus.reset();guidanceView.feedbackKey='undone';render();} break;
     case 'focus-current': store.update({timelineFocusIndex:null}); break;
     case 'camera-analyze': analyzeCamera(); break;
+    case 'transfer-camera':
+      tab('camera');
+      root.querySelector('#photo')?.click();
+      break;
+    case 'facility-confirm':
+    case 'facility-list':
+      if(facilityPreview && !facilityPreview.leaving) {
+        facilityPreview.leaving=true;
+        facilityPreview.confirmed=target.dataset.action==='facility-confirm';
+        history.back();
+      }
+      break;
     case 'facilities-retry': loadFacilities(); break;
     case 'back-guidance': tab('journey'); break;
     case 'next-stop': photo=null; store.progressRide(); break;
@@ -599,7 +717,7 @@ root.addEventListener('click', async event => {
     }
   }
 });
-window.addEventListener('pagehide', () => {clearTimeout(fieldTimer);rerouteController?.abort();gps.stop();});
+window.addEventListener('pagehide', () => {clearTimeout(facilityExpiry);clearTimeout(fieldTimer);facilityPreview?.controller.abort();rerouteController?.abort();gps.stop();});
 try {
   config = await request('/api/config');
   if (!['demo','service'].includes(config.mode)) throw new Error('Invalid configuration');
@@ -608,11 +726,26 @@ try {
   let renderedState=store.get(), renderedEditor=routeEditor;
   store.subscribe(state=>{
     const previous=renderedState;renderedState=state;
+    if (previous.gps!==state.gps) facilityGPS=facilityGPSReading(state.gps,facilityGPS);
     if (previous.busy && !state.busy && state.route && state.offRoute && alertArmed && freshFix(state.gps)) {
       queueMicrotask(() => { if (store.get()===state) acceptPosition(state.gps.position); });
     }
     const gpsOnly=renderedEditor===routeEditor && Object.keys(state).every(key=>['gps','deviation'].includes(key) || state[key]===previous[key]);
     renderedEditor=routeEditor;
+    // A GPS refresh must not detach the file input while the device camera is open.
+    if (gpsOnly && state.tab==='camera' && previous.gps!==state.gps) return;
+    if(state.tab==='facilities' && facilityPreview) {
+      if(!facilityPreview.origin && currentFacilityContext()?.scope==='gps') loadFacilityWalk(facilityPreview,gpsOrigin(facilityGPS.position));
+      else if(gpsOnly) mapCleanup.updateGPS?.(state.gps);
+      else render();
+      return;
+    }
+    if(state.tab==='facilities') {
+      const entering=previous.tab!=='facilities', changedLanguage=previous.language!==state.language;
+      if(entering) render(); // Capture the last map viewport before looking up facilities.
+      refreshFacilityLocation(entering || changedLanguage);
+      if(entering || (gpsOnly && !changedLanguage)) return;
+    } else if(previous.tab==='facilities') clearTimeout(facilityExpiry);
     if(gpsOnly && root.querySelector('#route-map') && !showWelcome) {
       mapCleanup.updateGPS?.(state.gps);
       const message=root.querySelector('.gps-feedback');if(message)message.textContent=t(state.language,state.gps.status);

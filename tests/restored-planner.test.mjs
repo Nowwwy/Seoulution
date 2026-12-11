@@ -36,3 +36,53 @@ test('route recommendations expose each candidate and do not start guidance befo
   assert.match(renderRecommendations(state,choices),/35/);
  }
 });
+
+function candidateCards(language, options) {
+ const html = renderRecommendations({language}, {options});
+ return [...html.matchAll(/<button type="button" data-route-option="(\d+)"[^>]*>([\s\S]*?)<\/button>/g)]
+   .map(match => ({index: Number(match[1]), text: match[2].replace(/<[^>]+>/g, ' ')}));
+}
+
+test('route labels compare all options in their original order and recognize ties, including a fastest direct route', () => {
+ const route = demoRoute({});
+ const options = [[35,2],[21,0],[21,1]].map(([totalMinutes,transfers]) => ({...route,summary:{totalMinutes,transfers}}));
+ for (const [language, fastest, direct, one, two] of [
+   ['ko','가장 빠름','환승 없음','환승 1회','환승 2회'],
+   ['en','Fastest','No transfers','1 transfer','2 transfers'],
+   ['ja','最短時間','乗り換えなし','乗り換え1回','乗り換え2回'],
+   ['zh','用时最短','无需换乘','换乘1次','换乘2次']
+ ]) {
+   const cards = candidateCards(language, options);
+   assert.deepEqual(cards.map(card => card.index), [0,1,2]);
+   assert.ok(cards[0].text.includes(two) && !cards[0].text.includes(fastest));
+   assert.ok(cards[1].text.includes(fastest) && cards[1].text.includes(direct));
+   assert.ok(cards[2].text.includes(fastest) && cards[2].text.includes(one) && !cards[2].text.includes(direct));
+   assert.doesNotMatch(cards[2].text, /transfer\(s\)|1 transfers/);
+ }
+});
+
+test('walking between two rides counts as a transfer, and incomplete journeys do not win a time comparison', () => {
+ const route = demoRoute({});
+ route.steps[1] = {...route.steps[1],kind:'walk'};
+ const direct = {...route, summary:{totalMinutes:30,transfers:0}};
+ const known = candidateCards('en', [route,direct]);
+ assert.match(known[0].text, /27 min/);
+ assert.match(known[0].text, /Fastest/);
+ assert.match(known[0].text, /1 transfer\b/);
+ delete route.steps[0].durationMinutes;
+ const incomplete = candidateCards('en', [route,direct]);
+ assert.match(incomplete[0].text, /Estimate unavailable/);
+ assert.ok(incomplete.every(card => !card.text.includes('Fastest')));
+ assert.doesNotMatch(candidateCards('en',[direct])[0].text, /Fastest/);
+});
+
+test('walking distance is visible before selection and the walking endpoints can be expanded independently', () => {
+ const route = demoRoute({});
+ route.steps[1] = {...route.steps[1],kind:'walk',distanceMeters:85};
+ const html = renderRecommendations({language:'en'}, {options:[route]});
+ const details = html.match(/<details\b[^>]*>[\s\S]*?<\/details>/)?.[0];
+ assert.ok(details);
+ assert.match(details, /<summary>[\s\S]*85\s?m[\s\S]*?<\/summary>/);
+ assert.match(details.slice(details.indexOf('</summary>')), /Dongdaemun History &amp; Culture Park → DDP Line 2 platform/);
+ assert.doesNotMatch(html.match(/<button type="button" data-route-option="0"[\s\S]*?<\/button>/)[0], /<details/);
+});

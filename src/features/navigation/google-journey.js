@@ -17,9 +17,10 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
   locate.setAttribute('aria-label',t(state.language,['tracking','locating','uncertain'].includes(state.gps.status)?'gpsStop':'gpsStart'));locate.innerHTML=icon('locate',23);el.append(locate);
   let active=true, overlays=[], walkLines=[], cleanup,updateFix=null,stopCamera,recenter;
   let updateBearing=null,bearingListener;
+  let stopViewport;
   function fallback() {
     if(!active || cleanup) return;
-    view.googleFailed=true;stopCamera?.();cleanup=tiles(state);
+    view.googleFailed=true;stopCamera?.();stopViewport?.();stopViewport=null;cleanup=tiles(state);
   }
   window.addEventListener('seoulution-maps-auth-error',fallback);
   (async()=>{
@@ -49,6 +50,23 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
     for(const type of gestures) holder.addEventListener(type,gesture,{passive:true,capture:true});
     const size=new ResizeObserver(updateCamera);size.observe(el);
     stopCamera=()=>{drag.remove();size.disconnect();for(const type of gestures) holder.removeEventListener(type,gesture,true);};
+    const projectionOverlay=new google.maps.OverlayView();
+    projectionOverlay.onAdd=projectionOverlay.draw=projectionOverlay.onRemove=()=>{};
+    projectionOverlay.setMap(map);
+    const saveViewport=()=>{
+      const bounds=map.getBounds(), center=map.getCenter();
+      if(!bounds || !center || !el.clientWidth || !el.clientHeight) return;
+      const viewport={bounds:bounds.toJSON(),center:[center.lng(),center.lat()]};
+      if(map.getHeading() || map.getTilt()) {
+        const region=projectionOverlay.getProjection()?.getVisibleRegion();
+        if(region) viewport.corners=[region.farLeft,region.farRight,region.nearRight,region.nearLeft].map(p=>[p.lng(),p.lat()]);
+      }
+      view.facilityViewport=viewport;
+    };
+    const boundsListener=map.addListener('bounds_changed',saveViewport);
+    const idleListener=map.addListener('idle',saveViewport);
+    saveViewport();
+    stopViewport=()=>{saveViewport();boundsListener.remove();idleListener.remove();projectionOverlay.setMap(null);};
     function pin(point,title,color,caption,cls) {
       const dot=document.createElement('span');dot.className='navigation-pin';dot.style.backgroundColor=color;
       if(caption) {
@@ -116,6 +134,7 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
     window.removeEventListener('seoulution-maps-auth-error',fallback);
     bearingListener?.remove();
     stopCamera?.();
+    stopViewport?.();
     cleanup?.();
     for(const overlay of [...overlays,...walkLines]) {
       if(overlay.setMap) overlay.setMap(null);

@@ -1,6 +1,7 @@
 import {readableAddress} from '../../shared/search-intent.js';
 import { transitLabel } from './guidance-copy.js';
 import { routeSummary } from '../navigation/views.js';
+import { transferCountLabel } from '../navigation/i18n.js';
 import { cameraText } from './camera.js';
 import { facilityText } from './facilities.js';
 import { localized } from '../../shared/contracts.js';
@@ -10,26 +11,71 @@ import { renderMenu } from './menu.js';
 import { destinationCard, guidancePanel, sectorDock, placeName } from './guidance-ui.js';
 
 const recommendationCopy={ko:['경로를 선택하면 안내를 시작합니다','장소 수정'],en:['Choose a route to start directions','Edit places'],ja:['経路を選ぶと案内を開始します','場所を変更'],zh:['选择路线后开始导航','修改地点']};
-export function renderRecommendations(state,choices) {
- const labels=recommendationCopy[state.language] || recommendationCopy.ko;
- return `<section class="planner-recommendations"><h1>${e(labels[0])}</h1><div class="planner-candidates">${choices.options.map((route,i)=>{
- const minutes=route.summary?.totalMinutes ?? route.steps.reduce((sum,step)=>sum+(step.durationMinutes || 0),0),transfers=route.summary?.transfers ?? route.steps.filter(step=>step.kind==='transfer').length;
- const time=new Intl.NumberFormat(state.language,{style:'unit',unit:'minute',unitDisplay:'short'}).format(minutes);
- const transfer=transfers?t(state.language,'transfers').replace('{count}',transfers):t(state.language,'noTransfer');
- const lines=route.steps.filter(step=>step.kind==='ride').map(step=>transitLabel(step,state.language)).join(' → ');
- const walks=route.steps.filter(step=>step.kind==='walk' || step.kind==='transfer' && step.distanceMeters>0)
-   .map(step=>localized(step.from.name,state.language)+' → '+localized(step.to.name,state.language));
- return `<button type="button" data-route-option="${i}" ${state.busy?'disabled':''}><strong>${e(time)}</strong><span>${e(lines)}</span>${walks.length?`<small class="candidate-walk">${icon('walk',14)}${e(t(state.language,'walking'))} · ${e(walks.join(' / '))}</small>`:''}<small>${e(transfer)}${Number.isFinite(route.summary?.fare)?' · '+e(t(state.language,'fare').replace('{fare}',route.summary.fare.toLocaleString(state.language))):''}</small>${icon('chevron-right',18)}</button>`;
- }).join('')}</div><button class="secondary" data-action="edit-route-choices">${e(labels[1])}</button></section>`;
+function totalMinutes(route) {
+  const total = route.summary?.totalMinutes;
+  if (Number.isFinite(total) && total >= 0) return total;
+  if (!route.steps.length || !route.steps.every(step => Number.isFinite(step.durationMinutes) && step.durationMinutes >= 0)) return null;
+  return route.steps.reduce((sum, step) => sum + step.durationMinutes, 0);
 }
-function routeMinutes(route,language) {
- const minutes=route.summary?.totalMinutes ?? (route.steps.every(step=>Number.isFinite(step.durationMinutes))?route.steps.reduce((sum,step)=>sum+step.durationMinutes,0):null);
- return minutes===null?'—':new Intl.NumberFormat(language,{style:'unit',unit:'minute',unitDisplay:'short'}).format(minutes);
+
+function compareRoutes(options, language) {
+  const times = options.map(totalMinutes);
+  const comparable = times.length > 1 && times.every(time => time !== null);
+  const shortest = comparable ? Math.min(...times) : null;
+  const formatTime = new Intl.NumberFormat(language, {style:'unit', unit:'minute', unitDisplay:'short'});
+  return options.map((route, index) => {
+    const rides = route.steps.filter(step => step.kind === 'ride');
+    const transfers = route.summary?.transfers ?? Math.max(0, rides.length - 1);
+    const time = times[index] === null ? t(language, 'etaUnavailable') : formatTime.format(times[index]);
+    const fastest = comparable && times[index] === shortest;
+    const metrics = `<span class="candidate-metrics">
+      <strong class="candidate-time">${e(time)}</strong>
+      <span class="candidate-transfers${transfers === 0 ? ' is-direct' : ''}">${e(transferCountLabel(language, transfers))}</span>
+      ${fastest ? `<span class="candidate-fastest">${e(t(language, 'fastest'))}</span>` : ''}
+    </span>`;
+    return {route, metrics, lines: rides.map(step => transitLabel(step, language)).join(' → ')};
+  });
+}
+
+function walkingDetails(steps, language, index) {
+  const walks = steps.filter(step => step.kind === 'walk' || step.kind === 'transfer');
+  if (!walks.length) return '';
+  const amounts = [];
+  if (walks.every(step => Number.isFinite(step.durationMinutes) && step.durationMinutes >= 0)) {
+    const minutes = walks.reduce((sum, step) => sum + step.durationMinutes, 0);
+    if (minutes > 0) amounts.push(new Intl.NumberFormat(language, {style:'unit',unit:'minute',unitDisplay:'short'}).format(minutes));
+  }
+  if (walks.every(step => Number.isFinite(step.distanceMeters) && step.distanceMeters > 0)) {
+    const meters = walks.reduce((sum, step) => sum + step.distanceMeters, 0);
+    amounts.push(new Intl.NumberFormat(language, {style:'unit',unit:'meter',unitDisplay:'short'}).format(meters));
+  }
+  const segments = walks.map(step => {
+    const from = localized(step.from.name, language), to = localized(step.to.name, language);
+    return `<li>${e(from === to ? from : from + ' → ' + to)}</li>`;
+  });
+  const label = [t(language,'walking'), amounts.join(' · ')].filter(Boolean).join(' ');
+  return `<details class="candidate-walks"><summary>${icon('walk',14)}<span id="candidate-walk-${index}">${e(label)}</span>${icon('chevron-down',14)}</summary><ul>${segments.join('')}</ul></details>`;
+}
+
+export function renderRecommendations({language, busy}, choices) {
+  const labels = recommendationCopy[language] || recommendationCopy.ko;
+  const cards = compareRoutes(choices.options, language).map(({route, metrics, lines}, index) => {
+    const walks = walkingDetails(route.steps, language, index);
+    const fare = route.summary?.fare;
+    const price = Number.isFinite(fare) ? t(language,'fare').replace('{fare}', fare.toLocaleString(language)) : '';
+    const descriptions = [walks && 'candidate-walk-' + index, price && 'candidate-fare-' + index].filter(Boolean).join(' ');
+    return `<div class="candidate-option"><button type="button" data-route-option="${index}" ${busy ? 'disabled' : ''} ${descriptions ? `aria-describedby="${descriptions}"` : ''}>
+      <span class="candidate-content">${metrics}<span class="candidate-service">${e(lines)}</span></span>
+      ${icon('chevron-right',18)}</button>${walks}${price ? `<small class="candidate-fare" id="candidate-fare-${index}">${e(price)}</small>` : ''}</div>`;
+  });
+  return `<section class="planner-recommendations"><h1>${e(labels[0])}</h1><div class="planner-candidates">${cards.join('')}</div><button class="secondary" data-action="edit-route-choices">${e(labels[1])}</button></section>`;
 }
 const previewCopy={ko:['경로를 선택하세요','안내 시작','장소 다시 선택'],en:['Choose your route','Start directions','Edit places'],ja:['経路を選んでください','案内を開始','場所を変更'],zh:['请选择路线','开始导航','修改地点']};
 function renderRoutePreview(state) {
  const copy=previewCopy[state.language] || previewCopy.ko;
- return `<section class="route-preview"><h1>${e(copy[0])}</h1><div class="preview-options" role="group" aria-label="${e(copy[0])}">${state.routeOptions.map((route,i)=>`<button data-route-option="${i}" aria-pressed="${route.id===state.route.id}" ${state.busy?'disabled':''}><strong>${e(routeMinutes(route,state.language))}</strong><span>${e((route.summary?.transfers ?? route.steps.filter(step=>step.kind==='transfer').length)? t(state.language,'transfers').replace('{count}',route.summary?.transfers ?? route.steps.filter(step=>step.kind==='transfer').length):t(state.language,'noTransfer'))}</span></button>`).join('')}</div><p class="preview-path">${state.route.steps.filter(step=>step.kind==='ride').map(step=>e(transitLabel(step,state.language))).join(' → ')}</p><div class="preview-summary">${routeSummary(state)}</div></section>`;
+ const options = compareRoutes(state.routeOptions, state.language).map(({route, metrics}, index) =>
+   `<button data-route-option="${index}" aria-pressed="${route.id===state.route.id}" ${state.busy?'disabled':''}>${metrics}</button>`);
+ return `<section class="route-preview"><h1>${e(copy[0])}</h1><div class="preview-options" role="group" aria-label="${e(copy[0])}">${options.join('')}</div><p class="preview-path">${state.route.steps.filter(step=>step.kind==='ride').map(step=>e(transitLabel(step,state.language))).join(' → ')}</p><div class="preview-summary">${routeSummary(state)}</div></section>`;
 }
 function previewDock(state) {const copy=previewCopy[state.language] || previewCopy.ko;return `<div class="preview-dock"><button class="primary" data-action="start-selected-route">${icon('route',20)}${e(copy[1])}</button><button class="secondary" data-action="edit-preview">${e(copy[2])}</button></div>`;}
 

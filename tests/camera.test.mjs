@@ -47,3 +47,47 @@ test('camera view translates controls/result after language change and escapes O
  }
  assert.ok(renderCamera(s.get(),{photoOCR:false},null).includes(cameraText(s.get().language,'unavailable')));
 });
+
+test('the transfer camera checks the outgoing platform without changing journey progress', () => {
+ const store=setup(), route=store.get().route;
+ for (const kind of ['transfer','walk']) {
+  route.steps[1]={...route.steps[1],kind};
+  store.update({stepIndex:1,stopIndex:2,locationEvidence:{source:'sign',location:route.steps[0].from}});
+  const before=photoJourneyKey(store.get()), context=photoContext(store.get());
+  assert.ok(context);
+  assert.equal(context.state,'platform');
+  assert.equal(context.leg.line,'2호선');
+  assert.deepEqual(context.leg.stops.slice(0,2),['동대문역사문화공원','신당']);
+  assert.equal(photoJourneyKey(store.get()),before);
+ }
+ store.update({stepIndex:3});
+ assert.equal(photoContext(store.get()),null);
+});
+
+test('transfer verdict leads with the decision and planned direction in every language', () => {
+ const store=setup();
+ for (const [language,name] of Object.entries({ko:'신당',en:'Sindang',ja:'新堂',zh:'新堂'})) {
+  store.update({stepIndex:1,language});
+  for(const [status,toward] of [['match','신당'],['reverse','을지로4가']]){
+   const cameraResult=result(status,{surface:'platform',evidence:{current:'동대문역사문화공원',toward}});
+   const html=renderCamera(store.get(),{photoOCR:true},null,{cameraResult});
+   const headline=html.match(/id="camera-verdict"[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/);
+   assert.ok(headline);
+   assert.ok(headline[1].includes(cameraText(language,status==='match'?'rightDirection':'oppositeDirection')));
+   const target=html.match(/class="camera-target">([\s\S]*?)<\/div>/)?.[1] || '';
+   assert.ok(target.includes(name) && target.includes('신당'));
+   assert.ok(!target.includes('을지로4가'));
+   assert.ok(html.indexOf('id="camera-verdict"')<html.indexOf('class="camera-preview"'));
+  }
+ }
+});
+
+test('unreadable signs and platform photos viewed aboard do not confirm train direction', () => {
+ const store=setup();store.update({language:'en',boarded:true});
+ for(const status of ['unknown','match','reverse']){
+  const html=renderCamera(store.get(),{photoOCR:true},null,{cameraResult:result(status,{surface:'platform'})});
+  const title=html.match(/id="camera-verdict"[\s\S]*?<h2[^>]*>([\s\S]*?)<\/h2>/)?.[1];
+  assert.ok(title);
+  assert.ok(!title.includes(cameraText('en','rightDirection')) && !title.includes(cameraText('en','oppositeDirection')));
+ }
+});

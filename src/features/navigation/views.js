@@ -2,7 +2,7 @@
 import { hasGeometry, localized } from '../../shared/contracts.js';
 import { escapeHTML as e, icon } from '../mobile/html.js';
 import { t } from '../mobile/i18n.js';
-import { fill } from './i18n.js';
+import { fill, transferCountLabel } from './i18n.js';
 
 const tr = (language, key, values) => e(values ? fill(t(language, key), values) : t(language, key));
 
@@ -28,7 +28,7 @@ export function placeHint(state, config, selected) {
 export function routeSummary(state) {
   const summary = state.route?.summary, { language } = state;
   if (!summary || !Number.isFinite(summary.totalMinutes)) return '';
-  const transfers = summary.transfers ? fill(t(language, 'transfers'), { count: summary.transfers }) : t(language, 'noTransfer');
+  const transfers = transferCountLabel(language, summary.transfers ?? 0);
   const fare = Number.isFinite(summary.fare) ? fill(t(language, 'fare'), { fare: summary.fare.toLocaleString(language === 'zh' ? 'zh-CN' : language) }) : '—';
   return `<section class="panel route-summary"><p><strong>${e(fill(t(language, 'routeSummary'), { minutes: summary.totalMinutes, transfers, fare }))}</strong></p><p class="fine-print">${tr(language, 'routeSource')}</p></section>`;
 }

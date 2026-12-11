@@ -5,9 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 import { languages, validPoint, validateRoute, validateObservation } from '../src/shared/contracts.js';
 import { stationPlaces, findNavigation } from './providers/navigation.mjs';
-import { enrichWalkingPaths } from './providers/walking.mjs';
+import { enrichWalkingPaths, facilityWalkingRoute } from './providers/walking.mjs';
 import { checkPhoto } from './providers/photo-card.mjs';
 import { service } from './providers/service.mjs';
+import {searchIndexedFacilities} from './providers/indexed-facilities.mjs';
 import { validateFacilityQuery } from '../src/shared/facilities.js';
 import { searchServiceFacilities } from './providers/facilities.mjs';
 import { demoPlaces, searchDemoPlaces, searchServicePlaces } from './providers/places.mjs';
@@ -81,8 +82,14 @@ export const server = createServer(async (req, res) => {
         return send(res,200,{ places: mode === 'demo' ? searchDemoPlaces(b.query,b.language) : await findPlaces(b.query,b.language,b.scope) });
       }
       if (url.pathname === '/api/photo-card/check') return send(res,200,await checkPhoto(b));
+      if (url.pathname === '/api/facilities/walk') {
+        if (!b || typeof b!=='object') throw new Error('INVALID_INPUT');
+        const route=await facilityWalkingRoute(b);
+        return send(res,200,{route:route ? validateRoute(route) : null});
+      }
       if (url.pathname === '/api/facilities') {
         const input=validateFacilityQuery(b);
+        if(input.scope) return send(res,200,searchIndexedFacilities(input));
         return send(res,200,demoFacilities ? demoFacilities.searchDemoFacilities(input) : await searchServiceFacilities(input));
       }
       if (url.pathname === '/api/routes') {

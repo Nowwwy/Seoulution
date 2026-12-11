@@ -2,6 +2,7 @@ const rows={
  currentShort:['현재','Now','現在地','当前'],
  replan:['현재 위치에서 경로 다시 찾기','Replan from my location','現在地から経路を再検索','从当前位置重新规划'],
  manualShort:['수동 체크','Manual check','手動確認','手动确认'],
+ transferBusStop:['환승할 정류장에 도착했어요','I reached the bus stop','乗り換えのバス停に着きました','已到达换乘公交站'],
  board:['탑승했어요','I have boarded','乗りました','我已上车'],complete:['도착해서 내렸어요','I arrived and got off','到着して降りました','已到站并下车'],transfer:['환승 승강장에 도착했어요','I reached the transfer platform','乗り換えホームに着きました','已到达换乘站台'],walk:['도보 이동을 마쳤어요','I finished this walk','徒歩移動を終えました','已完成此段步行'],finish:['도착 완료!','Journey complete!','到着しました！','到达目的地！'],restart:['새 여정 시작','Start a new journey','新しい移動を始める','开始新行程'],
  safeAlight:['안전하게 내렸어요','I got off safely','安全に降りました','已安全下车'],review:['방향과 위치 다시 확인','Check direction and location','方向と位置を再確認','重新确认方向与位置'],recover:['직원에게 위치 확인 요청','Ask for help with my location','現在地を係員に確認','请工作人员确认位置'],
  swipe:['카드를 왼쪽으로 밀거나 아래 버튼을 눌러 완료','Swipe left or tap below to complete','左にスワイプ、または下のボタンで完了','向左滑动卡片或点击下方按钮完成'],beforeBoard:['탑승 후 아래 버튼으로 확인해주세요','Confirm boarding with the button below','乗車後、下のボタンで確認してください','上车后请点击下方按钮确认'],manual:['수동 체크 · GPS 없이도 안내가 이어져요','Manual check · works without GPS','手動確認・GPSなしでも案内できます','手动确认 · 无GPS也可继续导航'],gps:['정확한 GPS · 지상 도보에서 다음 카드 미리보기','Accurate GPS · next-card preview on surface walks','正確なGPS・地上の徒歩で次のカードを表示','GPS准确 · 地面步行时预览下一卡片'],

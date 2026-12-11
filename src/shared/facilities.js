@@ -1,7 +1,8 @@
 import { pathsForStep } from '../features/navigation/journey-path.js';
 import { validPoint } from './contracts.js';
 import { guidanceLocations } from './guidance.js';
-export const facilityCategories = ['tourist','police','hospital'];
+import {validBounds} from './facility-area.js';
+export const facilityCategories = ['tourist','police','hospital','pharmacy','embassy'];
 export function facilityContext(state) {
   const current=guidanceLocations(state).current;
   if(!state.route || !validPoint(current?.coordinates)) return null;
@@ -16,22 +17,19 @@ export function facilityContext(state) {
   return {anchor:current.coordinates,geometry,current,destination:state.route.steps.at(-1).to,key:JSON.stringify([state.route.id,state.stepIndex,state.stopIndex,current.id,current.coordinates])};
 }
 export function validateFacilityQuery(input) {
-  if(!input || !facilityCategories.includes(input.category) || !['ko','en','ja','zh'].includes(input.language) || !validPoint(input.anchor) || !Array.isArray(input.geometry) || input.geometry.length<2 || input.geometry.length>500 || !input.geometry.every(validPoint)) throw new Error('INVALID_INPUT');
+  if(!input || !facilityCategories.includes(input.category) || !['ko','en','ja','zh'].includes(input.language) || !validPoint(input.anchor)) throw new Error('INVALID_INPUT');
+  const {category,language,scope,anchor,bounds,corners}=input;
+  if(scope==='gps') return {category,language,scope,anchor};
+  if(scope==='viewport' && validBounds(bounds) && (corners===undefined ||
+    (Array.isArray(corners) && corners.length===4 && corners.every(validPoint)))) {
+    return {category,language,scope,anchor,bounds,...(corners?{corners}:{})};
+  }
+  if(scope!==undefined || !['tourist','police','hospital'].includes(category) || !Array.isArray(input.geometry) || input.geometry.length<2 || input.geometry.length>500 || !input.geometry.every(validPoint)) throw new Error('INVALID_INPUT');
   return {category:input.category,language:input.language,anchor:input.anchor,geometry:input.geometry};
 }
 export function validateFacilities(data) {
-  if(!data || !['demo','kakao'].includes(data.source) || !Array.isArray(data.facilities) || data.facilities.length>30 || data.facilities.some(p=>typeof p.id!=='string' || typeof p.name!=='string' || !p.name || p.name.length>200 || typeof p.address!=='string' || !p.address || p.address.length>500 || !validPoint(p.coordinates))) throw new Error('INVALID_UPSTREAM_DATA');
+  if(!data || !['demo','kakao','osm'].includes(data.source) || !Array.isArray(data.facilities) || data.facilities.length>30 || data.facilities.some(p=>typeof p.id!=='string' || typeof p.name!=='string' || !p.name || p.name.length>200 || typeof p.address!=='string' || (data.source!=='osm' && !p.address) || p.address.length>500 || (p.distanceMeters!==undefined && (!Number.isSafeInteger(p.distanceMeters) || p.distanceMeters<0)) || !validPoint(p.coordinates))) throw new Error('INVALID_UPSTREAM_DATA');
   return data;
-}
-export function walkingURL(anchor,facility) {
-  if(!validPoint(anchor) || !validPoint(facility?.coordinates)) return null;
-  const reverse=p=>`${p[1]},${p[0]}`;
-  return 'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',origin:reverse(anchor),destination:reverse(facility.coordinates),travelmode:'walking'});
-}
-export function facilityRouteInput(state,facility) {
-  if(!state.route || !validPoint(facility?.coordinates)) throw new Error('INVALID_INPUT');
-  const end=state.route.steps.at(-1).to;
-  return {origin:facility.name,originCoordinates:facility.coordinates,language:state.language,...(state.destinationRequest || {destination:end.name.ko,destinationCoordinates:end.coordinates})};
 }
 /** Request generations prevent a slower previous category from replacing the active results. */
 export function createFacilitySearch(search,onChange=()=>{}) {
@@ -42,7 +40,8 @@ export function createFacilitySearch(search,onChange=()=>{}) {
     Object.assign(state,{category,context,status:context?'loading':'no-context',items:[],error:null,source:null}); onChange();
     if(!context) return;
     try {
-      const data=validateFacilities(await search({category,anchor:context.anchor,geometry:context.geometry,language}));
+      const {anchor,scope,bounds,corners,geometry}=context;
+      const data=validateFacilities(await search({category,language,anchor,scope,bounds,corners,geometry}));
       if(id!==generation) return;
       Object.assign(state,{status:'done',items:data.facilities,source:data.source});
     } catch(error) {

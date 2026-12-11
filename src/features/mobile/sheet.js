@@ -69,7 +69,12 @@ export function mountSheet(screen, view) {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
       const old = height; height = screen.clientHeight;contentMax=0;
-      update(!view.sheetHeight || Math.abs(view.sheetHeight-bounds(old).base) < 2 ? bounds(height).base : view.sheetHeight);fitContent();
+      // Measure wrapped station names at the new viewport size, after the sheet reaches its new height.
+      screen.classList.add('sheet-dragging');
+      update(!view.sheetHeight || Math.abs(view.sheetHeight-bounds(old).base) < 2 ? bounds(height).base : view.sheetHeight);
+      sheet.getBoundingClientRect();
+      fitContent();
+      if (!drag) screen.classList.remove('sheet-dragging');
     });
   });
   // Mount directly at the saved height; language changes must not animate from CSS defaults.

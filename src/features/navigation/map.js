@@ -102,5 +102,7 @@ function mountTiles(el, state, mode, view, selectedPlace) {
   if (view.followLocation && state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates)) center=project(state.gps.position.coordinates,zoom);
   draw(); resize.observe(el);
   el.addEventListener('click',click); el.addEventListener('pointerdown',down); el.addEventListener('pointermove',move); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('wheel',wheel,{passive:false});
-  return ()=> { save(); resize.disconnect(); cancelAnimationFrame(frame); el.removeEventListener('click',click); el.removeEventListener('pointerdown',down); el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up); el.removeEventListener('wheel',wheel); };
+  const cleanup=()=> { save(); resize.disconnect(); cancelAnimationFrame(frame); el.removeEventListener('click',click); el.removeEventListener('pointerdown',down); el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up); el.removeEventListener('wheel',wheel); };
+  cleanup.updateGPS=gps=>{state={...state,gps};if(view.followLocation && validPoint(gps.position?.coordinates))center=project(gps.position.coordinates,zoom);draw();};
+  return cleanup;
 }

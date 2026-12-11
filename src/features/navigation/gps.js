@@ -70,7 +70,7 @@ export function measureDeviation(state, position, step, now = Date.now()) {
 }
 
 export function createGPS(onPosition,onStatus) {
-  let watch=null,timer=null,generation=0,polling=false;
+  let watch=null,timer=null,generation=0,polling=false,requestFix=null;
   function stop() {
     generation++;
     if(watch!==null)navigator.geolocation?.clearWatch(watch);
@@ -79,7 +79,7 @@ export function createGPS(onPosition,onStatus) {
   return {
     get active(){return watch!==null;},
     start(){
-      if(watch!==null)return;
+      if(watch!==null){requestFix?.();return;}
       if(!globalThis.isSecureContext || !navigator.geolocation)return onStatus('unavailable');
       const id=++generation, options={enableHighAccuracy:true,maximumAge:0,timeout:10000};
       let last=0;
@@ -93,6 +93,7 @@ export function createGPS(onPosition,onStatus) {
         if(e.code===1){stop();onStatus('denied');}
         else if(Date.now()-last>10000)onStatus(e.code===3?'uncertain':'unavailable');
       };
+      requestFix=()=>navigator.geolocation.getCurrentPosition(fix,error,options);
       onStatus('locating');
       watch=navigator.geolocation.watchPosition(fix,error,options);
       timer=setInterval(()=>{

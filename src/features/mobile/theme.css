@@ -446,3 +446,14 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .phone-shell .guidance-mode .active-guidance {min-height:max-content;}
 .phone-shell .guidance-mode .sheet-content {overflow-y:auto;}
 .phone-shell .sector-card .color-route-launcher {margin-top:6px;}
+/* Two equal columns keep current and alighting locations independently readable. */
+.phone-shell .sector-card .paired-locations {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:12px;flex-shrink:0;}
+.paired-locations > div {display:flex;flex-direction:column;gap:6px;min-width:0;}
+.paired-locations .alight-place {border-left:1px solid #DDE1E6;padding-left:12px;}
+.phone-shell .paired-locations .place-name {font-size:clamp(16px,4.5vw,22px);gap:4px;min-width:0;}
+.phone-shell .paired-locations .place-name strong {display:block;line-height:1.35;white-space:normal;overflow-wrap:anywhere;-webkit-line-clamp:unset;}
+.phone-shell .paired-locations .place-name small {font-size:11px;line-height:1.4;overflow-wrap:anywhere;}
+.phone-shell .paired-locations .location-kind {font-size:11px;line-height:1.4;}
+@media(max-width:360px) {.phone-shell .paired-locations .place-name {font-size:16px;}.phone-shell .paired-locations .place-name small {font-size:10px;}}
+.map-gps-status {position:absolute;left:12px;right:12px;bottom:45px;z-index:3;pointer-events:none;background:#fffffff2;color:#59636F;border-radius:8px;padding:6px 8px;font-size:11px;line-height:1.4;}
+.map-gps-status[hidden] {display:none;}

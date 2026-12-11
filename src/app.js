@@ -128,7 +128,7 @@ function closeDeviation() {
 }
 const gps=createGPS(acceptPosition,status=>{
   if(status==='denied')cancelRecovery();
-  if(['denied','unavailable','idle'].includes(status))originFromGPS=false;
+  if(['denied','idle'].includes(status))originFromGPS=false;
   const idle=status==='idle';
   if(idle) {rerouteController?.abort();resetTracking();}
   store.update({gps:{status,position:idle?null:store.get().gps.position},...(idle?{offRoute:false,deviation:null,deviationDialog:false}:{})});
@@ -277,13 +277,15 @@ async function searchPlaces() {
   if(placeSearch.field)panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).max;
   Object.assign(placeSearch,{status:'loading',results:[]}); render();
   try {
-    let results;
-    try { results=await providers.places.search(query,language); }
-    catch(error) { if(!config.googlePlaces || !config.maps)throw error;results=[]; }
-    if(!results.length && config.googlePlaces && config.maps) {
-      const items=await suggestPlaces(query,language,placeSession,()=>placesLibrary(config.maps.key,language));
-      results=items.map(item=>({id:item.placeId,name:{ko:item.mainText},address:item.secondaryText || '',source:'google',resolve:item.resolve}));
-    }
+    const sources=await Promise.allSettled([
+      providers.places.search(query,language),
+      config.mode==='service' && config.maps ? suggestPlaces(query,language,placeSession,()=>placesLibrary(config.maps.key,language)).then(items=>items.map(item=>({id:item.placeId,name:{ko:item.mainText},address:item.secondaryText || '',source:'google',resolve:item.resolve}))) : Promise.resolve([])
+    ]);
+    const fulfilled=sources.filter(result=>result.status==='fulfilled');
+    if(!fulfilled.length)throw sources[0].reason;
+    const seen=new Set(),results=[];
+    // Google station predictions already include suffix-free station names and per-request language.
+    for(const place of [...(sources[1].value || []),...(sources[0].value || [])])if(!seen.has(place.id)){seen.add(place.id);results.push(place);}
     if (id !== placeOperation) return;
     Object.assign(placeSearch,{status:'done',results}); render();
   } catch (error) {
@@ -307,6 +309,7 @@ root.addEventListener('input', event => {
   if (event.target.id === 'place-query') {
     clearTimeout(fieldTimer);placeSearch.field=null;placeSearch.query=event.target.value; placeOperation++; placeSearch.status='idle'; placeSearch.results=[];
     const results=root.querySelector('.place-results'); if(results) results.hidden=true;
+    if(placeSearch.query.trim().length>=2)fieldTimer=setTimeout(searchPlaces,350);
   }
 });
 root.addEventListener('change', async event => {
@@ -427,7 +430,23 @@ try {
   if (!['demo','service'].includes(config.mode)) throw new Error('Invalid configuration');
   if (config.mode === 'demo') Object.assign(draft, { origin: '명동', destination: '성수', originPlace: config.defaultJourney?.origin, destinationPlace: config.defaultJourney?.destination });
   history.replaceState({screen:'journey'},'',location.pathname+location.search);
-  store.subscribe(render); render();
+  let renderedState=store.get();
+  store.subscribe(state=>{
+    const previous=renderedState;renderedState=state;
+    const gpsOnly=Object.keys(state).every(key=>['gps','deviation'].includes(key) || state[key]===previous[key]);
+    if(gpsOnly && root.querySelector('#route-map') && !showWelcome) {
+      mapCleanup.updateGPS?.(state.gps);
+      const active=['tracking','locating','uncertain'].includes(state.gps.status);
+      const button=root.querySelector('.map-location');
+      if(button){button.dataset.action=active?'gps-stop':'gps-start';button.setAttribute('aria-label',t(state.language,active?'gpsStop':'gpsStart'));}
+      const message=root.querySelector('.gps-feedback');if(message)message.textContent=t(state.language,state.gps.status);
+      let notice=root.querySelector('.map-gps-status');
+      if(!notice){notice=document.createElement('p');notice.className='map-gps-status';notice.setAttribute('role','status');root.querySelector('#route-map').append(notice);}
+      notice.hidden=!['locating','denied','unavailable','uncertain'].includes(state.gps.status);notice.textContent=t(state.language,state.gps.status);
+      return;
+    }
+    render();
+  }); render();
 } catch {
   root.replaceChildren();
   const p = document.createElement('p'); p.className = 'boot'; p.textContent = t(store.get().language, 'errorNetwork'); root.append(p);

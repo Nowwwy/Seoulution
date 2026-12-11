@@ -63,11 +63,9 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .facility-status .secondary { margin-top:14px; }
 .facilities-screen > .facility-error { padding:15px; margin-bottom:15px; border:1px solid #E8B88F; border-radius:12px; font-size:14px; line-height:1.8; }
 .facilities-screen > .fine-print { margin-top:20px; }
-/* Labelled camera and Korean-card actions share the existing top-right control row. */
+/* Compact icon shortcuts keep more of the map visible. */
 .phone-shell .guidance-shortcuts { left:16px; justify-content:flex-end; gap:6px; }
-.phone-shell .guidance-shortcuts .map-touch { flex:0 0 42px; width:42px; min-height:49px; height:auto; }
-.phone-shell .guidance-shortcuts .shortcut-label { flex:0 1 auto; width:auto; display:flex; align-items:center; gap:5px; padding:8px 9px; }
-.shortcut-label span { font-size:11px; font-weight:650; line-height:1.4; text-align:left; }
+.phone-shell .guidance-shortcuts .map-touch { flex:0 0 42px; width:42px; min-height:44px; height:44px; }
 .camera-context { display:flex; align-items:start; justify-content:space-between; gap:14px; margin-bottom:15px; }
 .camera-context > .place-name { font-size:21px; }
 .camera-context .location-source { max-width:110px; text-align:right; }

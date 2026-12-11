@@ -2,7 +2,7 @@ export function sheetBounds(height, mapMinimum = 248) {
   // Leave room for the floating search, 90px zoom controls and attribution.
   const max = Math.max(180, height - mapMinimum);
   const min = Math.min(116, max);
-  const base = Math.min(max, Math.max(304, Math.min(360, height * .4)));
+  const base = Math.min(max, Math.max(260, Math.min(310, height * .35)));
   return { min, base, max };
 }
 export function clampSheet(value, height, mapMinimum = 248) {
@@ -11,7 +11,7 @@ export function clampSheet(value, height, mapMinimum = 248) {
 }
 export function guidanceSheetBounds(height) {
   const max=Math.max(184,height-220),min=Math.min(184,max);
-  return {min,max,base:Math.min(max,Math.max(348,Math.min(390,height*.44)))};
+  return {min,max,base:Math.min(max,Math.max(348,Math.min(360,height*.40)))};
 }
 export function mountSheet(screen, view) {
   if (!screen) return () => {};

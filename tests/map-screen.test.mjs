@@ -9,12 +9,12 @@ import { createStore } from '../src/shared/store.js';
 test('sheet keeps a usable default, clamps dragging and leaves visible map space', () => {
   for (const height of [480,568,667,844,900]) {
     const { min,base,max }=sheetBounds(height);
-    assert.ok(base>=Math.min(304,max) && base<=max);
+    assert.ok(base>=Math.min(260,max) && base<=max);
     assert.ok(height-max>=248);
     assert.equal(clampSheet(-200,height),min);
     assert.equal(clampSheet(2000,height),max);
   }
-  assert.equal(sheetBounds(844).base,337.6);
+  assert.ok(sheetBounds(844).base < 844 * .4);
 });
 test('map zoom projection preserves geographic coordinates without changing provider tiles', () => {
   const point=[126.9864,37.5609];

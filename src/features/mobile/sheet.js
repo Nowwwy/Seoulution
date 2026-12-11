@@ -16,10 +16,11 @@ export function guidanceSheetBounds(height) {
 export function mountSheet(screen, view) {
   if (!screen) return () => {};
   const bounds=screen.classList.contains('guidance-mode')?guidanceSheetBounds:sheetBounds;
+  const plannerResults=screen.querySelector('.inline-results:not([hidden]),.planner-recommendations');
   const sheet = screen.querySelector('.route-sheet'), handle = screen.querySelector('.sheet-handle');
   let drag = null, moved = false, height = screen.clientHeight, frame;
   const update = value => {
-    view.sheetHeight = Math.max(bounds(height).min,Math.min(bounds(height).max,value));
+    view.sheetHeight = Math.max(bounds(height).min,Math.min(plannerResults?Math.max(bounds(height).max,height-170):bounds(height).max,value));
     // CSSOM property updates are compatible with the application's strict CSP.
     screen.style.setProperty('--sheet-height', `${view.sheetHeight}px`);
     const { min, max } = bounds(height);
@@ -60,6 +61,11 @@ export function mountSheet(screen, view) {
     });
   });
   update(view.sheetHeight || bounds(height).base);
+  if(plannerResults) {
+    const content=screen.querySelector('.sheet-content');
+    const needed=Math.ceil(content.scrollHeight+handle.getBoundingClientRect().height+8);
+    update(Math.max(bounds(height).base,needed));
+  }
   handle.addEventListener('pointerdown',down); handle.addEventListener('pointermove',move); handle.addEventListener('pointerup',up); handle.addEventListener('pointercancel',up); handle.addEventListener('click',click); handle.addEventListener('keydown',keydown); resize.observe(screen);
   return () => { resize.disconnect(); cancelAnimationFrame(frame); handle.removeEventListener('pointerdown',down); handle.removeEventListener('pointermove',move); handle.removeEventListener('pointerup',up); handle.removeEventListener('pointercancel',up); handle.removeEventListener('click',click); handle.removeEventListener('keydown',keydown); };
 }

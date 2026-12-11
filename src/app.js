@@ -43,6 +43,7 @@ const mapView = {}, panelView = {}, diagramView = {}, placeSearch = { query: '',
 const facilities = createFacilitySearch(input=>providers.facilities.search(input),()=>{if(config && store.get().tab==='facilities') render();});
 const draft = { origin: '', destination: '' };
 function invalidateRoute() {
+  guidanceView.routeChoices=null;
   if (store.get().route) store.update({ route: null, stepIndex: 0, boarded: false, direction: null, recoveryRequired: false, offRoute: false });
 }
 const errorKey = code => ({ PLACE_NOT_SELECTED:'errorPlaceNotSelected', NO_ROUTE:'errorNoRoute',
@@ -168,7 +169,13 @@ async function findRoute(recover = false) {
     photo=null;resetTracking();
     if(recover)autoArmed=false;
     guidanceView.itineraryOpen=false;guidanceView.expandedLegs=null;guidanceView.photoOpen=false;
-    store.setRoute(route,{destination:routeInput.destination,destinationCoordinates:routeInput.destinationCoordinates,destinationSource:routeInput.destinationSource});
+    const destinationRequest={destination:routeInput.destination,destinationCoordinates:routeInput.destinationCoordinates,destinationSource:routeInput.destinationSource};
+    if(!recover) {
+      guidanceView.routeChoices={options:[route,...(route.alternatives || [])],destinationRequest};
+      panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).max;
+      return;
+    }
+    store.setRoute(route,destinationRequest);
     if(recover) {draft.origin=routeInput.origin;draft.originPlace={id:'current',name:{ko:draft.origin},coordinates:position.coordinates,source:'gps'};}
     mapView.placeId = draft.destinationPlace?.id;
     panelView.sheetHeight = guidanceSheetBounds(root.querySelector('.phone-shell').clientHeight).base;
@@ -297,11 +304,13 @@ root.addEventListener('submit', event => {
 });
 root.addEventListener('input', event => {
   if (['origin','destination'].includes(event.target.id)) { draft[event.target.id] = event.target.value; delete draft[`${event.target.id}Place`]; invalidateRoute();
-    if(config.mode==='service') {
+    {
       clearTimeout(fieldTimer);placeOperation++;placeSearch.field=event.target.id;placeSearch.query=event.target.value;
       placeSearch.status='idle';placeSearch.results=[];
       const panel=root.querySelector('.place-results');if(panel)panel.hidden=true;
       if(placeSearch.query.trim().length>=2)fieldTimer=setTimeout(searchPlaces,400);
+      else panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;
+      render();
     } }
   if (event.target.id === 'place-query') {
     clearTimeout(fieldTimer);placeSearch.field=null;placeSearch.query=event.target.value; placeOperation++; placeSearch.status='idle'; placeSearch.results=[];
@@ -339,8 +348,9 @@ root.addEventListener('click', async event => {
   }
   const option=event.target.closest('[data-route-option]');
   if(option && !store.get().busy) {
-    const state=store.get(),route=state.routeOptions?.[Number(option.dataset.routeOption)];
-    if(route && route!==state.route) {resetTracking();photo=null;store.setRoute(route,state.destinationRequest,state.routeOptions);if(freshFix(state.gps))acceptPosition(state.gps.position);}
+    const choices=guidanceView.routeChoices;
+    const state=store.get(),route=(choices?.options || state.routeOptions)?.[Number(option.dataset.routeOption)];
+    if(route) {guidanceView.routeChoices=null;resetTracking();photo=null;store.setRoute(route,choices?.destinationRequest || state.destinationRequest,choices?.options || state.routeOptions);panelView.sheetHeight=guidanceSheetBounds(root.querySelector('.phone-shell').clientHeight).base;if(freshFix(state.gps))acceptPosition(state.gps.position);}
     return;
   }
   const placeChoice = event.target.closest('[data-place-index]');
@@ -376,7 +386,8 @@ root.addEventListener('click', async event => {
     case 'next-stop': photo=null; store.progressRide(); break;
     case 'not-listed': store.recordDirection({status:'uncertain',reason:'not-listed',method:'adjacent',observation:{text:'',nextStops:[],context:'unknown',confidence:0}}); break;
     case 'edit-route': gps.stop();surfaceFocus.reset();invalidateRoute();panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;history.replaceState({screen:'journey'},'',location.pathname+location.search);store.update({tab:'journey',journeyComplete:false,undoSector:null,timelineFocusIndex:null});break;
-    case 'close-results': placeOperation++; placeSearch.status='idle'; placeSearch.results=[]; render(); break;
+    case 'edit-route-choices': guidanceView.routeChoices=null;panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;render();break;
+    case 'close-results': panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;placeOperation++; placeSearch.status='idle'; placeSearch.results=[]; render(); break;
     case 'expand-sheet': panelView.sheetHeight=(state.route?guidanceSheetBounds:sheetBounds)(root.querySelector('.phone-shell').clientHeight).base; render(); break;
     case 'swap-places': {
       [draft.origin,draft.destination]=[draft.destination,draft.origin];

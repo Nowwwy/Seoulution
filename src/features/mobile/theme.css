@@ -374,3 +374,18 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .route-options { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
 .route-options button { padding:6px 12px; border-radius:18px; border:1px solid #8a939d; background:white; color:#11151c; }
 .route-options button[aria-pressed=true] { background:#11151c; color:white; }
+/* Restored planner: suggestions stay under the field that produced them. */
+.phone-shell .route-sheet .inline-results {position:static;inset:auto;max-height:154px;overflow-y:auto;margin:0;border:0;border-top:1px solid #DDE1E6;border-bottom:1px solid #DDE1E6;border-radius:0;box-shadow:none;background:#fff;}
+.phone-shell .inline-results[hidden] {display:none;}
+.phone-shell .inline-results .results-heading {min-height:30px;padding:3px 10px;font-size:11px;}
+.phone-shell .inline-results .place-result {min-height:48px;padding:8px 10px;}
+.phone-shell .inline-results .place-result strong {font-size:13px;overflow-wrap:anywhere;}
+.phone-shell .inline-results .place-result small {font-size:10px;}
+.planner-recommendations {width:100%;min-width:0;display:flex;flex-direction:column;gap:8px;}
+.planner-recommendations h1 {font-size:16px;line-height:1.4;}
+.planner-candidates {display:grid;gap:8px;}
+.planner-candidates button {position:relative;width:100%;min-height:72px;display:grid;grid-template-columns:1fr 24px;gap:4px;text-align:left;padding:10px 12px;border:1px solid #DDE1E6;border-radius:12px;background:#F5F6F7;color:#11151C;}
+.planner-candidates button strong {font-size:18px;}
+.planner-candidates button span,.planner-candidates button small {grid-column:1;font-size:12px;line-height:1.4;overflow-wrap:anywhere;}
+.planner-candidates button > svg {grid-column:2;grid-row:1/4;align-self:center;}
+.planner-recommendations > button {min-height:44px;border-radius:10px;font-size:13px;}

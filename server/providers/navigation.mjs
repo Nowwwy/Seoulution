@@ -4,7 +4,7 @@ import { addRailStations } from './rail-stations.mjs';
 // Translate the same ODsay plan used by the HY map into the mobile journey contract.
 import { legStyle } from '../../frontend/src/transitColors.ts';
 import { validPoint, validateRoute } from '../../src/shared/contracts.js';
-import { TEXT } from './odsay.mjs';
+import { TEXT, walkingGate } from './odsay.mjs';
 
 const names = text => Object.fromEntries(['ko','en','ja','zh'].map(lang => [lang,text]));
 const xy = coordinate => coordinate && [coordinate.lng,coordinate.lat];
@@ -45,9 +45,9 @@ export function mobileRoute(plan, input) {
     const ride = leg.mode !== 'WALK';
     const transfer = !ride && i > 0 && i < plan.legs.length-1;
     if (!ride && !leg.distanceMeters && !leg.sectionMinutes && !transfer) continue;
-    const from = ride ? boardings[i] : steps.at(-1)?.to || start;
+    const from = ride ? boardings[i] : walkingGate(steps.at(-1)?.to || start, leg.startGateNo, xy(leg.start));
     const to = ride ? place(leg.legId+':to',leg.endName || leg.stations?.at(-1)?.name,xy(leg.end ?? leg.stations?.at(-1)?.coordinate)) :
-      boardings[i+1] || destination;
+      walkingGate(boardings[i+1] || destination, leg.endGateNo, xy(leg.end));
     const parts = leg.geometry?.type==='LineString' ? [leg.geometry.coordinates] : leg.geometry?.coordinates || [];
     const {color,label} = legStyle(leg);
     const step = {id:leg.legId, kind:ride?'ride':transfer?'transfer':'walk', from,to,color,

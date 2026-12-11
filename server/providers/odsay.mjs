@@ -9,6 +9,8 @@
  * - 노선 형상(loadLane)은 계약 확인 전이라 ODSAY_GEOMETRY_CONFIRMED=true일 때만 가져온다.
  */
 import { request as httpsRequest } from 'node:https';
+import {validPoint} from '../../src/shared/contracts.js';
+import {metersBetween} from '../../src/shared/route-tracking.js';
 
 const BASE_URL = 'https://api.odsay.com/v1/api/';
 const ALLOWED = new Set(['searchPubTransPathT', 'loadLane']);
@@ -146,6 +148,16 @@ export const TEXT = {
   currentLocation: { ko: '현재 위치', en: 'Current location', ja: '現在地', zh: '当前位置' },
 };
 
+const coordinate = ([lng,lat]) => ({lng,lat});
+export function walkingGate(station, number, coordinates) {
+  if (!/^[0-9]+(?:-[0-9]+)?$/.test(number) || !validPoint(coordinates)) return station;
+  if (metersBetween(coordinate(station.coordinates),coordinate(coordinates)) > 1500) return station;
+  return {id:station.id+'-exit-'+number, coordinates, name:{
+    ko:station.name.ko+' '+number+'번 출구', en:station.name.en+' Exit '+number,
+    ja:station.name.ja+' '+number+'番出口', zh:station.name.zh+' '+number+'号出口'
+  }};
+}
+
 function lineName(subway, lanes) {
   const names = [];
   for (const lane of Array.isArray(lanes) ? lanes : []) {
@@ -199,13 +211,26 @@ export function normalizePath(path, input) {
     }
     // 도보: 다음 탑승 지점 또는 목적지까지. 공급자 형상이 없으므로 geometry를 만들지 않는다.
     const nextRide = rides.find(r => r.index > index);
-    const to = nextRide ? { id: `stop-${nextRide.index}-from`, name: same(nextRide.startName), coordinates: nextRide.start } : destination;
+    let to = nextRide ? { id: `stop-${nextRide.index}-from`, name: same(nextRide.startName), coordinates: nextRide.start } : destination;
     const meters = Math.round(num(sub.distance) ?? 0);
     const minutes = num(sub.sectionTime);
-    const between = rides.some(r => r.index < index) && nextRide;
+    const previousRide = rides.findLast(r => r.index < index);
+    const between = previousRide && nextRide;
     if (meters === 0 && !between) continue; // 출발·도착 지점의 0m 도보는 생략
     const transfer=meters===0 && between;
-    steps.push({id:`step-${index}`,kind:transfer?'transfer':'walk',from:previous,to,
+    let from = previous;
+    if (meters > 0 && !(previousRide?.subway && nextRide?.subway) &&
+        metersBetween(coordinate(from.coordinates),coordinate(to.coordinates)) > 35) {
+      if (previousRide?.subway) {
+        const {endExitNo,endExitX,endExitY} = previousRide.sub;
+        from = walkingGate(from,endExitNo,point(endExitX,endExitY));
+      }
+      if (nextRide?.subway) {
+        const {startExitNo,startExitX,startExitY} = nextRide.sub;
+        to = walkingGate(to,startExitNo,point(startExitX,startExitY));
+      }
+    }
+    steps.push({id:`step-${index}`,kind:transfer?'transfer':'walk',from,to,
       title:transfer?TEXT.transferTitle:TEXT.walkTitle(meters),
       instruction:transfer?TEXT.transferInstruction(nextRide.startName):TEXT.walkInstruction(to.name.ko,minutes),
       distanceMeters:meters,durationMinutes:minutes ?? undefined,geometry:null,geometryStatus:'UNAVAILABLE'});

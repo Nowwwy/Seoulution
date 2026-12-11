@@ -38,12 +38,32 @@ class ShapeTests(unittest.IsolatedAsyncioTestCase):
         req=request()
         req.origin.coordinate.lng=127.099
         coords=[{'x':127.099,'y':37.1},{'x':127.1,'y':37.1}]
-        resp={'path':[{'hasPathResult':True,'recommend':{'routes':[{'coordinate':coords}]}}]}
+        resp={'path':[{'hasPathResult':True,
+                       'shortest':{'routes':[{'coordinate':coords}],'summary':{'distance':95,'duration':84}},
+                       'recommend':{'routes':[{'coordinate':coords[::-1]}]}}]}
         c,seen,_=client_with(httpx.Response(200,json=ok_body([raw])),httpx.Response(200,json={'result':{'lane':[]}}),
                              httpx.Response(200,json={'result':resp}))
         r,=(await search_routes(c,req,google_confirmed=False,walks=True))['routes']
         self.assertEqual(r['legs'][0]['geometrySource'],'ODSAY_WALK')
-        self.assertTrue(seen.requests[-1].url.path.endswith('/searchWalkPathV2'))
+        self.assertEqual(seen.requests[-1].url.params['opt'], 'short,reco')
+        self.assertEqual(r['legs'][0]['distanceMeters'], 95)
+        self.assertEqual(r['legs'][0]['sectionMinutes'], 2)
+
+    async def test_outdoor_walk_uses_gate_without_moving_the_rail_or_nearby_destination(self):
+        req = request()
+        req.origin.coordinate.lng = 127.095
+        rail = {**SUBWAY, 'startExitNo':'3','startExitX':127.098,'startExitY':37.1,
+                'endExitNo':'4','endExitX':127.205,'endExitY':37.2}
+        raw = fake_path(15, [WALK,rail,WALK])
+        c,_,_ = client_with(httpx.Response(200,json=ok_body([raw])),
+                            httpx.Response(200,json={'result':{'lane':[]}}))
+        route, = (await search_routes(c,req,google_confirmed=False))['routes']
+        approach, ride, finish = route['legs']
+        self.assertEqual(approach['end']['lng'], 127.098)
+        self.assertEqual(approach['endGateNo'], '3')
+        self.assertEqual(ride['start']['lng'], 127.1)
+        self.assertEqual(finish['start'], ride['end'])
+        self.assertNotIn('startGateNo',finish)
 
     async def test_line_type_survives_normalization_and_matches_the_displayed_shape(self):
         sections = [[(127.1, 37.1), (127.2, 37.2)]]

@@ -6,6 +6,8 @@ body { margin: 0; padding: 0; overflow: hidden; background: #e8e9eb; color: #242
 .map-pane { position: relative; flex: 1 1 auto; min-height: 0; background: #e9e9e4; }
 .map-pane .route-map { position: absolute; inset: 0; height: 100%; width: 100%; border: 0; border-radius: 0; background: #e9e9e4; }
 .map-pane .tile-map { display: block; height: 100%; width: 100%; }
+.walk-attribution { position: absolute; left: 50%; bottom: 19px; transform: translateX(-50%); z-index: 2; white-space: nowrap; padding: 2px 5px; border-radius: 3px; background: #fffffff2; color: #434c52; font: 10px/1.35 sans-serif; }
+.walk-attribution a { color: inherit; }
 .map-overlays { pointer-events: none; }
 .map-overlays circle { stroke: #fff; stroke-width: 3px; }
 .route-start-marker { fill: #343b42; }

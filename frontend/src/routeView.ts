@@ -91,12 +91,7 @@ export function mapLines(plan: RoutePlan | null): MapLine[] {
       const paths = leg.geometry.type === 'LineString' ? [leg.geometry.coordinates] : leg.geometry.coordinates;
       return paths.map(path => ({ ...style, path, mode: leg.mode, approximate: false }));
     }
-    if (leg.mode === 'WALK') {
-      const {start, end} = leg;
-      if (!start || !end || leg.distanceMeters === 0 || (start.lat === end.lat && start.lng === end.lng)) return [];
-      const path: [number, number][] = [[start.lng, start.lat], [end.lng, end.lat]];
-      return [{ ...style, path, mode: leg.mode, approximate: true }];
-    }
+    if (leg.mode === 'WALK') return [];
     // A stop diagram is useful for display only. Keep gaps in provider coordinates.
     const lines: MapLine[] = [];
     let path: [number, number][] = [];

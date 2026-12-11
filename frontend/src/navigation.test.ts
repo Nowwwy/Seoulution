@@ -46,7 +46,7 @@ test('unknown walking geometry and approximate stop links cannot trigger a false
   assert.deepEqual(assessPosition(origin,plan,7),{distance:0, detail:'origin'});
   assert.deepEqual(assessPosition({lng:127.0015,lat:37.0015},plan,7),{distance:null,detail:'walkGap'});
   const walk = mapLines(plan).find(line=>line.mode==='WALK');
-  assert.deepEqual(walk, {mode:'WALK', color:'#576879', label:null, approximate:true, path:[[127,37],[127.003,37.003]]});
+  assert.equal(walk, undefined);
   assert.ok((distanceToPlan({lng:127.007,lat:37.003},plan,8) ?? 999) < 1);
   assert.ok((distanceToPlan({lng:127.02,lat:37.02},plan,8) ?? 0) > 70);
   const schematic = {legs:[{...leg, geometryStatus:'UNAVAILABLE',geometry:null,stations:[

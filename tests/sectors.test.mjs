@@ -24,7 +24,10 @@ test('wrong direction, route deviation, recovery and busy states cannot earn com
  s.setRoute(demoRoute({}));assert.equal(s.get().undoSector,null);
 });
 test('fresh precise repeated walking GPS focuses next card without completing a step; rail and transfer stay manual',()=>{
- const route=demoRoute({originCoordinates:[126.985,37.56]}),s=setup(route),focus=createSurfaceFocus();
+ const route=demoRoute({originCoordinates:[126.985,37.56]});
+ const walk=route.steps[0];
+ Object.assign(walk,{geometry:[walk.from.coordinates,[126.985,37.5609],walk.to.coordinates],geometryStatus:'VERIFIED'});
+ const s=setup(route),focus=createSurfaceFocus();
  const now=100000,position={coordinates:route.steps[0].to.coordinates,accuracy:12,timestamp:now};
  assert.equal(focus.observe(s.get(),position,now),null);
  assert.equal(focus.observe(s.get(),position,now+2000),null);

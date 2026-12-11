@@ -50,9 +50,12 @@ export function renderJourney(state, config, draft, ui = {}) {
   const step = !state.routePreview && state.route?.steps[state.stepIndex];
   const action = (name,label,symbol,cls='secondary') => `<button class="${cls}" data-action="${name}" ${state.busy?'disabled':''}>${symbol?icon(symbol,19):''}${tr(label)}</button>`;
   const results = renderPlaceResults(state.language,config,search,Boolean(step));
+  const mappedRoutes = ui.routeChoices?.options || [state.route];
+  const hasFootRoute = mappedRoutes.some(route => route?.steps.some(step => step.geometrySource === 'OSM_FOOT'));
   const mapLoading = !search.field && search.status === 'loading';
   return `<main id="main-content" class="map-screen ${step || state.routePreview?'guidance-mode':''}" aria-label="${tr('journey')}">
     <section class="map-pane" aria-label="${tr('map')}"><div id="route-map" class="route-map"></div>
+      ${hasFootRoute?`<small class="walk-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">${tr('fixMap')}</a></small>`:''}
       <div class="map-topbar">${step?destinationCard(state):`<form id="place-search-form" class="floating-search" role="search"><label class="sr-only" for="place-query">${tr('placeSearch')}</label><input id="place-query" name="query" type="search" maxlength="80" value="${e(draft.mapQuery || '')}" placeholder="${tr('placeSearch')}" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="${tr('searchPlaces')}" ${mapLoading?'disabled':''}>${mapLoading?'<span class="spinner"></span>':icon('search',22)}</button></form>`}${renderMenu(state.language)}</div>${step?`<div class="guidance-shortcuts"><button class="map-touch" data-action="facilities" aria-label="${e(facilityText(state.language,'facilities'))}">${icon('help-pin',23)}</button>${step.kind==='ride'?`<button class="map-touch" data-action="scan" aria-label="${tr('showDirection')}">${icon('compass',23)}</button>`:''}${step.kind==='ride'?`<button class="map-touch" data-action="camera" aria-label="${e(cameraText(state.language,'title'))}">${icon('camera',23)}</button>`:''}<button class="map-touch" data-action="help" aria-label="${tr('showQuestion')}">${icon('question-card',23)}</button></div>`:''}
       ${search.field?'':results}
     </section>

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 import { languages, validPoint, validateRoute, validateObservation } from '../src/shared/contracts.js';
 import { stationPlaces, findNavigation } from './providers/navigation.mjs';
+import { enrichWalkingPaths } from './providers/walking.mjs';
 import { checkPhoto } from './providers/photo-card.mjs';
 import { service } from './providers/service.mjs';
 import { validateFacilityQuery } from '../src/shared/facilities.js';
@@ -79,7 +80,10 @@ export const server = createServer(async (req, res) => {
       }
       if (url.pathname === '/api/routes') {
         const input = routeInput(b);
-        return send(res, 200, validateRoute(demo ? demo.demoRoute(input) : process.env.NAVIGATION_URL ? await findNavigation(input) : await service.route(input)));
+        if (demo) return send(res, 200, validateRoute(demo.demoRoute(input)));
+        const route = validateRoute(process.env.NAVIGATION_URL ? await findNavigation(input) : await service.route(input));
+        for (const option of route.alternatives || []) validateRoute(option);
+        return send(res, 200, await enrichWalkingPaths(route));
       }
       if (url.pathname === '/api/recognize') {
         const input = recognizeInput(b);

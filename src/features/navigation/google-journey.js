@@ -3,6 +3,7 @@ import { pathsForStep, stepProgressPaths, progressStroke, guidanceMapPlace } fro
 import { hasGeometry, localized } from '../../shared/contracts.js';
 import { t } from '../mobile/i18n.js';
 import { icon } from '../mobile/html.js';
+import {createMapCamera,syncLocationButton} from './map-camera.js';
 
 const latLng = ([lng,lat]) => ({lat,lng});
 export function mountGoogleJourney(el,state,config,view,selected,tiles) {
@@ -13,10 +14,10 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
   const locate=document.createElement('button');
   locate.className='map-location map-touch';locate.dataset.action=['tracking','locating','uncertain'].includes(state.gps.status)?'gps-stop':'gps-start';
   locate.setAttribute('aria-label',t(state.language,['tracking','locating','uncertain'].includes(state.gps.status)?'gpsStop':'gpsStart'));locate.innerHTML=icon('locate',23);el.append(locate);
-  let active=true, overlays=[], walkLines=[], cleanup,updateFix=null;
+  let active=true, overlays=[], walkLines=[], cleanup,updateFix=null,stopCamera,recenter;
   function fallback() {
     if(!active || cleanup) return;
-    view.googleFailed=true;cleanup=tiles();
+    view.googleFailed=true;stopCamera?.();cleanup=tiles(state);
   }
   window.addEventListener('seoulution-maps-auth-error',fallback);
   (async()=>{
@@ -25,8 +26,27 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
     if(!active || cleanup) return;
     if(googleAuthFailed()) return fallback();
     const map=view.googleMap ??= new maps.Map(holder,{center:{lat:37.56,lng:126.995},zoom:14,mapId:config.maps.mapId,
-      streetViewControl:false,mapTypeControl:false,fullscreenControl:false,gestureHandling:'greedy',clickableIcons:false});
-    const bounds=new google.maps.LatLngBounds();
+      streetViewControl:false,mapTypeControl:false,fullscreenControl:false,gestureHandling:'greedy',isFractionalZoomEnabled:true,clickableIcons:false});
+    const camera=createMapCamera(state,view,selected,(point,zoom)=>{
+      map.moveCamera({center:latLng(point),zoom});
+    });
+    const updateCamera=()=>{
+      camera.update(state.gps,el.clientWidth,el.clientHeight);
+      syncLocationButton(locate,state.gps,view,state.language);
+    };
+    recenter=()=>{camera.resume();updateCamera();};
+    const pause=()=>{camera.pause();syncLocationButton(locate,state.gps,view,state.language);};
+    const drag=map.addListener('dragstart',pause);
+    const gesture=event=>{
+      if(event.type==='keydown' && !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','+','-','='].includes(event.key)) return;
+      if(event.type==='touchstart' && event.touches.length<2) return;
+      if(event.type==='click' && !event.target.closest?.('button')) return;
+      pause();
+    };
+    const gestures=['wheel','dblclick','keydown','touchstart','click'];
+    for(const type of gestures) holder.addEventListener(type,gesture,{passive:true,capture:true});
+    const size=new ResizeObserver(updateCamera);size.observe(el);
+    stopCamera=()=>{drag.remove();size.disconnect();for(const type of gestures) holder.removeEventListener(type,gesture,true);};
     function pin(point,title,color,caption,cls) {
       const dot=document.createElement('span');dot.className='navigation-pin';dot.style.backgroundColor=color;
       if(caption) {
@@ -49,8 +69,11 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
       }
     }
     if(route) {
+      for(const alternative of (state.previewRoutes || []).slice(1)) {
+        for(const step of alternative.steps) for(const path of pathsForStep(step))
+          overlays.push(new maps.Polyline({map,path:path.map(latLng),strokeColor:'#818995',strokeWeight:4,strokeOpacity:.7,zIndex:0,clickable:false}));
+      }
       route.steps.forEach((step,index)=>{
-        for(const part of pathsForStep(step)) part.forEach(p=>bounds.extend(latLng(p)));
         if(index!==walkIndex) drawLeg(index,overlays);
       });
       const start=route.origin || route.steps[0].from.coordinates,end=route.steps.at(-1).to.coordinates;
@@ -60,14 +83,12 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
       const labeledPin=(place,key,color,cls)=>pin(place.coordinates,t(state.language,key)+' · '+localized(place.name,state.language),color,t(state.language,key),cls);
       if(onFoot && !state.routePreview) labeledPin(step.to,'walkEnd','#176852','walk-map-target');
       if(current) labeledPin(current,onFoot?'walkFrom':'progressPin','#11151C','journey-map-position');
-      bounds.extend(latLng(start));bounds.extend(latLng(end));
-      if(view.googleRoute!==route.id){map.fitBounds(bounds,54);view.googleRoute=route.id;}
     } else if(selected) {
       pin(selected.coordinates,selected.name.ko,'#b94347');
-      if(view.placeId!==selected.id){map.setCenter(latLng(selected.coordinates));map.setZoom(16);view.placeId=selected.id;}
     }
     let positionMarker=null,accuracyCircle=null;
     updateFix=gps=>{
+      updateCamera();
       if(walkIndex>=0) { walkLines.forEach(line=>line.setMap(null));walkLines=[];drawLeg(walkIndex,walkLines); }
       const fix=gps.position,visible=fix && ['tracking','uncertain'].includes(gps.status);
       if(!visible){if(positionMarker)positionMarker.map=null;accuracyCircle?.setMap(null);return;}
@@ -76,11 +97,11 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
       positionMarker.map=map;positionMarker.position=center;
       if(!accuracyCircle){accuracyCircle=new maps.Circle({map,fillColor:'#287be0',fillOpacity:.1,strokeWeight:1,clickable:false});overlays.push(accuracyCircle);}
       accuracyCircle.setMap(map);accuracyCircle.setCenter(center);accuracyCircle.setRadius(fix.accuracy);
-      if(view.followLocation){map.panTo(center);view.followLocation=false;}
     };
     updateFix(state.gps);
   })().catch(fallback);
-  const dispose=()=>{active=false;window.removeEventListener('seoulution-maps-auth-error',fallback);cleanup?.();for(const o of [...overlays,...walkLines]){if(o.setMap)o.setMap(null);else o.map=null;}};
+  const dispose=()=>{active=false;window.removeEventListener('seoulution-maps-auth-error',fallback);stopCamera?.();cleanup?.();for(const o of [...overlays,...walkLines]){if(o.setMap)o.setMap(null);else o.map=null;}};
   dispose.updateGPS=gps=>{state={...state,gps};if(cleanup)cleanup.updateGPS?.(gps);else updateFix?.(gps);};
+  dispose.recenter=()=>{if(cleanup)cleanup.recenter?.();else recenter?.();};
   return dispose;
 }

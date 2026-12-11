@@ -6,7 +6,7 @@ import { assessPosition, measure, initialDeviation } from '../../shared/route-tr
 export function pathsForStep(step) {
   if (step.kind === 'arrive') return [];
   if (hasGeometry(step)) return step.geometryParts?.length ? step.geometryParts : [step.geometry];
-  if (step.distanceMeters === 0) return [];
+  if (step.kind !== 'ride' || step.distanceMeters === 0) return [];
   const points = step.stops?.map(stop=>stop.coordinates) || [step.from.coordinates,step.to.coordinates];
   return [points];
 }

@@ -103,6 +103,12 @@ def _leg(index: int, sub: dict) -> dict | None:
             ars = _text(raw_stations[0].get("arsID"))
             if ars and re.fullmatch(r"[0-9]{5}", ars):
                 leg["boardingStopCode"] = ars
+        if mode == "SUBWAY":
+            for side in ("start", "end"):
+                number = _text(sub.get(side + "ExitNo"))
+                location = _coordinate(sub.get(side + "ExitX"), sub.get(side + "ExitY"))
+                if number and re.fullmatch(r"[0-9]+(?:-[0-9]+)?", number) and location:
+                    leg[side + "Gate"] = {"number": number, "coordinate": location}
         options = _line_options(mode, sub.get("lane"))
         names = dict.fromkeys(option["name"] for option in options if option["name"])
         leg.update({

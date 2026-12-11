@@ -44,7 +44,7 @@
 - `info.mapObj`: **`0:0@` 접두어가 없음** → `loadLane` 호출 시 접두어를 붙인다(이미 있으면 중복 금지)
 - `subPath[].trafficType`: 1 지하철, 3 도보 확인. 버스(2) subPath 구조는 첫 경로에 없어 미확인
 - 지하철 subPath: `lane`, `startName/endName`, `startID/endID`, `startX/Y`, `endX/Y`, `way`, `wayCode`, `door`, `passStopList.stations[]`(`index`, `stationID`, `stationName`, `x`, `y`) 등
-- **도보 subPath에는 `distance`, `sectionTime`, `trafficType`만 있고 좌표·형상이 없다.** → 도보 구간은 `geometryStatus=UNAVAILABLE`, 상세선이 없는 도보 구간은 두 끝점을 회색 방향 점선으로 표시한다. 이 점선은 이탈 거리 계산에서 제외한다. 출발·승하차 지점 근처에서는 알려진 지점 좌표를 이용한다.
+- **도보 subPath에는 `distance`, `sectionTime`, `trafficType`만 있고 좌표·형상이 없다.** → 상세선이 없으면 `geometryStatus=UNAVAILABLE`로 두고 도보선을 생략한다. 통합 앱의 `/api/routes`는 실외 도보 구간을 OSM 보행망에서 추가로 조회하며, 일치하는 경로를 받으면 `geometrySource=OSM_FOOT`와 실제 경로 좌표를 반환한다. 출발·승하차 지점 근처에서는 알려진 지점 좌표를 이용한다.
 - `loadLane.result`: `lane[]`(`class`, `type`, `section[]`), `boundary`. `section[].graphPos[]`는 `{x, y}` (x=경도, y=위도로 `[lng, lat]` 변환)
 
 ## ODsay 인증 실패 확인 항목

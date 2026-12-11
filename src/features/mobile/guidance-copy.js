@@ -6,6 +6,7 @@ const rows = {
   walkBoard:['걸어서 탑승할 곳','Walk to board','徒歩で乗車地点へ','步行至乘车点'],
   walkEnd:['걸어서 갈 곳','Walk to','徒歩の目的地','步行目的地'],
   walking:['도보 이동','Walk','徒歩移動','步行'],
+  fixMap:['지도 수정','Fix the map','地図を修正','修正地图'],
   walkGapHint:['상세 보행로 미제공','Walking path unavailable','詳細な徒歩経路なし','暂无详细步行路线'],
   progressPin:['안내 위치','Journey position','案内位置','导航位置'],
   alightPosition:['하차 위치','Alighting location','降車位置','下车位置'],

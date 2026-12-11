@@ -27,7 +27,7 @@ function walkingLocations(state,step,draft) {
   if(Number.isFinite(step.durationMinutes) && step.durationMinutes>0) metrics.push(new Intl.NumberFormat(language,{style:'unit',unit:'minute',unitDisplay:'short'}).format(step.durationMinutes));
   const address=readableAddress(step.to.address || (draft.destinationPlace?.coordinates?.every((n,i)=>n===step.to.coordinates[i]) ? draft.destinationPlace.address : ''));
   return `<div class="guidance-locations paired-locations"><div class="current-place"><span class="location-kind">${tr('walkFrom')}</span>${placeName(step.from,language)}</div><div class="alight-place"><span class="location-kind">${tr(nextRide?'walkBoard':'walkEnd')}</span>${placeName(step.to,language)}${nextRide?`<small>${e(transitLabel(nextRide,language))}</small>`:''}${address?`<small>${e(address)}</small>`:''}</div></div>
-    <p class="walk-facts">${icon('walk',15)}${e([t(language,'walking'),...metrics].join(' · '))}${!hasGeometry(step) && step.kind==='walk'?`<small>${tr('walkGapHint')}</small>`:''}</p>`;
+    <p class="walk-facts">${icon('walk',15)}${e([t(language,'walking'),...metrics].join(' · '))}${!hasGeometry(step) && (step.kind==='walk' || step.distanceMeters>0)?`<small>${tr('walkGapHint')}</small>`:''}</p>`;
 }
 export function guidancePanel(state,config,ui={},draft={}) {
   const actual=currentStep(state), focus=Number.isInteger(state.timelineFocusIndex)?state.timelineFocusIndex:state.stepIndex;

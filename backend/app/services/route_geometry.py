@@ -89,15 +89,27 @@ async def enrich(client, plan, *, walks=False):
     for i, leg in enumerate(legs):
         if leg['mode'] != 'WALK':
             continue
-        leg['start'] = legs[i-1]['end'] if i else plan['origin']
-        leg['end'] = legs[i+1]['start'] if i+1 < len(legs) else plan['destination']['coordinate']
-        if leg['start'] and leg['end'] and leg['start'] != leg['end'] and (leg['distanceMeters'] or 0) > 0:
+        prev = legs[i-1] if i else {}
+        following = legs[i+1] if i+1 < len(legs) else {}
+        leg['start'] = prev.get('end') if prev else plan['origin']
+        leg['end'] = following.get('start') if following else plan['destination']['coordinate']
+        start, end = leg['start'], leg['end']
+        if not start or not end or start == end or (leg['distanceMeters'] or 0) <= 0:
+            continue
+        # Station transfers and endpoints already at the station do not require a street exit.
+        if (prev.get('mode'), following.get('mode')) != ('SUBWAY', 'SUBWAY') and distance([start['lng'],start['lat']],end) > 35:
+            for side, gate in (('start',prev.get('endGate')), ('end',following.get('startGate'))):
+                if gate:
+                    coord = gate['coordinate']
+                    if distance([coord['lng'],coord['lat']],leg[side]) <= 1500:
+                        leg[side], leg[side+'GateNo'] = coord, gate['number']
+        if leg['start'] != leg['end']:
             walking.append(leg)
     if not walks or not walking:
         return
     coords = ['{lng},{lat}'.format(**l['start']) + ',' + '{lng},{lat}'.format(**l['end']) for l in walking]
     try:
-        data = await client.get('searchWalkPathV2', {'loc': '@'.join(coords), 'opt': 'reco'})
+        data = await client.get('searchWalkPathV2', {'loc': '@'.join(coords), 'opt': 'short,reco'})
     except ApiError as error:
         plan['walkGeometryError'] = error.code
         return
@@ -107,7 +119,22 @@ async def enrich(client, plan, *, walks=False):
     for leg, path in zip(walking, paths):
         if not isinstance(path, dict) or path.get('hasPathResult') is not True:
             continue
-        rec = path.get('recommend') or path.get('recommended') or path.get('reco') or {}
-        parts = parts_from(rec.get('routes'), 'coordinate') if isinstance(rec, dict) else []
-        if parts and max(distance(parts[0][0], leg['start']), distance(parts[-1][-1], leg['end'])) <= 100:
+        for key in ('shortest', 'recommend', 'recommended', 'reco'):
+            result = path.get(key)
+            parts = parts_from(result.get('routes'), 'coordinate') if isinstance(result, dict) else []
+            if not parts or max(distance(parts[0][0], leg['start']), distance(parts[-1][-1], leg['end'])) > 100:
+                continue
             attach(leg, parts, 'ODSAY_WALK')
+            summary = result.get('summary')
+            if isinstance(summary, dict):
+                meters, seconds = summary.get('distance'), summary.get('duration')
+                if isinstance(meters,(int,float)) and math.isfinite(meters) and meters > 0:
+                    if plan.get('totalWalkMeters') is not None:
+                        plan['totalWalkMeters'] += meters - leg['distanceMeters']
+                    leg['distanceMeters'] = meters
+                if isinstance(seconds,(int,float)) and 0 < seconds <= 86400:
+                    minutes = math.ceil(seconds / 60)
+                    if leg['sectionMinutes'] is not None:
+                        plan['totalMinutes'] += minutes - leg['sectionMinutes']
+                    leg['sectionMinutes'] = minutes
+            break

@@ -13,7 +13,7 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
   const locate=document.createElement('button');
   locate.className='map-location map-touch';locate.dataset.action=['tracking','locating','uncertain'].includes(state.gps.status)?'gps-stop':'gps-start';
   locate.setAttribute('aria-label',t(state.language,['tracking','locating','uncertain'].includes(state.gps.status)?'gpsStop':'gpsStart'));locate.innerHTML=icon('locate',23);el.append(locate);
-  let active=true, overlays=[], cleanup;
+  let active=true, overlays=[], cleanup,updateFix=null;
   function fallback() {
     if(!active || cleanup) return;
     view.googleFailed=true;cleanup=tiles();
@@ -49,12 +49,20 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
       pin(selected.coordinates,selected.name.ko,'#b94347');
       if(view.placeId!==selected.id){map.setCenter(latLng(selected.coordinates));map.setZoom(16);view.placeId=selected.id;}
     }
-    const fix=state.gps.position;
-    if(fix && ['tracking','uncertain'].includes(state.gps.status)){
-      const center=latLng(fix.coordinates);pin(fix.coordinates,t(state.language,'mapCurrent'),'#287be0');
-      overlays.push(new maps.Circle({map,center,radius:fix.accuracy,fillColor:'#287be0',fillOpacity:.1,strokeWeight:1,clickable:false}));
+    let positionMarker=null,accuracyCircle=null;
+    updateFix=gps=>{
+      const fix=gps.position,visible=fix && ['tracking','uncertain'].includes(gps.status);
+      if(!visible){if(positionMarker)positionMarker.map=null;accuracyCircle?.setMap(null);return;}
+      const center=latLng(fix.coordinates);
+      if(!positionMarker){const dot=document.createElement('span');dot.className='navigation-pin';dot.style.backgroundColor='#287be0';positionMarker=new marker.AdvancedMarkerElement({map,position:center,title:t(state.language,'mapCurrent'),content:dot});overlays.push(positionMarker);}
+      positionMarker.map=map;positionMarker.position=center;
+      if(!accuracyCircle){accuracyCircle=new maps.Circle({map,fillColor:'#287be0',fillOpacity:.1,strokeWeight:1,clickable:false});overlays.push(accuracyCircle);}
+      accuracyCircle.setMap(map);accuracyCircle.setCenter(center);accuracyCircle.setRadius(fix.accuracy);
       if(view.followLocation){map.panTo(center);view.followLocation=false;}
-    }
+    };
+    updateFix(state.gps);
   })().catch(fallback);
-  return ()=>{active=false;window.removeEventListener('seoulution-maps-auth-error',fallback);cleanup?.();for(const o of overlays){if(o.setMap)o.setMap(null);else o.map=null;}};
+  const dispose=()=>{active=false;window.removeEventListener('seoulution-maps-auth-error',fallback);cleanup?.();for(const o of overlays){if(o.setMap)o.setMap(null);else o.map=null;}};
+  dispose.updateGPS=gps=>{state={...state,gps};if(cleanup)cleanup.updateGPS?.(gps);else updateFix?.(gps);};
+  return dispose;
 }

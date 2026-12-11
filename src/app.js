@@ -1,3 +1,4 @@
+import {stationQuery,readableAddress} from './shared/search-intent.js';
 import { mountRouteDiagram } from './features/mobile/route-diagram.js';
 import { createSurfaceFocus, sectorAction } from './shared/sectors.js';
 import { mountSectorSwipe, celebrate } from './features/mobile/sector-motion.js';
@@ -44,7 +45,7 @@ const facilities = createFacilitySearch(input=>providers.facilities.search(input
 const draft = { origin: '', destination: '' };
 function invalidateRoute() {
   guidanceView.routeChoices=null;
-  if (store.get().route) store.update({ route: null, stepIndex: 0, boarded: false, direction: null, recoveryRequired: false, offRoute: false });
+  if (store.get().route) store.update({ route: null, routePreview:false, stepIndex: 0, boarded: false, direction: null, recoveryRequired: false, offRoute: false });
 }
 const errorKey = code => ({ PLACE_NOT_SELECTED:'errorPlaceNotSelected', NO_ROUTE:'errorNoRoute',
   COMPLIANCE_PENDING:'errorCompliance', PROVIDER_AUTH_FAILED:'errorProviderAuth', QUOTA_EXCEEDED:'errorQuota', SERVICE_NOT_CONFIGURED: 'errorConfig', UPSTREAM_UNAVAILABLE: 'errorNetwork', NETWORK_ERROR: 'errorNetwork', INVALID_IMAGE: 'errorImage', BODY_TOO_LARGE: 'errorImage', DEMO_ROUTE_ONLY: 'errorDemo' }[code] || 'errorGeneric');
@@ -97,7 +98,7 @@ function acceptPosition(position) {
     draft.origin=name.ko; draft.originPlace={id:'current',name,coordinates:position.coordinates,source:'gps'};
     originFromGPS=false;invalidateRoute();
   }
-  if(!state.route || store.get().route!==state.route) {
+  if(!state.route || state.routePreview || store.get().route!==state.route) {
     store.update({gps:{status:position.accuracy<=80?'tracking':'uncertain',position}});return;
   }
   const wasOff=deviation?.phase==='OFF_ROUTE';
@@ -129,7 +130,7 @@ function closeDeviation() {
 }
 const gps=createGPS(acceptPosition,status=>{
   if(status==='denied')cancelRecovery();
-  if(['denied','unavailable','idle'].includes(status))originFromGPS=false;
+  if(['denied','idle'].includes(status))originFromGPS=false;
   const idle=status==='idle';
   if(idle) {rerouteController?.abort();resetTracking();}
   store.update({gps:{status,position:idle?null:store.get().gps.position},...(idle?{offRoute:false,deviation:null,deviationDialog:false}:{})});
@@ -209,7 +210,7 @@ function performSector() {
   if(action==='restart') {
     gps.stop();surfaceFocus.reset();guidanceView.feedbackKey=null;
     panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;
-    store.update({route:null,stepIndex:0,stopIndex:0,boarded:false,direction:null,location:null,locationEvidence:null,journeyComplete:false,undoSector:null,timelineFocusIndex:null,recoveryRequired:false,offRoute:false});return;
+    store.update({route:null,routePreview:false,stepIndex:0,stopIndex:0,boarded:false,direction:null,location:null,locationEvidence:null,journeyComplete:false,undoSector:null,timelineFocusIndex:null,recoveryRequired:false,offRoute:false});return;
   }
   sectorLockUntil=performance.now()+750;
   const kind=store.completeSector();
@@ -281,15 +282,18 @@ async function searchPlaces() {
   const query = placeSearch.query.trim();
   if (!query) return;
   const id = ++placeOperation, language = store.get().language;
+  if(placeSearch.field)panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).max;
   Object.assign(placeSearch,{status:'loading',results:[]}); render();
   try {
-    let results;
-    try { results=await providers.places.search(query,language); }
-    catch(error) { if(!config.googlePlaces || !config.maps)throw error;results=[]; }
-    if(!results.length && config.googlePlaces && config.maps) {
-      const items=await suggestPlaces(query,language,placeSession,()=>placesLibrary(config.maps.key,language));
-      results=items.map(item=>({id:item.placeId,name:{ko:item.mainText},address:item.secondaryText || '',source:'google',resolve:item.resolve}));
-    }
+    const sources=await Promise.allSettled([
+      providers.places.search(query,language),
+      config.mode==='service' && config.maps ? suggestPlaces(query,language,placeSession,()=>placesLibrary(config.maps.key,language)).then(items=>items.map(item=>({id:item.placeId,name:{ko:item.mainText},address:item.secondaryText || '',source:'google',resolve:item.resolve}))) : Promise.resolve([])
+    ]);
+    const fulfilled=sources.filter(result=>result.status==='fulfilled');
+    if(!fulfilled.length)throw sources[0].reason;
+    const seen=new Set(),results=[];
+    // Google station predictions already include suffix-free station names and per-request language.
+    for(const place of [...(sources[1].value || []),...(sources[0].value || [])])if(!seen.has(place.id) && (stationQuery(query) || !place.station && !stationQuery(place.name.ko))){seen.add(place.id);results.push({...place,address:readableAddress(place.address)});}
     if (id !== placeOperation) return;
     Object.assign(placeSearch,{status:'done',results}); render();
   } catch (error) {
@@ -315,9 +319,16 @@ root.addEventListener('input', event => {
   if (event.target.id === 'place-query') {
     clearTimeout(fieldTimer);placeSearch.field=null;placeSearch.query=event.target.value; placeOperation++; placeSearch.status='idle'; placeSearch.results=[];
     const results=root.querySelector('.place-results'); if(results) results.hidden=true;
+    if(placeSearch.query.trim().length>=2)fieldTimer=setTimeout(searchPlaces,350);
   }
 });
 root.addEventListener('change', async event => {
+  if(event.target.matches('[data-route-choice]')) {
+    if(store.get().busy)return;
+    const state=store.get(),route=state.routeOptions?.[Number(event.target.value)];
+    if(route && route!==state.route) {resetTracking();photo=null;store.setRoute(route,state.destinationRequest,state.routeOptions,state.routePreview);if(freshFix(state.gps))acceptPosition(state.gps.position);}
+    return;
+  }
   if (['photo','photo-gallery'].includes(event.target.id)) {
     const file = event.target.files[0];
     if (!file || store.get().busy) return;
@@ -361,7 +372,7 @@ root.addEventListener('click', async event => {
     if(place.resolve){
       const version=++placeOperation;
       try {const resolved=await place.resolve();if(version!==placeOperation)return;
-        place={...place,name:{ko:resolved.name},coordinates:resolved.coordinates};placeSession=createPlaceSession();
+        place={...place,name:{ko:resolved.name},coordinates:resolved.coordinates,address:resolved.address || place.address};placeSession=createPlaceSession();
       }catch{if(version===placeOperation){Object.assign(placeSearch,{status:'error',error:'errorPlaces'});render();}return;}
     }
     draft[field]=localized(place.name,'ko');draft[field+'Place']=place;placeSearch.field=null;
@@ -377,6 +388,8 @@ root.addEventListener('click', async event => {
   const state = store.get();
   if (state.busy && !['back-guidance','dismiss'].includes(target.dataset.action)) return;
   switch (target.dataset.action) {
+    case 'start-selected-route': store.update({routePreview:false}); break;
+    case 'edit-preview': invalidateRoute();store.update({routePreview:false});break;
     case 'complete-sector': performSector(); break;
     case 'undo-sector': if(store.undoSector()) {sectorLockUntil=0;surfaceFocus.reset();guidanceView.feedbackKey='undone';render();} break;
     case 'focus-current': store.update({timelineFocusIndex:null}); break;
@@ -400,7 +413,7 @@ root.addEventListener('click', async event => {
     case 'board': if (!state.recoveryRequired && state.direction?.status!=='wrong') store.update({ boarded: true, direction: null }); break;
     case 'alight': gps.stop(); resetTracking(); photo = null; store.alight(); break;
     case 'advance': gps.stop(); resetTracking(); photo = null; store.advance(); break;
-    case 'reset': gps.stop(); resetTracking(); photo = null; store.update({ route: null, stepIndex: 0, boarded: false, direction: null, location: null, recoveryRequired: false, offRoute: false, gps: { status: 'idle', position: null } }); break;
+    case 'reset': gps.stop(); resetTracking(); photo = null; store.update({ route: null, routePreview:false, stepIndex: 0, boarded: false, direction: null, location: null, recoveryRequired: false, offRoute: false, gps: { status: 'idle', position: null } }); break;
     case 'gps-start': mapView.followLocation=true; gps.start(); break;
     case 'close-deviation': closeDeviation();break;
     case 'gps-stop': gps.stop(); store.update({ offRoute: false }); break;
@@ -429,7 +442,23 @@ try {
   if (!['demo','service'].includes(config.mode)) throw new Error('Invalid configuration');
   if (config.mode === 'demo') Object.assign(draft, { origin: '명동', destination: '성수', originPlace: config.defaultJourney?.origin, destinationPlace: config.defaultJourney?.destination });
   history.replaceState({screen:'journey'},'',location.pathname+location.search);
-  store.subscribe(render); render();
+  let renderedState=store.get();
+  store.subscribe(state=>{
+    const previous=renderedState;renderedState=state;
+    const gpsOnly=Object.keys(state).every(key=>['gps','deviation'].includes(key) || state[key]===previous[key]);
+    if(gpsOnly && root.querySelector('#route-map') && !showWelcome) {
+      mapCleanup.updateGPS?.(state.gps);
+      const active=['tracking','locating','uncertain'].includes(state.gps.status);
+      const button=root.querySelector('.map-location');
+      if(button){button.dataset.action=active?'gps-stop':'gps-start';button.setAttribute('aria-label',t(state.language,active?'gpsStop':'gpsStart'));}
+      const message=root.querySelector('.gps-feedback');if(message)message.textContent=t(state.language,state.gps.status);
+      let notice=root.querySelector('.map-gps-status');
+      if(!notice){notice=document.createElement('p');notice.className='map-gps-status';notice.setAttribute('role','status');root.querySelector('#route-map').append(notice);}
+      notice.hidden=!['locating','denied','unavailable','uncertain'].includes(state.gps.status);notice.textContent=t(state.language,state.gps.status);
+      return;
+    }
+    render();
+  }); render();
 } catch {
   root.replaceChildren();
   const p = document.createElement('p'); p.className = 'boot'; p.textContent = t(store.get().language, 'errorNetwork'); root.append(p);

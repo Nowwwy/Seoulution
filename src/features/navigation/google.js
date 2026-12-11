@@ -1,9 +1,10 @@
+import {stationQuery} from '../../shared/search-intent.js';
 /**
  * Google Maps JavaScript API 로더와 신규 Places 자동완성(AutocompleteSuggestion).
  * 레거시 PlacesService·Routes API는 쓰지 않는다. 후보 목록에는 자동완성 문구만 쓰고,
  * 사용자가 고른 1건만 최소 필드(id/displayName/location)를 조회한다. 결과는 세션 메모리에서만 쓴다.
  */
-const PLACE_FIELDS = ['id', 'displayName', 'location'];
+const PLACE_FIELDS = ['id', 'displayName', 'location', 'formattedAddress'];
 const SEOUL_BOUNDS = { north: 37.715, south: 37.413, east: 127.184, west: 126.764 };
 // Google은 지하철역을 '명동'처럼 '역' 없이 등록해 일반 상위 후보에서 밀릴 때가 있어 역 후보를 따로 요청한다.
 const STATION_TYPES = ['subway_station', 'train_station'];
@@ -43,13 +44,14 @@ const point = location => {
 export function toPlace(result) {
   const name = result?.displayName?.trim(), coordinates = point(result?.location);
   if (!result?.id || !name || !coordinates) return null;
-  return { name: name.slice(0, 100), coordinates, placeId: result.id };
+  return { name: name.slice(0,100),coordinates,placeId:result.id,...(result.formattedAddress?{address:result.formattedAddress}:{}) };
 }
 
 export function toSuggestion(prediction, station = false) {
   if (!prediction?.placeId) return null;
   const mainText = (prediction.mainText?.text ?? prediction.text?.text ?? '').trim();
   if (!mainText) return null;
+  station=station || prediction.types?.some(type=>[...STATION_TYPES,'transit_station'].includes(type)) || false;
   const secondaryText = prediction.secondaryText?.text?.trim() || null;
   return {
     placeId: prediction.placeId, mainText: mainText.slice(0, 100), secondaryText: secondaryText?.slice(0, 100) || null, station,
@@ -85,8 +87,10 @@ export function suggestPlaces(input, language, session, load) {
     if (stations.status === 'rejected' && general.status === 'rejected') throw new GoogleError(authFailed ? 'AUTH_FAILED' : 'SEARCH_FAILED');
     const stationList = stations.status === 'fulfilled' ? stations.value.slice(0, MAX_STATIONS) : [];
     const seen = new Set(stationList.map(s => s.placeId));
-    const generalList = general.status === 'fulfilled' ? general.value.filter(s => !seen.has(s.placeId)).slice(0, MAX_RESULTS) : [];
-    return [...stationList, ...generalList];
+    const stationIds=new Set(stations.status==='fulfilled'?stations.value.map(item=>item.placeId):[]);
+    const requested=stationQuery(text);
+    const generalList=general.status==='fulfilled'?general.value.filter(item=>!seen.has(item.placeId) && (requested || !item.station && !stationIds.has(item.placeId) && !stationQuery(item.mainText))).slice(0,MAX_RESULTS):[];
+    return [...(requested?stationList:[]),...generalList];
   }).finally(() => inFlight.delete(key));
   inFlight.set(key, request);
   return request;

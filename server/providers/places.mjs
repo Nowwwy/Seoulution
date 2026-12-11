@@ -26,3 +26,22 @@ export async function searchServicePlaces(query) {
     return data.documents.map(p => ({ id: `kakao:${p.id}`, name: names(p.place_name,p.place_name,p.place_name,p.place_name), label: p.place_name, address: p.road_address_name || p.address_name, coordinates: [Number(p.x),Number(p.y)] })).filter(p => validPoint(p.coordinates) && typeof p.label === 'string');
   } catch { throw new Error('UPSTREAM_UNAVAILABLE'); }
 }
+
+// Public reverse geocoding for the short address of a station; failures never invent one.
+const addressCache=new Map();
+export async function shortAddress(coordinates) {
+  if(!validPoint(coordinates))return '';
+  const key=coordinates.map(n=>n.toFixed(4)).join(',');
+  if(addressCache.has(key))return addressCache.get(key);
+  const promise=(async()=>{
+    try {
+      const url=new URL('https://photon.komoot.io/reverse');url.search=new URLSearchParams({lon:coordinates[0],lat:coordinates[1],limit:5});
+      const response=await fetch(url,{signal:AbortSignal.timeout(5000)});if(!response.ok)return '';
+      const data=await response.json(),properties=(data.features || []).map(feature=>feature.properties || {});
+      const p=properties.find(p=>p.street) || properties.find(p=>p.city || p.state || p.district) || {};
+      return [...new Set([p.state,p.city,p.district,p.street,p.housenumber].filter(Boolean))].join(' ');
+    }catch{return '';}
+  })();
+  addressCache.set(key,promise);if(addressCache.size>100)addressCache.delete(addressCache.keys().next().value);
+  const address=await promise;if(!address)addressCache.delete(key);return address;
+}

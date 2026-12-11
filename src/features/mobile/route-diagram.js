@@ -1,4 +1,4 @@
-import {routeDiagram,miniText} from './mini-route.js';
+import {routeDiagram,miniText,renderRouteStrip} from './mini-route.js';
 import {escapeHTML as e,icon} from './html.js';
 import {placeName} from './guidance-ui.js';
 import {renderMenu} from './menu.js';
@@ -14,28 +14,24 @@ export function diagramStates(state) {
 export function renderRouteDiagram(state) {
  const copy=key=>e(diagramText(state.language,key)),tr=key=>e(t(state.language,key));
  const {nodes,currentIndex,missing}=diagramStates(state);
- return `<header class="dedicated-header"><button data-action="back-guidance" aria-label="${tr('backGuidance')}">${icon('chevron-left',25)}</button><h1>${copy('diagram')}</h1>${renderMenu(state.language)}</header><nav class="route-view-tabs" aria-label="${tr('navigation')}"><button data-action="back-guidance" aria-pressed="false">${icon('route',17)}${copy('guide')}</button><button aria-pressed="true" type="button">${icon('train',17)}${copy('diagram')}</button></nav><main id="main-content" class="dedicated-main route-diagram-screen" tabindex="0" aria-label="${copy('pan')}"><div class="diagram-legend"><span class="legend-current">${miniText(state.language,'current')}</span><span class="legend-past">${copy('past')}</span></div>${!nodes.length?`<p class="diagram-note">${copy('empty')}</p>`:`${currentIndex<0?`<p class="diagram-note" role="status">${copy('unknown')}</p>`:''}<div class="route-diagram-track"><ol class="diagram-stations" aria-label="${e(miniText(state.language,'route'))}">${nodes.map((node,index)=>`<li class="diagram-station ${node.current?'is-current':''} ${node.past?'is-past':''} ${node.transfer?'is-transfer':''} ${node.gapBefore?'has-gap':''}" data-diagram-index="${index}" ${node.current?'aria-current="location"':''}><span class="station-rail" aria-hidden="true"><svg width="100%" height="6" preserveAspectRatio="none"><line x1="0" y1="3" x2="100%" y2="3" stroke="${node.outgoing}" stroke-width="4" ${nodes[index+1]?.gapBefore?'stroke-dasharray="4 4"':''}/></svg></span><span class="diagram-station-point" aria-hidden="true"></span><span class="diagram-station-copy">${placeName(node.place,state.language)}<span class="diagram-station-flags">${node.current?`<strong>${e(miniText(state.language,'current'))}</strong>`:''}${node.transfer?`<span>${e(miniText(state.language,'transfer'))}</span>`:''}</span></span></li>`).join('')}</ol>${currentIndex>=0?`<span class="route-position-marker" aria-hidden="true">${icon('train',16)}</span>`:''}</div>${missing?`<p class="diagram-note">${e(miniText(state.language,'missing'))}</p>`:''}`}<p class="diagram-note">${copy('basis')}</p></main>`;
+ return `<header class="dedicated-header"><button data-action="back-guidance" aria-label="${tr('backGuidance')}">${icon('chevron-left',25)}</button><h1>${copy('diagram')}</h1>${renderMenu(state.language)}</header><nav class="route-view-tabs" aria-label="${tr('navigation')}"><button data-action="back-guidance" aria-pressed="false">${icon('route',17)}${copy('guide')}</button><button aria-pressed="true" type="button">${icon('train',17)}${copy('diagram')}</button></nav><main id="main-content" class="dedicated-main snake-screen"><div class="diagram-legend"><span class="legend-current">${miniText(state.language,'current')}</span><span class="legend-past">${copy('past')}</span></div>${!nodes.length?`<p class="diagram-note">${copy('empty')}</p>`:`${currentIndex<0?`<p class="diagram-note" role="status">${copy('unknown')}</p>`:''}<div class="snake-diagram"><svg class="snake-rails" aria-hidden="true"></svg><ol class="snake-stations" aria-label="${e(miniText(state.language,'route'))}">${nodes.map((node,index)=>`<li class="snake-stop ${node.current?'is-current':''} ${node.past?'is-past':''} ${node.transfer?'is-transfer':''}" data-diagram-index="${index}" ${node.current?'aria-current="location"':''}><span class="snake-point" aria-hidden="true"></span>${placeName(node.place,state.language)}${node.transfer?`<span class="snake-transfer">${e(miniText(state.language,'transfer'))}</span>`:''}</li>`).join('')}</ol>${currentIndex>=0?`<span class="route-position-marker" aria-hidden="true">${icon('train',14)}</span>`:''}</div>${missing?`<p class="diagram-note">${e(miniText(state.language,'missing'))}</p>`:''}`}<p class="diagram-note">${copy('basis')}</p></main>`;
+}
+export function snakePosition(index,columns) {
+ const row=Math.floor(index/columns),offset=index%columns;
+ return {row,column:row%2?columns-1-offset:offset};
 }
 export function mountRouteDiagram(root,state,view) {
- const host=root.querySelector('.route-diagram-screen'),track=host?.querySelector('.route-diagram-track');
- if(!track)return ()=>{};
- const current=track.querySelector('.is-current'),marker=track.querySelector('.route-position-marker');
- let zoom=view.zoom || 1,drag=null;
- const key=state.route?.id || JSON.stringify(state.route?.steps?.map(step=>step.id));
- const index=current?.dataset.diagramIndex,previousIndex=view.key===key?view.index:null;
- const shouldCenter=view.key!==key || view.index!==index || view.language!==state.language;
- view.key=key;view.index=index;view.language=state.language;
- const center=()=>{if(current)host.scrollTo({left:current.getBoundingClientRect().left-host.getBoundingClientRect().left+host.scrollLeft+current.offsetWidth/2-host.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
- const layout=(focus=true)=>{track.style.setProperty('--station-width',`${150*zoom}px`);track.style.paddingInline=`${Math.max(0,host.clientWidth/2-75*zoom)}px`;track.style.setProperty('--diagram-zoom',zoom);view.zoom=zoom;amount.textContent=`${Math.round(zoom*100)}%`;const buttons=controls.querySelectorAll('button');buttons[0].disabled=zoom<=.65;buttons[2].disabled=zoom>=2;if(current && marker){marker.style.transition='none';marker.style.setProperty('--marker-x',`${current.offsetLeft+current.offsetWidth/2-15}px`);marker.style.setProperty('--marker-y','165px');marker.getBoundingClientRect();marker.style.transition='';}if(focus)center();else host.scrollLeft=view.left || 0;};
- const controls=document.createElement('div');controls.className='diagram-controls';
- const amount=document.createElement('output');amount.setAttribute('aria-live','polite');
- for(const [symbol,label,action] of [['minus',t(state.language,'zoomOut'),()=>zoom=Math.max(.65,zoom-.2)],['locate',miniText(state.language,'current'),()=>{}],['plus',t(state.language,'zoomIn'),()=>zoom=Math.min(2,zoom+.2)]]){const b=document.createElement('button');b.innerHTML=icon(symbol,20);b.setAttribute('aria-label',label);b.title=label;b.onclick=()=>{action();layout();};controls.append(b);}
- controls.append(amount);host.before(controls);
- const down=e=>{if(e.button===0){drag={x:e.clientX,left:host.scrollLeft};host.setPointerCapture(e.pointerId);}};
- const move=e=>{if(drag){host.scrollLeft=drag.left+drag.x-e.clientX;view.left=host.scrollLeft;}};const up=()=>drag=null;
- host.addEventListener('pointerdown',down);host.addEventListener('pointermove',move);host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);
- const frame=requestAnimationFrame(()=>{layout(shouldCenter);if(marker && previousIndex!=null && previousIndex!==index){const previous=track.querySelector(`[data-diagram-index="${previousIndex}"]`);if(previous){marker.style.transition='none';marker.style.setProperty('--marker-x',`${previous.offsetLeft+previous.offsetWidth/2-15}px`);marker.getBoundingClientRect();marker.style.transition='';marker.style.setProperty('--marker-x',`${current.offsetLeft+current.offsetWidth/2-15}px`);}}});let width=host.clientWidth;const resize=new ResizeObserver(()=>{if(width!==host.clientWidth){width=host.clientWidth;layout();}});resize.observe(host);
- const scroll=()=>view.left=host.scrollLeft;host.addEventListener('scroll',scroll);
- const keyboard=event=>{if(event.key==='ArrowLeft' || event.key==='ArrowRight'){event.preventDefault();host.scrollLeft+=(event.key==='ArrowLeft'?-1:1)*150*zoom;}};host.addEventListener('keydown',keyboard);
- return ()=>{host.removeEventListener('keydown',keyboard);host.removeEventListener('scroll',scroll);cancelAnimationFrame(frame);resize.disconnect();controls.remove();host.removeEventListener('pointerdown',down);host.removeEventListener('pointermove',move);host.removeEventListener('pointerup',up);host.removeEventListener('pointercancel',up);};
+ const host=root.querySelector('.snake-diagram');if(!host)return ()=>{};
+ const list=host.querySelector('ol'),svg=host.querySelector('.snake-rails'),stops=[...list.children],marker=host.querySelector('.route-position-marker');
+ const {nodes,currentIndex}=diagramStates(state);
+ const layout=()=>{
+  const columns=host.clientWidth<350?3:4;list.style.gridTemplateColumns=`repeat(${columns},minmax(0,1fr))`;
+  stops.forEach((stop,i)=>{const pos=snakePosition(i,columns);stop.style.gridColumn=pos.column+1;stop.style.gridRow=pos.row+1;});
+  const box=host.getBoundingClientRect(),points=stops.map(stop=>{const r=stop.querySelector('.snake-point').getBoundingClientRect();return {x:r.left-box.left+r.width/2,y:r.top-box.top+r.height/2};});
+  svg.setAttribute('width',host.clientWidth);svg.setAttribute('height',host.clientHeight);svg.replaceChildren();
+  points.slice(0,-1).forEach((point,i)=>{const end=points[i+1],path=document.createElementNS('http://www.w3.org/2000/svg','path');const edge=snakePosition(i,columns).row%2?1:host.clientWidth-1;path.setAttribute('d',point.y===end.y?`M${point.x} ${point.y} L${end.x} ${end.y}`:`M${point.x} ${point.y} H${edge} V${end.y} H${end.x}`);path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke',nodes[i].outgoing);path.setAttribute('stroke-width','4');path.setAttribute('fill','none');if(nodes[i+1].gapBefore)path.setAttribute('stroke-dasharray','3 5');if(nodes[i].past)path.setAttribute('opacity','.3');svg.append(path);});
+  if(marker && points[currentIndex]){const point=points[currentIndex],old=view.route===state.route?.id?points[view.index]:null;marker.style.transition='none';const place=p=>{marker.style.setProperty('--marker-x',`${p.x-15}px`);marker.style.setProperty('--marker-y',`${p.y-15}px`);};place(old || point);marker.getBoundingClientRect();marker.style.transition='';place(point);}
+  view.route=state.route?.id;view.index=currentIndex;
+ };
+ const observer=new ResizeObserver(layout);observer.observe(host);layout();return ()=>observer.disconnect();
 }

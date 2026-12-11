@@ -34,3 +34,17 @@ test('dedicated diagram tab shows complete bilingual station names and never inj
  const s=setup();s.update({language:'en',tab:'route-diagram'});const html=renderRouteDiagram(s.get());assert.ok(html.includes('Dongdaemun History &amp; Culture Park'));assert.ok(html.includes('동대문역사문화공원'));assert.ok(!html.includes('rotate('));assert.ok(html.includes('route-position-marker'));assert.ok(html.includes('aria-current="location"'));
  const button=renderMiniRoute(s.get());assert.ok(!button.includes('<svg class="mini-route-svg"'));assert.ok(!button.includes('Dongdaemun'));
 });
+
+test('the destination stays marked before and at arrival, including a separate final walk',()=>{
+ const store=setup(), state=store.get();
+ const station=diagramStates(state).nodes.at(-1);
+ assert.equal(station.destination,true);
+ assert.equal(station.place.name.ko,'성수');
+ const museum={id:'museum',name:{ko:'박물관'},coordinates:[127.06,37.55]};
+ state.route.steps.at(-1).to=museum;
+ const nodes=diagramStates(state).nodes;
+ assert.deepEqual(nodes.filter(n=>n.destination).map(n=>n.place.id),['museum']);
+ assert.equal(nodes.at(-1).gapBefore,true);
+ assert.equal(nodes.at(-2).place.id,station.place.id);
+ assert.equal(diagramStates({...state,journeyComplete:true}).nodes.at(-1).current,true);
+});

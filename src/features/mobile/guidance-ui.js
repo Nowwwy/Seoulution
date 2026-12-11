@@ -14,7 +14,7 @@ export function placeName(place,language,cls='') {
 }
 export function destinationCard(state) {
   const destination=state.route.steps.at(-1).to, minutes=remainingMinutes(state);
-  return `<div class="destination-card"><div class="destination-label"><span>${e(t(state.language,'destination'))}</span>${renderJourneyProgress(state)}</div>${placeName(destination,state.language)}<span class="remaining-time"><strong>${minutes===null?'—':minutes}</strong><span>${e(t(state.language,minutes===null?'etaUnavailable':'minutesLeft'))}</span></span></div>`;
+  return `<div class="destination-card"><div class="destination-label"><span>${e(t(state.language,'destination'))}</span>${renderJourneyProgress(state)}</div>${placeName(destination,state.language)}<span class="remaining-time"><strong>${minutes===null?'—':e(new Intl.NumberFormat(state.language,{style:'unit',unit:'minute',unitDisplay:'short'}).format(minutes))}</strong><span>${e(t(state.language,minutes===null?'etaUnavailable':'remainingEstimate'))}</span></span></div>`;
 }
 export function guidancePanel(state,config,ui={}) {
   const actual=currentStep(state), focus=Number.isInteger(state.timelineFocusIndex)?state.timelineFocusIndex:state.stepIndex;

@@ -127,8 +127,8 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .phone-shell .journey-leg[open] > summary > svg:last-child { transform:rotate(180deg); }
 /* A stable sector card and a pinned action dock keep normal guidance free of scrolling. */
 .phone-shell .guidance-mode .sheet-handle { flex-basis:20px; height:20px; min-height:20px; }
-.phone-shell .guidance-mode .sheet-content { display:flex; padding:0 16px; overflow:hidden; }
-.phone-shell .guidance-mode .active-guidance { display:flex; flex-direction:column; gap:6px; width:100%; min-height:0; height:100%; }
+.phone-shell .guidance-mode .sheet-content { display:block; padding:0 16px; overflow-y:auto; overflow-x:hidden; }
+.phone-shell .guidance-mode .active-guidance { display:flex; flex-direction:column; gap:6px; width:100%; min-width:0; height:auto; }
 .phone-shell .guidance-mode .guidance-step { flex:0 0 auto; padding:0; border:0; min-height:28px; gap:7px; }
 .phone-shell .guidance-mode .guidance-step h1 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; line-height:1.4; letter-spacing:-.2px; }
 .phone-shell .guidance-mode .guidance-step > span:first-child { font-size:10px; padding:4px 7px; }
@@ -374,3 +374,28 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .route-options { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
 .route-options button { padding:6px 12px; border-radius:18px; border:1px solid #8a939d; background:white; color:#11151c; }
 .route-options button[aria-pressed=true] { background:#11151c; color:white; }
+
+.phone-shell .active-guidance .sector-card { min-height:118px; flex:0 0 auto; }
+.guidance-details { margin:6px 0; font-size:14px; }
+.guidance-details summary { padding:9px 2px; cursor:pointer; font-weight:600; }
+.guidance-details .route-options { display:flex; flex-wrap:wrap; gap:6px; }
+.guidance-details .route-options button { white-space:nowrap; }
+.phone-shell .compact-fields .field-results { position:static; max-height:min(190px,34dvh); margin:0; box-shadow:none; border-radius:0; border-inline:0; }
+.phone-shell .place-results[hidden] { display:none; }
+.field-results + .route-field { border-top:1px solid #e5e8eb; }
+.map-screen:has(.route-field input:focus,.field-results:not([hidden])) .route-sheet { flex-basis:clamp(210px,65%,530px); height:auto; transition:none; }
+.map-screen:has(.route-field input:focus,.field-results:not([hidden])) .sheet-content { display:block; }
+.map-screen:has(.route-field input:focus,.field-results:not([hidden])) .collapsed-summary { display:none; }
+.phone-shell .diagram-legend { flex:0 0 auto; flex-wrap:wrap; gap:6px 12px; }
+.diagram-destination-link { display:inline-flex; align-items:center; gap:4px; background:#fff1ef; color:#a32622; border:1px solid #efb4b0; border-radius:9px; padding:6px 9px; font-size:12px; max-width:100%; }
+.diagram-destination-link .place-name { min-width:0; overflow-wrap:anywhere; }
+.diagram-station.is-destination .diagram-station-point { background:#bd332b; border-color:#bd332b; box-shadow:0 0 0 3px white; }
+.diagram-station.is-destination .place-name strong { color:#a32622; }
+.diagram-station-flags .destination-flag { background:#b42b25; color:#fff; border-radius:5px; padding:3px 7px; }
+.map-zoom .map-fit { display:grid; }
+.navigation-pin.navigation-destination { width:auto; height:auto; padding:3px 8px; color:white; border-radius:10px 10px 10px 0; font-weight:700; }
+
+.phone-shell .destination-label > span:first-child { color:#a32622; font-weight:700; }
+.phone-shell .remaining-time { white-space:nowrap; }
+.phone-shell .remaining-time strong { font-size:clamp(17px,5vw,23px); }
+.tile-map .destination-marker { fill:#b42b25; }

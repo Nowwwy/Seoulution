@@ -27,9 +27,10 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
     const map=view.googleMap ??= new maps.Map(holder,{center:{lat:37.56,lng:126.995},zoom:14,mapId:config.maps.mapId,
       streetViewControl:false,mapTypeControl:false,fullscreenControl:false,gestureHandling:'greedy',clickableIcons:false});
     const bounds=new google.maps.LatLngBounds();
-    function pin(point,title,color) {
+    function pin(point,title,color,destination=false) {
       const dot=document.createElement('span');dot.className='navigation-pin';dot.style.backgroundColor=color;
-      overlays.push(new marker.AdvancedMarkerElement({map,position:latLng(point),title,content:dot}));
+      if(destination){dot.classList.add('navigation-destination');dot.textContent=t(state.language,'destination');}
+      overlays.push(new marker.AdvancedMarkerElement({map,position:latLng(point),title,content:dot,...(destination?{zIndex:10}:{})}));
     }
     const route=state.route;
     if(route) {
@@ -42,11 +43,11 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
         draw(s.color || (walk?'#576879':'#474253'),walk?6:5,walk?4:2);
       }
       const start=route.origin || route.steps[0].from.coordinates,end=route.steps.at(-1).to.coordinates;
-      pin(start,t(state.language,'mapStart'),'#167f63');pin(end,t(state.language,'mapEnd'),'#b94347');
+      pin(start,t(state.language,'mapStart'),'#167f63');pin(end,t(state.language,'mapEnd'),'#b42b25',true);
       bounds.extend(latLng(start));bounds.extend(latLng(end));
-      if(view.googleRoute!==route.id){map.fitBounds(bounds,54);view.googleRoute=route.id;}
+      if(view.googleRoute!==route.id){view.followLocation=false;map.fitBounds(bounds,54);view.googleRoute=route.id;}
     } else if(selected) {
-      pin(selected.coordinates,selected.name.ko,'#b94347');
+      pin(selected.coordinates,selected.name.ko,'#b42b25',true);
       if(view.placeId!==selected.id){map.setCenter(latLng(selected.coordinates));map.setZoom(16);view.placeId=selected.id;}
     }
     const fix=state.gps.position;

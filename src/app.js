@@ -1,3 +1,4 @@
+import { placeResultsBody } from './features/mobile/journey.js';
 import { mountRouteDiagram } from './features/mobile/route-diagram.js';
 import { createSurfaceFocus, sectorAction } from './shared/sectors.js';
 import { mountSectorSwipe, celebrate } from './features/mobile/sector-motion.js';
@@ -53,6 +54,8 @@ function render() {
   const focused = document.activeElement?.id;
   const selection = ['origin','destination','place-query'].includes(focused) ? document.activeElement.selectionStart : null;
   const itinerary=root.querySelector('.journey-itinerary'), photoPanel=root.querySelector('#photo-verification');
+  const oldDetails = root.querySelector('.guidance-details');
+  guidanceView.routeDetailsOpen = itineraryRoute === store.get().route && Boolean(oldDetails?.open);
   if(itineraryRoute!==store.get().route) { guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; guidanceView.feedbackKey=null; itineraryRoute=store.get().route; }
   else if(itinerary) { guidanceView.itineraryOpen=true; guidanceView.expandedLegs=Object.fromEntries([...itinerary.querySelectorAll('[data-route-leg]')].map(leg=>[leg.dataset.routeLeg,leg.open])); }
   if(photoPanel) guidanceView.photoOpen=photoPanel.open;
@@ -270,11 +273,47 @@ async function departFacility(index) {
   } catch { facilities.state.departError=true; }
   finally { store.update({busy:false}); }
 }
+const searchInputSelector = '#origin, #destination, #place-query';
+function paintResults() {
+  const owner = placeSearch.field || 'place-query';
+  for (const slot of root.querySelectorAll('[data-place-results]')) {
+    const visible = slot.dataset.placeResults === owner && placeSearch.status !== 'idle';
+    slot.hidden = !visible;
+    slot.innerHTML = visible ? placeResultsBody(store.get(),config,placeSearch) : '';
+  }
+}
+function dismissSearch() {
+  clearTimeout(fieldTimer);
+  placeOperation++;
+  Object.assign(placeSearch,{status:'idle',field:null,results:[]});
+  if(document.activeElement?.matches(searchInputSelector)) document.activeElement.blur();
+  paintResults();
+}
+document.addEventListener('pointerdown',event=>{
+  if (!event.target.closest(searchInputSelector+', [data-place-results], #place-search-form') &&
+      (placeSearch.field || placeSearch.status !== 'idle' || document.activeElement?.matches(searchInputSelector))) dismissSearch();
+},true);
+root.addEventListener('keydown',event=>{
+  if(event.isComposing || !event.target.matches(searchInputSelector)) return;
+  if(event.key === 'Escape'){event.preventDefault();dismissSearch();}
+  if(event.key === 'Enter' && event.target.id !== 'place-query' && !draft[event.target.id+'Place']){
+    event.preventDefault();clearTimeout(fieldTimer);
+    placeSearch.field=event.target.id;placeSearch.query=event.target.value;
+    searchPlaces();
+  }
+});
+root.addEventListener('focusin',event=>{
+  if (event.target.matches(searchInputSelector) && (placeSearch.field || 'place-query') !== event.target.id){
+    clearTimeout(fieldTimer);placeOperation++;
+    Object.assign(placeSearch,{field:event.target.id==='place-query'?null:event.target.id,query:event.target.value,status:'idle',results:[]});
+    paintResults();
+  }
+});
 async function searchPlaces() {
   const query = placeSearch.query.trim();
   if (!query) return;
   const id = ++placeOperation, language = store.get().language;
-  Object.assign(placeSearch,{status:'loading',results:[]}); render();
+  Object.assign(placeSearch,{status:'loading',results:[]}); paintResults();
   try {
     let results;
     try { results=await providers.places.search(query,language); }
@@ -284,30 +323,30 @@ async function searchPlaces() {
       results=items.map(item=>({id:item.placeId,name:{ko:item.mainText},address:item.secondaryText || '',source:'google',resolve:item.resolve}));
     }
     if (id !== placeOperation) return;
-    Object.assign(placeSearch,{status:'done',results}); render();
+    Object.assign(placeSearch,{status:'done',results}); paintResults();
   } catch (error) {
     if (id !== placeOperation) return;
-    Object.assign(placeSearch,{status:'error',results:[],error:errorKey(error.code || error.message)}); render();
+    Object.assign(placeSearch,{status:'error',results:[],error:errorKey(error.code || error.message)}); paintResults();
   }
 }
 root.addEventListener('submit', event => {
-  if (event.target.id === 'route-form') { event.preventDefault(); findRoute(); }
-  if (event.target.id === 'place-search-form') { event.preventDefault(); clearTimeout(fieldTimer);placeSearch.field=null;searchPlaces(); }
+  if (event.target.id === 'route-form') { event.preventDefault(); dismissSearch(); findRoute(); }
+  if (event.target.id === 'place-search-form') { event.preventDefault(); clearTimeout(fieldTimer);placeSearch.field=null;placeSearch.query=root.querySelector('#place-query').value;searchPlaces(); }
   if (event.target.id === 'bus-stop-form') { event.preventDefault(); const result=verifyBusStop(store.get(),new FormData(event.target).get('stopId')); store.recordDirection(result,result.status==='correct'?store.get().route.steps[store.get().stepIndex].from:null); }
 });
-root.addEventListener('input', event => {
-  if (['origin','destination'].includes(event.target.id)) { draft[event.target.id] = event.target.value; delete draft[`${event.target.id}Place`]; invalidateRoute();
-    if(config.mode==='service') {
-      clearTimeout(fieldTimer);placeOperation++;placeSearch.field=event.target.id;placeSearch.query=event.target.value;
-      placeSearch.status='idle';placeSearch.results=[];
-      const panel=root.querySelector('.place-results');if(panel)panel.hidden=true;
-      if(placeSearch.query.trim().length>=2)fieldTimer=setTimeout(searchPlaces,400);
-    } }
-  if (event.target.id === 'place-query') {
-    clearTimeout(fieldTimer);placeSearch.field=null;placeSearch.query=event.target.value; placeOperation++; placeSearch.status='idle'; placeSearch.results=[];
-    const results=root.querySelector('.place-results'); if(results) results.hidden=true;
-  }
-});
+function updateSearchInput(event) {
+  const input=event.target;
+  if(!input.matches(searchInputSelector))return;
+  clearTimeout(fieldTimer);placeOperation++;
+  const field=input.id==='place-query'?null:input.id;
+  if(field){draft[field]=input.value;delete draft[field+'Place'];invalidateRoute();}
+  else placeSearch.topQuery=input.value;
+  Object.assign(placeSearch,{field,query:input.value,status:'idle',results:[]});
+  paintResults();
+  if(field && !event.isComposing && input.value.trim().length>=2)fieldTimer=setTimeout(searchPlaces,320);
+}
+root.addEventListener('input',updateSearchInput);
+root.addEventListener('compositionend',updateSearchInput);
 root.addEventListener('change', async event => {
   if (['photo','photo-gallery'].includes(event.target.id)) {
     const file = event.target.files[0];
@@ -348,6 +387,7 @@ root.addEventListener('click', async event => {
     let place=placeSearch.results[Number(placeChoice.dataset.placeIndex)];
     if (!place) return;
     const field=placeChoice.dataset.field || placeSearch.field || 'destination';
+    if(document.activeElement?.matches(searchInputSelector))document.activeElement.blur();
     if(place.resolve){
       const version=++placeOperation;
       try {const resolved=await place.resolve();if(version!==placeOperation)return;
@@ -355,7 +395,7 @@ root.addEventListener('click', async event => {
       }catch{if(version===placeOperation){Object.assign(placeSearch,{status:'error',error:'errorPlaces'});render();}return;}
     }
     draft[field]=localized(place.name,'ko');draft[field+'Place']=place;placeSearch.field=null;
-    placeSearch.status='idle'; placeSearch.results=[]; placeOperation++;
+    dismissSearch();
     panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;
     invalidateRoute(); render(); return;
   }
@@ -376,7 +416,7 @@ root.addEventListener('click', async event => {
     case 'next-stop': photo=null; store.progressRide(); break;
     case 'not-listed': store.recordDirection({status:'uncertain',reason:'not-listed',method:'adjacent',observation:{text:'',nextStops:[],context:'unknown',confidence:0}}); break;
     case 'edit-route': gps.stop();surfaceFocus.reset();invalidateRoute();panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;history.replaceState({screen:'journey'},'',location.pathname+location.search);store.update({tab:'journey',journeyComplete:false,undoSector:null,timelineFocusIndex:null});break;
-    case 'close-results': placeOperation++; placeSearch.status='idle'; placeSearch.results=[]; render(); break;
+    case 'close-results': dismissSearch(); break;
     case 'expand-sheet': panelView.sheetHeight=(state.route?guidanceSheetBounds:sheetBounds)(root.querySelector('.phone-shell').clientHeight).base; render(); break;
     case 'swap-places': {
       [draft.origin,draft.destination]=[draft.destination,draft.origin];

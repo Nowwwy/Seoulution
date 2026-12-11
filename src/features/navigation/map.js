@@ -57,15 +57,23 @@ function mountTiles(el, state, mode, view, selectedPlace) {
     for (const [key,node] of tileNodes) if (!visible.has(key)) { node.remove(); tileNodes.delete(key); }
     const screen = p => { const v=project(p,zoom); return [v[0]-left,v[1]-top]; };
     const marker = (p, cls) => { const [x,y]=screen(p); return `<circle class="${cls}" cx="${x}" cy="${y}" r="8"/>`; };
+    const destination=state.route?.steps.at(-1)?.to.coordinates ?? selectedPlace?.coordinates;
+    function destinationPin(point) {
+      if(!validPoint(point))return '';
+      const [x,y]=screen(point),label=e(t(language,'destination'));
+      if(x < 0 || x > width || y < 0 || y > height)return '';
+      const badgeWidth=language==='en'?84:54;
+      const bx=Math.max(2,Math.min(width-badgeWidth-2,x-badgeWidth/2));
+      return `<g aria-label="${label}"><circle class="destination-marker" fill="#b42b25" stroke="white" stroke-width="2" cx="${x}" cy="${y}" r="8"/><rect x="${bx}" y="${y-32}" width="${badgeWidth}" height="22" rx="8" fill="#b42b25"/><text x="${bx+badgeWidth/2}" y="${y-17}" text-anchor="middle" fill="white" font-size="12" font-weight="700">${label}</text></g>`;
+    }
     overlays.innerHTML = (state.route?.steps || []).flatMap(s=>pathsForStep(s).map(path=>{
       const walk=s.kind!=='ride', dash=(mode==='demo' || !hasGeometry(s))?'stroke-dasharray="7 6"':'';
       const coords=path.map(p=>screen(p).join(',')).join(' ');
       const line=(color,width)=>`<polyline points="${coords}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" ${dash}/>`;
       return (walk?line('#fff',9):'')+line(/^#[0-9a-f]{6}$/i.test(s.color)?s.color:walk?'#576879':'#474253',walk?6:5);
     })).join('') +
-      (points.length ? marker(points[0],'route-start-marker')+marker(points.at(-1),'route-end-marker') : '') +
-      (validPoint(selectedPlace?.coordinates) ? marker(selectedPlace.coordinates,'destination-marker') : '') +
-      (state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates) ? marker(state.gps.position.coordinates,'gps-marker') : '');
+      (points.length ? marker(points[0],'route-start-marker') : '') +
+      (state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates) ? marker(state.gps.position.coordinates,'gps-marker') : '') + destinationPin(destination);
     save();
   };
   const changeZoom = delta => {
@@ -75,7 +83,7 @@ function mountTiles(el, state, mode, view, selectedPlace) {
     const action=event.target.closest('[data-map]')?.dataset.map;
     if (action==='in') changeZoom(1);
     if (action==='out') changeZoom(-1);
-    if (action==='fit') { fit(); draw(); }
+    if (action==='fit') { view.followLocation=false; fit(); draw(); }
   };
   const down = event => {
     if (event.target.closest('button,a')) return;
@@ -97,8 +105,8 @@ function mountTiles(el, state, mode, view, selectedPlace) {
   const up = event => { pointers.delete(event.pointerId); gesture=null; if (pointers.size===1) { const [x,y]=[...pointers.values()][0]; gesture={x,y,center:[...center]}; } };
   const wheel = event => { event.preventDefault(); if (Math.abs(event.deltaY)>10) changeZoom(event.deltaY<0?1:-1); };
   const resize = new ResizeObserver(()=> { cancelAnimationFrame(frame); frame=requestAnimationFrame(()=> { width=el.clientWidth; height=el.clientHeight; if (width && height) draw(); }); });
-  if (state.route?.id && view.routeId!==state.route.id) { fit(); view.routeId=state.route.id; }
-  if (selectedPlace && view.placeId!==selectedPlace.id) { zoom=16; center=project(selectedPlace.coordinates,zoom); view.placeId=selectedPlace.id; }
+  if (state.route?.id && view.routeId!==state.route.id) { view.followLocation=false; fit(); view.routeId=state.route.id; }
+  if (!state.route && selectedPlace && view.placeId!==selectedPlace.id) { zoom=16; center=project(selectedPlace.coordinates,zoom); view.placeId=selectedPlace.id; }
   if (view.followLocation && state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates)) center=project(state.gps.position.coordinates,zoom);
   draw(); resize.observe(el);
   el.addEventListener('click',click); el.addEventListener('pointerdown',down); el.addEventListener('pointermove',move); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('wheel',wheel,{passive:false});

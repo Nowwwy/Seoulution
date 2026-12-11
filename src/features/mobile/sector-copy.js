@@ -1,4 +1,5 @@
 const rows={
+ currentShort:['현재','Now','現在地','当前'],
  replan:['현재 위치에서 경로 다시 찾기','Replan from my location','現在地から経路を再検索','从当前位置重新规划'],
  manualShort:['수동 체크','Manual check','手動確認','手动确认'],
  board:['탑승했어요','I have boarded','乗りました','我已上车'],complete:['도착해서 내렸어요','I arrived and got off','到着して降りました','已到站并下车'],transfer:['환승 승강장에 도착했어요','I reached the transfer platform','乗り換えホームに着きました','已到达换乘站台'],walk:['도보 이동을 마쳤어요','I finished this walk','徒歩移動を終えました','已完成此段步行'],finish:['도착 완료!','Journey complete!','到着しました！','到达目的地！'],restart:['새 여정 시작','Start a new journey','新しい移動を始める','开始新行程'],

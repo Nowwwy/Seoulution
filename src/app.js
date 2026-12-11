@@ -1,3 +1,4 @@
+import { mountMiniRoute } from './features/mobile/mini-route.js';
 import { createSurfaceFocus, sectorAction } from './shared/sectors.js';
 import { mountSectorSwipe, celebrate } from './features/mobile/sector-motion.js';
 import { photoContext, photoJourneyKey, photoDirection } from './features/recognition/photo-card.js';
@@ -21,7 +22,7 @@ try { savedLanguage = readLanguage(localStorage); } catch { /* Storage may be di
 const language = savedLanguage || navigator.language.slice(0,2);
 const store = createStore(language), providers = createProviders(), root = document.querySelector('#app');
 let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, showWelcome = !savedLanguage, deviations = 0, lastTimestamp = 0, operation = 0;
-let swipeCleanup=()=>{},sectorLockUntil=0;
+let miniRouteCleanup=()=>{},swipeCleanup=()=>{},sectorLockUntil=0;
 const surfaceFocus=createSurfaceFocus();
 let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
 const guidanceView={itineraryOpen:false,expandedLegs:null,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null,feedbackKey:null};
@@ -43,7 +44,7 @@ function render() {
   else if(itinerary) { guidanceView.itineraryOpen=true; guidanceView.expandedLegs=Object.fromEntries([...itinerary.querySelectorAll('[data-route-leg]')].map(leg=>[leg.dataset.routeLeg,leg.open])); }
   if(photoPanel) guidanceView.photoOpen=photoPanel.open;
   const menuOpen = root.querySelector('#main-menu')?.open;
-  mapCleanup(); welcomeCleanup(); sheetCleanup(); swipeCleanup();
+  mapCleanup(); welcomeCleanup(); sheetCleanup(); swipeCleanup(); miniRouteCleanup();
   const state = store.get();
   document.documentElement.lang = state.language === 'zh' ? 'zh-Hans' : state.language;
   document.body.classList.toggle('welcome-mode', showWelcome);
@@ -53,6 +54,7 @@ function render() {
     return;
   }
   root.innerHTML = `<div class="phone-shell">${state.tab === 'journey' ? '' : '<div class="secondary-screen">'}${renderApp(state, config, draft, photo, { search: placeSearch, facilities:facilities.state, ...guidanceView })}${state.tab === 'journey' ? '' : '</div>'}</div>`;
+  miniRouteCleanup=mountMiniRoute(root);
   swipeCleanup=mountSectorSwipe(root.querySelector('.sector-card'),performSector);
   sheetCleanup = mountSheet(root.querySelector('.map-screen'),panelView);
   mapCleanup = mountMap(root.querySelector('#route-map'), state, config.mode, mapView, draft.destinationPlace);

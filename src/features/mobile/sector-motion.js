@@ -5,7 +5,7 @@ export function mountSectorSwipe(card,onComplete) {
  if(!card || card.dataset.swipeEnabled!=='true') return ()=>{};
  let drag=null;
  const reset=()=>{drag=null;card.style.removeProperty('--sector-drag');card.classList.remove('is-swiping');};
- const down=event=>{if(event.button!==0 || event.target.closest('button,a,summary,input'))return;drag={x:event.clientX,y:event.clientY,time:performance.now(),pointer:event.pointerId};};
+ const down=event=>{if(event.button!==0 || event.target.closest('button,a,summary,input,[data-swipe-ignore]'))return;drag={x:event.clientX,y:event.clientY,time:performance.now(),pointer:event.pointerId};};
  const move=event=>{if(!drag || event.pointerId!==drag.pointer)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;if(Math.abs(dy)>Math.abs(dx) && Math.abs(dy)>12)return reset();if(dx<-12){card.setPointerCapture(event.pointerId);card.classList.add('is-swiping');card.style.setProperty('--sector-drag',`${Math.max(-130,dx*.55)}px`);}};
  const up=event=>{if(!drag || event.pointerId!==drag.pointer)return;const gesture={dx:event.clientX-drag.x,dy:event.clientY-drag.y,width:card.clientWidth,duration:performance.now()-drag.time};const done=completedSwipe(gesture);reset();if(done){event.preventDefault();onComplete();}};
  card.addEventListener('pointerdown',down);card.addEventListener('pointermove',move);card.addEventListener('pointerup',up);card.addEventListener('pointercancel',reset);

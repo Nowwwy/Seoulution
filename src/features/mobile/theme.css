@@ -184,3 +184,36 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
  .sector-card .sector-target {gap:2px;}
  .sector-card .sector-swipe-hint {margin-top:0;}
 }
+/* A tiny travel buddy shows confirmed journey progress without increasing the map header. */
+.phone-shell .destination-card {padding:9px 12px;gap:1px 8px;}
+.destination-card .destination-label {display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;line-height:18px;}
+.destination-progress {display:inline-flex;align-items:center;gap:2px;flex-shrink:0;height:18px;color:#11151C;}
+.destination-progress svg {display:block;width:60px;height:18px;}
+.destination-progress b {font-size:9px;line-height:1;font-variant-numeric:tabular-nums;min-width:23px;text-align:right;}
+.phone-shell .guidance-mode .active-guidance {gap:5px;}
+.sector-card:not(.is-complete) {justify-content:space-between;padding:8px 12px 4px;gap:4px;}
+.mini-route {position:relative;width:100%;flex:0 0 64px;height:64px;min-height:64px;margin-top:1px;}
+.mini-route-heading {position:absolute;right:-3px;top:0;z-index:1;}
+.mini-route-heading > span {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+.mini-route-heading button {display:grid;place-items:center;width:22px;min-height:22px;height:22px;padding:0;border-radius:50%;background:#fff;color:#59636F;border:1px solid #E5E7EB;}
+.mini-route-scroll {width:100%;height:64px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;}
+.mini-route-scroll::-webkit-scrollbar {display:none;}
+.mini-route-svg {display:block;max-width:none;font-family:inherit;}
+.mini-station-label {font-weight:550;}.mini-route-stop.is-current .mini-station-label {font-weight:750;}
+.phone-shell .sector-feedback {height:24px;}
+@media(max-height:620px) {
+ .sector-card:not(.is-complete) {padding:4px 11px 3px;gap:2px;}
+ .phone-shell .sector-feedback {height:20px;font-size:10px;}
+ .phone-shell .sector-current {font-size:9px;gap:2px 5px;}
+ .phone-shell .sector-card .guidance-locations {gap:3px;}
+ .phone-shell .sector-current .place-name {font-size:10px;gap:1px;}
+ .phone-shell .sector-current .place-name small {font-size:8px;}
+ .sector-current .location-source {font-size:8px;}
+}
+.mini-route-scroll {touch-action:none;cursor:grab;}
+.mini-route-scroll:active {cursor:grabbing;}
+.phone-shell .destination-card {padding-top:8px;padding-bottom:8px;}
+.destination-card > .place-name {gap:0;}
+.destination-card > .place-name strong {line-height:20px;}
+.destination-card > .place-name small {font-size:10px;line-height:12px;}
+.mini-route-svg {margin-inline:auto;}

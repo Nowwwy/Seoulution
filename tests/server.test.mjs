@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 async function launch(t, mode) {
-  const child = spawn(process.execPath, ['server/index.mjs', mode], { env: { ...process.env, PORT: '0', HOST: '127.0.0.1', ROUTE_API_URL: '', VISION_API_URL: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['server/index.mjs', mode], { env: { ...process.env, PORT: '0', HOST: '127.0.0.1', ROUTE_API_URL: '', VISION_API_URL: '', KAKAO_REST_API_KEY: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
   t.after(async () => { if (child.exitCode === null) { child.kill(); await once(child,'exit'); } });
   const url = await new Promise((resolve, reject) => {
     let output = '';
@@ -24,9 +24,14 @@ test('demo HTTP API supports the complete route and three recognition cases', as
   assert.equal(photo.status, 200);
   assert.equal(photo.headers.get('content-type'), 'image/jpeg');
   for (const path of ['/.env', '/server/providers/demo.mjs', '/.git/config', '/package.json']) assert.equal((await api.get(path)).status, 404);
+  const places = await (await api.post('/api/places', { query: '성수', language: 'en' })).json();
+  assert.equal(places.places[0].name.en, 'Seongsu');
+  assert.equal((await api.post('/api/places', { query: '', language: 'ko' })).status, 400);
   const route = await (await api.post('/api/routes', input)).json();
   assert.equal(route.steps.length, 4);
   assert.equal(route.source, 'demo');
+  const englishRoute = await (await api.post('/api/routes', { origin: 'Myeongdong', destination: 'Seongsu', language: 'en' })).json();
+  assert.equal(englishRoute.steps.length, 4);
   for (const demoCase of ['correct','wrong','uncertain']) assert.equal((await api.post('/api/recognize', { demoCase, language: 'ko' })).status, 200);
   assert.equal((await api.post('/api/routes', { ...input, destination: 'unknown' })).status, 400);
   assert.equal((await api.post('/api/routes', input, { Origin: 'https://unrelated.example' })).status, 403);
@@ -34,6 +39,9 @@ test('demo HTTP API supports the complete route and three recognition cases', as
 test('service HTTP API fails closed without keys/endpoints and cannot return demo fixtures', async t => {
   const api = await launch(t, '--service');
   assert.equal((await (await api.get('/api/config')).json()).mode, 'service');
+  const missingPlaces = await api.post('/api/places', { query: '성수', language: 'ko' });
+  assert.equal(missingPlaces.status, 503);
+  assert.deepEqual(await missingPlaces.json(), { error: 'SERVICE_NOT_CONFIGURED' });
   const response = await api.post('/api/routes', input);
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: 'SERVICE_NOT_CONFIGURED' });
@@ -43,4 +51,5 @@ test('service HTTP API fails closed without keys/endpoints and cannot return dem
   assert.equal(recognition.status, 503);
   assert.equal((await recognition.json()).error, 'SERVICE_NOT_CONFIGURED');
   assert.equal((await api.post('/api/routes', { ...input, originCoordinates: [999,0] })).status, 400);
+  assert.equal((await api.post('/api/routes', { ...input, destinationCoordinates: [999,0] })).status, 400);
 });

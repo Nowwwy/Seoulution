@@ -31,7 +31,7 @@ npm test
 - `server/providers/`: 시연과 실제 서비스 공급자 분리
 - `src/app.js`: 사용자 동작과 각 모듈을 연결하는 통합 지점
 
-[담당별 작업 가이드](docs/TEAM.md)와 [공유 데이터·API 연결 규격](docs/CONTRACTS.md)을 먼저 확인하세요.
+[지도·검색 배너 가이드](docs/MAP-SCREEN.md), [담당별 작업 가이드](docs/TEAM.md)와 [공유 데이터·API 연결 규격](docs/CONTRACTS.md)을 먼저 확인하세요.
 
 ## 브랜치와 역할
 

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 import { languages, validPoint, validateRoute, validateObservation } from '../src/shared/contracts.js';
 import { service } from './providers/service.mjs';
+import { demoPlaces, searchDemoPlaces, searchServicePlaces } from './providers/places.mjs';
 
 const mode = process.argv.includes('--demo') && !process.argv.includes('--service') ? 'demo' : 'service';
 // Live mode never imports the fixture provider.
@@ -19,9 +20,13 @@ async function body(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString()); } catch { throw new Error('INVALID_INPUT'); }
 }
 function routeInput(b) {
-  if (!b || !languages.includes(b.language) || typeof b.origin !== 'string' || !b.origin.trim() || b.origin.length > 120 || typeof b.destination !== 'string' || !b.destination.trim() || b.destination.length > 120 || (b.originCoordinates && !validPoint(b.originCoordinates))) throw new Error('INVALID_INPUT');
-  if (mode === 'demo' && (b.origin !== '명동' || b.destination !== '성수')) throw new Error('DEMO_ROUTE_ONLY');
-  return { origin: b.origin.trim(), destination: b.destination.trim(), language: b.language, ...(b.originCoordinates ? { originCoordinates: b.originCoordinates } : {}) };
+  if (!b || !languages.includes(b.language) || typeof b.origin !== 'string' || !b.origin.trim() || b.origin.length > 120 || typeof b.destination !== 'string' || !b.destination.trim() || b.destination.length > 120 || (b.originCoordinates && !validPoint(b.originCoordinates)) || (b.destinationCoordinates && !validPoint(b.destinationCoordinates))) throw new Error('INVALID_INPUT');
+  if (mode === 'demo') {
+    const find = value => demoPlaces.find(p => [...Object.values(p.name), ...p.aliases].some(n => n.toLowerCase() === value.trim().toLowerCase()));
+    if ((!b.originCoordinates && find(b.origin)?.id !== 'myeongdong') || find(b.destination)?.id !== 'seongsu') throw new Error('DEMO_ROUTE_ONLY');
+    b = { ...b, origin: '명동', destination: '성수' };
+  }
+  return { origin: b.origin.trim(), destination: b.destination.trim(), language: b.language, ...(b.originCoordinates ? { originCoordinates: b.originCoordinates } : {}), ...(b.destinationCoordinates ? { destinationCoordinates: b.destinationCoordinates } : {}) };
 }
 function recognizeInput(b) {
   if (!b || !languages.includes(b.language)) throw new Error('INVALID_INPUT');
@@ -37,7 +42,7 @@ export const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
-      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode });
+      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode, ...(mode === 'demo' ? { defaultJourney: { origin: demoPlaces[0], destination: demoPlaces[1] } } : {}) });
       if (req.method !== 'POST') return send(res, 405, { error: 'METHOD_NOT_ALLOWED' });
       const origin = req.headers.origin;
       if (origin) {
@@ -46,6 +51,10 @@ export const server = createServer(async (req, res) => {
       }
       if (!req.headers['content-type']?.startsWith('application/json')) return send(res, 415, { error: 'INVALID_INPUT' });
       const b = await body(req);
+      if (url.pathname === '/api/places') {
+        if (!b || !languages.includes(b.language) || typeof b.query !== 'string' || b.query.trim().length < 1 || b.query.length > 80) return send(res,400,{ error: 'INVALID_INPUT' });
+        return send(res,200,{ places: mode === 'demo' ? searchDemoPlaces(b.query,b.language) : await searchServicePlaces(b.query) });
+      }
       if (url.pathname === '/api/routes') {
         const input = routeInput(b);
         return send(res, 200, validateRoute(demo ? demo.demoRoute(input) : await service.route(input)));

@@ -1,3 +1,4 @@
+import { photoContext, photoJourneyKey, photoDirection } from './features/recognition/photo-card.js';
 import { createFacilitySearch, facilityContext, facilityRouteInput } from './shared/facilities.js';
 import { createStore } from './shared/store.js';
 import { createProviders } from './providers/index.js';
@@ -19,7 +20,8 @@ const language = savedLanguage || navigator.language.slice(0,2);
 const store = createStore(language), providers = createProviders(), root = document.querySelector('#app');
 let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, showWelcome = !savedLanguage, deviations = 0, lastTimestamp = 0, operation = 0;
 let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
-const guidanceView={itineraryOpen:false,photoOpen:false};
+const guidanceView={itineraryOpen:false,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null};
+let photoSelection=0;
 const mapView = {}, panelView = {}, placeSearch = { query: '', results: [], status: 'idle' };
 const facilities = createFacilitySearch(input=>providers.facilities.search(input),()=>{if(config && store.get().tab==='facilities') render();});
 const draft = { origin: '', destination: '' };
@@ -28,6 +30,8 @@ function invalidateRoute() {
 }
 const errorKey = code => ({ SERVICE_NOT_CONFIGURED: 'errorConfig', UPSTREAM_UNAVAILABLE: 'errorNetwork', NETWORK_ERROR: 'errorNetwork', INVALID_IMAGE: 'errorImage', BODY_TOO_LARGE: 'errorImage', DEMO_ROUTE_ONLY: 'errorDemo' }[code] || 'errorGeneric');
 function render() {
+  const key=photoJourneyKey(store.get());
+  if(guidanceView.cameraKey!==key) { photo=null; guidanceView.cameraResult=null; guidanceView.cameraError=null; guidanceView.cameraKey=key; photoSelection++; }
   const focused = document.activeElement?.id;
   const selection = ['origin','destination','place-query'].includes(focused) ? document.activeElement.selectionStart : null;
   const itinerary=root.querySelector('#full-itinerary'), photoPanel=root.querySelector('#photo-verification');
@@ -118,18 +122,34 @@ async function analyze(demoCase) {
     store.recordDirection(direction,confirmed || (step.transport==='bus' && direction.status==='correct'?step.from:null));
   });
 }
+async function analyzeCamera() {
+  const state=store.get(), context=photoContext(state), image=photo, key=photoJourneyKey(state);
+  if(!context || !image || !config.photoOCR) return;
+  await busy(async()=>{
+    guidanceView.cameraError=null;
+    try {
+      const result=await providers.camera.check({image,context});
+      if(photoJourneyKey(store.get())!==key || photo!==image) return;
+      const mapped=photoDirection(store.get(),result);
+      store.recordDirection(mapped.direction,mapped.current);
+      guidanceView.cameraKey=photoJourneyKey(store.get());
+      guidanceView.cameraResult={...result,language:context.lang};
+      render();
+    } catch(error) { guidanceView.cameraError=error.code==='SERVICE_NOT_CONFIGURED'?'unavailable':error.code==='INVALID_IMAGE' || error.code==='BODY_TOO_LARGE'?'invalid':'failed'; }
+  });
+}
 function tab(value) {
   if(value==='journey') {
-    if(['help','scan','facilities'].includes(history.state?.screen)) { history.back(); return; }
+    if(['help','scan','facilities','camera'].includes(history.state?.screen)) { history.back(); return; }
   } else {
-    const next={screen:value}, hash=value==='help'?'#question':value==='facilities'?'#facilities':'#direction';
-    if(['help','scan','facilities'].includes(history.state?.screen)) history.replaceState(next,'',hash);
+    const next={screen:value}, hash=value==='help'?'#question':value==='facilities'?'#facilities':value==='camera'?'#camera':'#direction';
+    if(['help','scan','facilities','camera'].includes(history.state?.screen)) history.replaceState(next,'',hash);
     else history.pushState(next,'',hash);
   }
   store.update({tab:value,error:null});
   if(value==='facilities') loadFacilities();
 }
-window.addEventListener('popstate',()=> { store.update({tab:['help','scan','facilities'].includes(history.state?.screen)?history.state.screen:'journey',error:null}); if(store.get().tab==='facilities') loadFacilities(); });
+window.addEventListener('popstate',()=> { store.update({tab:['help','scan','facilities','camera'].includes(history.state?.screen)?history.state.screen:'journey',error:null}); if(store.get().tab==='facilities') loadFacilities(); });
 function loadFacilities(category=facilities.state.category) {
   facilities.state.departError=null;
   return facilities.load(facilityContext(store.get()),category,store.get().language);
@@ -185,14 +205,18 @@ root.addEventListener('input', event => {
   }
 });
 root.addEventListener('change', async event => {
-  if (event.target.id === 'photo') {
+  if (['photo','photo-gallery'].includes(event.target.id)) {
     const file = event.target.files[0];
-    if (!file) return;
-    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 4 * 1024 * 1024) return store.update({ error: 'errorImage' });
+    if (!file || store.get().busy) return;
+    guidanceView.cameraResult=null; guidanceView.cameraError=null;
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) {guidanceView.cameraError='invalid';render();return;}
+    const selected=++photoSelection, key=photoJourneyKey(store.get());
     try {
-      photo = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+      const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+      if(selected!==photoSelection || key!==photoJourneyKey(store.get())) return;
+      photo=image;
       store.update({ direction: null, error: null });
-    } catch { store.update({ error: 'errorImage' }); }
+    } catch {guidanceView.cameraError='invalid'; render();}
   }
 });
 root.addEventListener('click', event => {
@@ -226,6 +250,7 @@ root.addEventListener('click', event => {
   const state = store.get();
   if (state.busy && !['back-guidance','dismiss'].includes(target.dataset.action)) return;
   switch (target.dataset.action) {
+    case 'camera-analyze': analyzeCamera(); break;
     case 'facilities-retry': loadFacilities(); break;
     case 'back-guidance': tab('journey'); break;
     case 'next-stop': photo=null; store.progressRide(); break;
@@ -240,7 +265,7 @@ root.addEventListener('click', event => {
     case 'origin-gps': originFromGPS=true; mapView.followLocation=true; gps.start(); break;
     case 'photo-credits': root.querySelector('#photo-credits').showModal(); break;
     case 'close-credits': root.querySelector('#photo-credits').close(); break;
-    case 'journey': case 'scan': case 'help': case 'facilities': tab(target.dataset.action); break;
+    case 'journey': case 'scan': case 'help': case 'facilities': case 'camera': tab(target.dataset.action); break;
     case 'board': if (!state.recoveryRequired && state.direction?.status!=='wrong') store.update({ boarded: true, direction: null }); break;
     case 'alight': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.alight(); break;
     case 'advance': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.advance(); break;

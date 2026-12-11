@@ -1,0 +1,2 @@
+Official Tesseract Korean and English LSTM models, Apache-2.0.
+https://github.com/tesseract-ocr/tessdata_best

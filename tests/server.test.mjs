@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 async function launch(t, mode) {
-  const child = spawn(process.execPath, ['server/index.mjs', mode], { env: { ...process.env, PORT: '0', HOST: '127.0.0.1', ROUTE_API_URL: '', VISION_API_URL: '', KAKAO_REST_API_KEY: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(process.execPath, ['server/index.mjs', mode], { env: { ...process.env, PORT: '0', HOST: '127.0.0.1', ROUTE_API_URL: '', VISION_API_URL: '', KAKAO_REST_API_KEY: '', PHOTO_OCR_URL: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
   t.after(async () => { if (child.exitCode === null) { child.kill(); await once(child,'exit'); } });
   const url = await new Promise((resolve, reject) => {
     let output = '';
@@ -47,7 +47,10 @@ test('demo HTTP API supports the complete route and three recognition cases', as
 });
 test('service HTTP API fails closed without keys/endpoints and cannot return demo fixtures', async t => {
   const api = await launch(t, '--service');
-  assert.equal((await (await api.get('/api/config')).json()).mode, 'service');
+  const config=await (await api.get('/api/config')).json();
+  assert.equal(config.mode,'service');assert.equal(config.photoOCR,false);
+  const camera=await api.post('/api/photo-card/check',{image:'data:image/jpeg;base64,'+'A'.repeat(128),context:{leg:{mode:'subway',line:'4호선',board:'명동',alight:'성수',stops:[]},state:'platform',lang:'ko'}});
+  assert.equal(camera.status,503);assert.deepEqual(await camera.json(),{error:'SERVICE_NOT_CONFIGURED'});
   const missingPlaces = await api.post('/api/places', { query: '성수', language: 'ko' });
   assert.equal(missingPlaces.status, 503);
   assert.deepEqual(await missingPlaces.json(), { error: 'SERVICE_NOT_CONFIGURED' });

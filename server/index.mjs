@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 import { languages, validPoint, validateRoute, validateObservation } from '../src/shared/contracts.js';
+import { checkPhoto } from './providers/photo-card.mjs';
 import { service } from './providers/service.mjs';
 import { validateFacilityQuery } from '../src/shared/facilities.js';
 import { searchServiceFacilities } from './providers/facilities.mjs';
@@ -19,7 +20,7 @@ function send(res, status, data) {
 }
 async function body(req) {
   let size = 0, chunks = [];
-  for await (const chunk of req) { size += chunk.length; if (size > 7_000_000) throw new Error('BODY_TOO_LARGE'); chunks.push(chunk); }
+  for await (const chunk of req) { size += chunk.length; if (size > 18_000_000) throw new Error('BODY_TOO_LARGE'); chunks.push(chunk); }
   try { return JSON.parse(Buffer.concat(chunks).toString()); } catch { throw new Error('INVALID_INPUT'); }
 }
 function routeInput(b) {
@@ -46,7 +47,7 @@ export const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
-      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode, ...(mode === 'demo' ? { defaultJourney: { origin: demoPlaces[0], destination: demoPlaces[1] } } : {}) });
+      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode, photoOCR: Boolean(process.env.PHOTO_OCR_URL), ...(mode === 'demo' ? { defaultJourney: { origin: demoPlaces[0], destination: demoPlaces[1] } } : {}) });
       if (req.method !== 'POST') return send(res, 405, { error: 'METHOD_NOT_ALLOWED' });
       const origin = req.headers.origin;
       if (origin) {
@@ -59,6 +60,7 @@ export const server = createServer(async (req, res) => {
         if (!b || !languages.includes(b.language) || typeof b.query !== 'string' || b.query.trim().length < 1 || b.query.length > 80) return send(res,400,{ error: 'INVALID_INPUT' });
         return send(res,200,{ places: mode === 'demo' ? searchDemoPlaces(b.query,b.language) : await searchServicePlaces(b.query) });
       }
+      if (url.pathname === '/api/photo-card/check') return send(res,200,await checkPhoto(b));
       if (url.pathname === '/api/facilities') {
         const input=validateFacilityQuery(b);
         return send(res,200,demoFacilities ? demoFacilities.searchDemoFacilities(input) : await searchServiceFacilities(input));

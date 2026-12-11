@@ -20,6 +20,7 @@ export function icon(name, size = 22) {
     warning: '<path d="m12 3 10 17H2L12 3z"/><path d="M12 9v4m0 3h.01"/>',
     globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
     locate: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/>',
     camera: '<path d="M4 6h4l2-3h4l2 3h4v15H4z"/><circle cx="12" cy="13" r="4"/>',
     swap: '<path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/>',
     walk: '<circle cx="14" cy="3" r="2"/><path d="m7 21 4-7-2-4 4-4 4 5h4M3 12l5-2m3 4 5 3v5"/>',

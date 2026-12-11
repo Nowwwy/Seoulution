@@ -3,11 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "dev": "node --env-file-if-exists=.env server/index.mjs --demo",
-    "start": "node --env-file-if-exists=.env server/index.mjs --service",
+    "dev": "node --env-file-if-exists=.env scripts/serve.mjs --demo",
+    "start": "node --env-file-if-exists=.env scripts/serve.mjs --service",
     "test": "node --test tests/*.test.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "setup:ocr": "node scripts/setup-ocr.mjs"
   }
 }

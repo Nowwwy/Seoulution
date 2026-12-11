@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seoulution 기능 연결 확인</title>
+<link rel="stylesheet" href="/integration/check.css">
+<script type="module" src="/integration/check.mjs"></script>
+</head><body><main>
+<h1>Seoulution 기능 연결 확인</h1>
+<p id="mode" role="status">서버 연결 중…</p>
+<form id="search"><fieldset><legend>장소 검색</legend>
+<label>출발지 <input id="origin" value="명동" required minlength="2"></label>
+<label>목적지 <input id="destination" value="성수" required minlength="2"></label>
+<button>검색</button></fieldset></form>
+<form id="start" hidden><fieldset><legend>출발지와 목적지 선택</legend>
+<label>출발지 <select id="from"></select></label><label>목적지 <select id="to"></select></label>
+<label>안내 언어 <select id="lang"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">简体中文</option></select></label>
+<button>경로 찾기</button></fieldset></form>
+<section id="options" hidden><h2>이용할 경로</h2><div id="routes"></div></section>
+<section id="guide" hidden><h2 id="endpoints"></h2><p id="step"></p>
+<button type="button" id="advance">다음 단계</button>
+<button type="button" id="stage"></button>
+<div id="reader"><label>표지판 사진 <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+<label>또는 앨범에서 선택 <input id="album" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label id="sampleLabel">모의 사진 판독 결과 <select id="sample">
+<option value="correct">정방향</option><option value="reverse">역방향</option><option value="blurry">흐린 사진</option></select></label>
+<button id="prepared">준비된 표지로 확인</button></div>
+<div id="verdict" role="status" hidden><p id="message"></p><blockquote id="automatic" lang="ko" hidden></blockquote><p id="preview"></p><button id="recovery" hidden></button></div>
+<details id="manual"><summary>한국어 도움 카드 직접 열기</summary><p id="phrase" lang="ko"></p></details></section>
+<p id="notice" role="status" aria-live="polite"></p>
+</main></body></html>

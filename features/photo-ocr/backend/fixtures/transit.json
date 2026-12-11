@@ -1,0 +1,54 @@
+{
+  "_note": "Mock data for SEOULUTION_MOCK=1 and tests. Station IDs, coordinates and stop numbers are approximate stand-ins, not verified provider data.",
+  "stations": {
+    "426": { "line": "4", "ko": "서울역", "en": "Seoul Station", "ja": "ソウル駅", "zh": "首尔站", "lat": 37.5530, "lon": 126.9726 },
+    "425": { "line": "4", "ko": "회현", "en": "Hoehyeon", "ja": "会賢", "zh": "会贤", "lat": 37.5585, "lon": 126.9782 },
+    "424": { "line": "4", "ko": "명동", "en": "Myeongdong", "ja": "明洞", "zh": "明洞", "lat": 37.5610, "lon": 126.9863 },
+    "423": { "line": "4", "ko": "충무로", "en": "Chungmuro", "ja": "忠武路", "zh": "忠武路", "lat": 37.5612, "lon": 126.9942 },
+    "422": { "line": "4", "ko": "동대문역사문화공원", "en": "Dongdaemun History & Culture Park", "ja": "東大門歴史文化公園", "zh": "东大门历史文化公园", "lat": 37.5651, "lon": 127.0079 },
+    "421": { "line": "4", "ko": "동대문", "en": "Dongdaemun", "ja": "東大門", "zh": "东大门", "lat": 37.5712, "lon": 127.0110 },
+    "204": { "line": "2", "ko": "을지로4가", "en": "Euljiro 4-ga", "ja": "乙支路4街", "zh": "乙支路4街", "lat": 37.5666, "lon": 126.9977 },
+    "205": { "line": "2", "ko": "동대문역사문화공원", "en": "Dongdaemun History & Culture Park", "ja": "東大門歴史文化公園", "zh": "东大门历史文化公园", "lat": 37.5653, "lon": 127.0081 },
+    "206": { "line": "2", "ko": "신당", "en": "Sindang", "ja": "新堂", "zh": "新堂", "lat": 37.5657, "lon": 127.0196 },
+    "207": { "line": "2", "ko": "상왕십리", "en": "Sangwangsimni", "ja": "上往十里", "zh": "上往十里", "lat": 37.5644, "lon": 127.0294 },
+    "208": { "line": "2", "ko": "왕십리", "en": "Wangsimni", "ja": "往十里", "zh": "往十里", "lat": 37.5612, "lon": 127.0371 },
+    "209": { "line": "2", "ko": "한양대", "en": "Hanyang Univ.", "ja": "漢陽大", "zh": "汉阳大学", "lat": 37.5554, "lon": 127.0437 },
+    "210": { "line": "2", "ko": "뚝섬", "en": "Ttukseom", "ja": "トゥクソム", "zh": "纛岛", "lat": 37.5472, "lon": 127.0474 },
+    "211": { "line": "2", "ko": "성수", "en": "Seongsu", "ja": "聖水", "zh": "圣水", "lat": 37.5446, "lon": 127.0559 },
+    "212": { "line": "2", "ko": "건대입구", "en": "Konkuk Univ.", "ja": "建大入口", "zh": "建大入口", "lat": 37.5404, "lon": 127.0692 },
+    "244": { "line": "2", "ko": "용답", "en": "Yongdap", "ja": "龍踏", "zh": "龙踏", "lat": 37.5619, "lon": 127.0508 }
+  },
+  "lines": {
+    "4": { "ko": "4호선", "en": "Line 4", "ja": "4号線", "zh": "4号线", "order": [421, 422, 423, 424, 425, 426] },
+    "2": { "ko": "2호선", "en": "Line 2", "ja": "2号線", "zh": "2号线", "order": [204, 205, 206, 207, 208, 209, 210, 211, 212] }
+  },
+  "branches": { "211": [244] },
+  "busStops": {
+    "02150": { "ko": "명동입구", "en": "Myeongdong Entrance", "ja": "明洞入口", "zh": "明洞入口", "lat": 37.5636, "lon": 126.9852 },
+    "02151": { "ko": "명동입구(건너편)", "en": "Myeongdong Entrance (opposite side)", "ja": "明洞入口（向かい側）", "zh": "明洞入口（对面）", "lat": 37.5639, "lon": 126.9848 },
+    "02221": { "ko": "동대문역사문화공원", "en": "Dongdaemun History & Culture Park", "ja": "東大門歴史文化公園", "zh": "东大门历史文化公园", "lat": 37.5660, "lon": 127.0063 }
+  },
+  "bus507": { "busID": 507001, "path": [[37.5636, 126.9852], [37.5662, 126.9910], [37.5667, 126.9977], [37.5664, 127.0030], [37.5660, 127.0063]] },
+  "places": [
+    { "aliases": ["명동", "myeongdong", "明洞"], "name": "명동역 4호선", "address": "서울 중구 퇴계로 지하 126", "lat": 37.5610, "lon": 126.9863 },
+    { "aliases": ["성수", "seongsu", "聖水", "圣水"], "name": "성수역 2호선", "address": "서울 성동구 아차산로 지하 100", "lat": 37.5446, "lon": 127.0559 },
+    { "aliases": ["ddp", "동대문디자인플라자", "dongdaemun design", "東大門デザイン", "东大门设计"], "name": "동대문디자인플라자(DDP)", "address": "서울 중구 을지로 281", "lat": 37.5665, "lon": 127.0092 },
+    { "aliases": ["회현", "hoehyeon", "会賢", "会贤"], "name": "회현역 4호선", "address": "서울 중구 퇴계로 지하 54", "lat": 37.5585, "lon": 126.9782 },
+    { "aliases": ["오류", "mock failure", "fail"], "name": "모의 오류 장소 (Mock failure)", "address": "공급자 실패 시험용", "lat": 37.6000, "lon": 127.1000 }
+  ],
+  "facilities": {
+    "관광안내소": [{ "name": "명동관광정보센터", "address": "서울 중구 을지로 66", "lat": 37.5658, "lon": 126.9830 }],
+    "파출소": [{ "name": "관수파출소", "address": "서울 종로구 삼일대로15길 19", "lat": 37.5687, "lon": 126.9888 }],
+    "종합병원": [{ "name": "국립중앙의료원", "address": "서울 중구 을지로 245", "lat": 37.5672, "lon": 127.0058 }]
+  },
+  "photos": {
+    "reverse": { "subway": { "line": "4호선", "current": "명동", "next": "회현", "stop": null, "clear": true, "unreadable": [] },
+                 "bus": { "line": "507", "current": null, "next": null, "stop": "02151", "clear": true, "unreadable": [] } },
+    "correct": { "subway": { "line": "4호선", "current": "명동", "next": "충무로", "stop": null, "clear": true, "unreadable": [] },
+                 "bus": { "line": "507", "current": null, "next": null, "stop": "02150", "clear": true, "unreadable": [] } },
+    "blurry":  { "subway": { "line": "4호선", "current": null, "next": null, "stop": null, "clear": false, "unreadable": ["next"] },
+                 "bus": { "line": null, "current": null, "next": null, "stop": null, "clear": false, "unreadable": ["stop"] } },
+    "conflict":{ "subway": { "line": "4호선", "current": "회현", "next": "충무로", "stop": null, "clear": true, "unreadable": [] },
+                 "bus": { "line": "142", "current": null, "next": null, "stop": "02150", "clear": true, "unreadable": [] } }
+  }
+}

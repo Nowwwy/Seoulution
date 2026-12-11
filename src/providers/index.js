@@ -1,4 +1,5 @@
 import { validateFacilities } from '../shared/facilities.js';
+import { validatePhotoResult } from '../features/recognition/photo-card.js';
 import { request } from './http.js';
 import { validateRoute, validateObservation, validPoint, languages } from '../shared/contracts.js';
 export function createProviders() {
@@ -10,6 +11,7 @@ export function createProviders() {
     } },
     facilities: { async search(input) { return validateFacilities(await request('/api/facilities',input)); } },
     routes: { async find(input) { return validateRoute(await request('/api/routes', input)); } },
+    camera: { async check(input) { return validatePhotoResult(await request('/api/photo-card/check',input,AbortSignal.timeout(95000))); } },
     signs: { async read(input) { return validateObservation(await request('/api/recognize', input)); } }
   };
 }

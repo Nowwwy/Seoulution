@@ -266,3 +266,106 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 
 .diagram-controls output {align-self:center;min-width:42px;color:#59636F;font-size:12px;font-variant-numeric:tabular-nums;}
 .diagram-controls button:disabled {opacity:.35;}
+
+/* Wrap localized controls without squeezing their icons or clipping their labels. */
+.phone-shell button {overflow-wrap:anywhere;}
+.phone-shell button > svg {flex-shrink:0;}
+.phone-shell .dedicated-header h1 {min-width:0;overflow-wrap:anywhere;}
+.phone-shell .dedicated-header > button,.phone-shell .dedicated-header .main-menu {flex-shrink:0;}
+.phone-shell .question-location .place-name,.phone-shell .camera-context .place-name {min-width:0;}
+.phone-shell .feature-menu button {text-align:left;line-height:1.4;padding:10px;}
+.phone-shell .language-menu {max-width:calc(100vw - 32px);}
+.phone-shell .location-tabs,.phone-shell .boarding-tabs,.phone-shell .adjacent-choices,.phone-shell .camera-inputs {grid-template-columns:repeat(2,minmax(0,1fr));}
+.phone-shell .camera-fallback button,.phone-shell .direction-screen > button {white-space:normal;line-height:1.45;}
+@media(max-height:900px) {
+ .phone-shell .dedicated-header {min-height:64px;padding:8px 12px;gap:8px;}
+ .phone-shell .dedicated-header h1 {font-size:16px;line-height:1.35;}
+ .phone-shell .secondary-screen main.dedicated-main:not(.route-diagram-screen) {padding:12px 14px max(12px,env(safe-area-inset-bottom));}
+ .phone-shell .dedicated-intro {font-size:12px;line-height:1.45;margin-bottom:8px;}
+ .phone-shell .question-location {display:grid;gap:3px;margin:10px 0;}
+ .phone-shell .question-location .place-name {font-size:19px;gap:2px;}
+ .phone-shell .question-location .location-source {max-width:none;text-align:left;padding:0;font-size:9px;}
+ .phone-shell .spoken-card {padding:14px;border-radius:14px;}
+ .phone-shell .spoken-question {font-size:23px;line-height:1.45;letter-spacing:-.4px;}
+ .phone-shell .question-translation {margin-top:10px;padding-top:8px;}
+ .phone-shell .question-translation p {margin-top:4px;font-size:14px;line-height:1.45;}
+ .phone-shell .question-destination {margin:10px 0 0;padding-top:8px;}
+ .phone-shell .question-destination .place-name {font-size:13px;}
+ .phone-shell .direction-context {gap:3px;margin:0 0 8px;}
+ .phone-shell .direction-context .place-name {font-size:19px;gap:2px;}
+ .phone-shell .direction-context .place-name small {font-size:11px;}
+ .phone-shell .boarding-tabs {margin-bottom:8px;}
+ .phone-shell .boarding-tabs button,.phone-shell .location-tabs button {font-size:12px;min-height:44px;padding:8px 4px;}
+ .phone-shell .adjacent-choices {gap:8px;}
+ .phone-shell .adjacent-choices button {min-height:88px;padding:10px;gap:5px;}
+ .phone-shell .adjacent-choices .place-name {font-size:17px;}
+ .phone-shell .adjacent-choices .place-name small {font-size:11px;}
+ .phone-shell .not-listed {min-height:44px;margin:0;font-size:12px;}
+ .phone-shell .direction-screen .fallback-hint {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);}
+ .phone-shell .photo-verification {margin:0 0 8px;padding:0 10px;}
+ .phone-shell .photo-verification summary {min-height:44px;padding:8px 0;font-size:12px;line-height:1.4;}
+ .phone-shell .direction-screen > .secondary {min-height:44px;font-size:12px;}
+ .phone-shell .direction-screen.has-result > .dedicated-intro,.phone-shell .direction-screen.has-result .adjacent-choices,.phone-shell .direction-screen.has-result .not-listed {display:none;}
+ .phone-shell .direction-result {margin:0 0 8px;padding:10px;}
+ .phone-shell .direction-result > svg {display:none;}
+ .phone-shell .direction-result h2 {font-size:16px;line-height:1.4;margin:0 0 5px;}
+ .phone-shell .direction-result > p {font-size:12px;line-height:1.5;}
+ .phone-shell .direction-result > small {margin-top:5px;font-size:10px;line-height:1.4;}
+ .phone-shell .result-station {margin-top:5px;font-size:15px;}
+ .phone-shell .direction-result > button {min-height:40px;font-size:12px;margin-top:6px;}
+ .phone-shell .camera-context {margin-bottom:8px;}
+ .phone-shell .camera-context > .place-name {font-size:18px;}
+ .phone-shell .camera-preview {min-height:100px;gap:6px;}
+ .phone-shell .camera-preview img {max-height:130px;}
+ .phone-shell .camera-inputs {gap:8px;margin:8px 0;}
+ .phone-shell .camera-inputs .file-label {min-height:44px;padding:8px 6px;font-size:12px;line-height:1.4;}
+ .phone-shell .camera-submit {min-height:44px;font-size:12px;margin-bottom:8px;}
+ .phone-shell .camera-screen > .fine-print {font-size:10px;line-height:1.45;}
+ .phone-shell .camera-notice {padding:8px;margin:8px 0;font-size:11px;line-height:1.4;}
+ .phone-shell .camera-fallback {gap:8px;margin-top:8px;}
+ .phone-shell .camera-fallback button {min-height:44px;padding:8px;font-size:12px;}
+}
+
+@media(max-height:900px) {
+ .phone-shell .secondary-screen main.camera-screen {padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));}
+ .phone-shell .camera-preview {min-height:80px;gap:3px;}
+ .phone-shell .camera-preview > svg {width:32px;height:32px;}
+ .phone-shell .camera-preview > span {font-size:11px;}
+}
+
+@media(max-height:620px) {
+ .phone-shell .question-screen .question-destination {display:none;}
+ .phone-shell .camera-preview {min-height:64px;}
+ .phone-shell .camera-screen > .fine-print {margin-top:4px;}
+}
+@media(min-height:741px) and (max-height:900px) {
+ .phone-shell .spoken-question {font-size:27px;line-height:1.55;}
+ .phone-shell .camera-preview {min-height:155px;}
+}
+.phone-shell .language-menu {width:min(336px,calc(100vw - 32px));}
+.phone-shell .feature-menu {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px;}
+.phone-shell .feature-menu button {font-size:12px;min-height:48px;gap:6px;}
+@media(max-height:900px) {
+ .phone-shell .camera-context {gap:8px;}
+ .phone-shell .camera-context > .place-name {font-size:16px;line-height:1.35;}
+ .phone-shell .camera-context .place-name strong {line-height:1.35;}
+ .phone-shell .camera-context .location-source {font-size:9px;max-width:75px;flex-shrink:0;}
+ .phone-shell .facility-tabs button {font-size:12px;min-height:44px;padding:8px 4px;}
+ .phone-shell .facility-context {margin:10px 0;padding:10px;}
+ .phone-shell .facility-context > p {font-size:11px;line-height:1.45;margin-bottom:6px;}
+ .phone-shell .facility-context > div {font-size:12px;gap:6px;}
+ .phone-shell .facility-context .location-source {margin-top:5px;font-size:9px;}
+ .phone-shell .facility-heading {font-size:15px;margin-bottom:8px;}
+ .phone-shell .facility-status {padding:14px 12px;font-size:12px;line-height:1.5;}
+ .phone-shell .facility-status .secondary {margin-top:8px;min-height:44px;}
+ .phone-shell .facilities-screen > .fine-print {font-size:10px;line-height:1.45;margin-top:10px;}
+ .phone-shell .facility-card {padding:12px;}
+ .phone-shell .facility-card h2 {font-size:16px;line-height:1.4;overflow-wrap:anywhere;}
+ .phone-shell .facility-address {font-size:12px;line-height:1.5;margin:6px 0 10px;}
+ .phone-shell .facility-actions {gap:6px;}
+ .phone-shell .facility-actions button,.phone-shell .facility-actions a {min-height:44px;font-size:12px;padding:8px;}
+}
+@media(max-height:620px) {
+ .phone-shell .camera-fallback {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .phone-shell .camera-fallback button {text-align:left;font-size:11px;gap:5px;}
+}

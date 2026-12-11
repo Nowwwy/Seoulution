@@ -1,3 +1,5 @@
+import { createSurfaceFocus, sectorAction } from './shared/sectors.js';
+import { mountSectorSwipe, celebrate } from './features/mobile/sector-motion.js';
 import { photoContext, photoJourneyKey, photoDirection } from './features/recognition/photo-card.js';
 import { createFacilitySearch, facilityContext, facilityRouteInput } from './shared/facilities.js';
 import { createStore } from './shared/store.js';
@@ -11,7 +13,7 @@ import { renderApp } from './features/mobile/views.js';
 import { t } from './features/mobile/i18n.js';
 import { readLanguage, rememberLanguage } from './features/mobile/preferences.js';
 import { renderWelcome, mountWelcome } from './features/mobile/welcome.js';
-import { mountSheet, sheetBounds } from './features/mobile/sheet.js';
+import { mountSheet, sheetBounds, guidanceSheetBounds } from './features/mobile/sheet.js';
 import { localized, validPoint } from './shared/contracts.js';
 
 let savedLanguage = null;
@@ -19,8 +21,10 @@ try { savedLanguage = readLanguage(localStorage); } catch { /* Storage may be di
 const language = savedLanguage || navigator.language.slice(0,2);
 const store = createStore(language), providers = createProviders(), root = document.querySelector('#app');
 let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, showWelcome = !savedLanguage, deviations = 0, lastTimestamp = 0, operation = 0;
+let swipeCleanup=()=>{},sectorLockUntil=0;
+const surfaceFocus=createSurfaceFocus();
 let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
-const guidanceView={itineraryOpen:false,expandedLegs:null,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null};
+const guidanceView={itineraryOpen:false,expandedLegs:null,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null,feedbackKey:null};
 let photoSelection=0, itineraryRoute=null;
 const mapView = {}, panelView = {}, placeSearch = { query: '', results: [], status: 'idle' };
 const facilities = createFacilitySearch(input=>providers.facilities.search(input),()=>{if(config && store.get().tab==='facilities') render();});
@@ -34,12 +38,12 @@ function render() {
   if(guidanceView.cameraKey!==key) { photo=null; guidanceView.cameraResult=null; guidanceView.cameraError=null; guidanceView.cameraKey=key; photoSelection++; }
   const focused = document.activeElement?.id;
   const selection = ['origin','destination','place-query'].includes(focused) ? document.activeElement.selectionStart : null;
-  const itinerary=root.querySelector('#full-itinerary'), photoPanel=root.querySelector('#photo-verification');
-  if(itineraryRoute!==store.get().route) { guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; itineraryRoute=store.get().route; }
-  else if(itinerary) { guidanceView.itineraryOpen=itinerary.open; guidanceView.expandedLegs=Object.fromEntries([...itinerary.querySelectorAll('[data-route-leg]')].map(leg=>[leg.dataset.routeLeg,leg.open])); }
+  const itinerary=root.querySelector('.journey-itinerary'), photoPanel=root.querySelector('#photo-verification');
+  if(itineraryRoute!==store.get().route) { guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; guidanceView.feedbackKey=null; itineraryRoute=store.get().route; }
+  else if(itinerary) { guidanceView.itineraryOpen=true; guidanceView.expandedLegs=Object.fromEntries([...itinerary.querySelectorAll('[data-route-leg]')].map(leg=>[leg.dataset.routeLeg,leg.open])); }
   if(photoPanel) guidanceView.photoOpen=photoPanel.open;
   const menuOpen = root.querySelector('#main-menu')?.open;
-  mapCleanup(); welcomeCleanup(); sheetCleanup();
+  mapCleanup(); welcomeCleanup(); sheetCleanup(); swipeCleanup();
   const state = store.get();
   document.documentElement.lang = state.language === 'zh' ? 'zh-Hans' : state.language;
   document.body.classList.toggle('welcome-mode', showWelcome);
@@ -49,6 +53,7 @@ function render() {
     return;
   }
   root.innerHTML = `<div class="phone-shell">${state.tab === 'journey' ? '' : '<div class="secondary-screen">'}${renderApp(state, config, draft, photo, { search: placeSearch, facilities:facilities.state, ...guidanceView })}${state.tab === 'journey' ? '' : '</div>'}</div>`;
+  swipeCleanup=mountSectorSwipe(root.querySelector('.sector-card'),performSector);
   sheetCleanup = mountSheet(root.querySelector('.map-screen'),panelView);
   mapCleanup = mountMap(root.querySelector('#route-map'), state, config.mode, mapView, draft.destinationPlace);
   const target = focused && document.getElementById(focused);
@@ -67,6 +72,7 @@ function chooseLanguage(language, enter = false) {
 }
 function acceptPosition(position) {
   const state = store.get();
+  if(state.journeyComplete) return;
   const geometry = state.route?.steps[state.stepIndex]?.geometry;
   if (originFromGPS && validPoint(position.coordinates) && position.accuracy <= 80 && Date.now()-position.timestamp < 30000) {
     const name = Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,t(l,'currentLocation')]));
@@ -77,7 +83,9 @@ function acceptPosition(position) {
   const result = assessPosition(position, geometry);
   if (position.timestamp > lastTimestamp) deviations = result === 'off-route' ? deviations + 1 : 0;
   lastTimestamp = Math.max(lastTimestamp, position.timestamp);
-  store.update({ gps: { status: result === 'uncertain' ? 'uncertain' : 'tracking', position }, offRoute: result === 'uncertain' ? state.offRoute : deviations >= 2 });
+  const offRoute=result==='uncertain'?state.offRoute:deviations>=2;
+  const focus=state.tab==='journey'?surfaceFocus.observe({...state,offRoute},position):null;
+  store.update({ gps: { status: result === 'uncertain' ? 'uncertain' : 'tracking', position }, offRoute, ...(focus!==null?{timelineFocusIndex:focus}:{}) });
 }
 const gps = createGPS(acceptPosition, status => { deviations = 0; if (['denied','unavailable'].includes(status)) originFromGPS=false; store.update({ gps: { ...store.get().gps, status } }); });
 async function busy(action) {
@@ -87,7 +95,7 @@ async function busy(action) {
   try { await action(); } catch (error) {
     if (id === operation) {
       const screen=root.querySelector('.phone-shell');
-      if (store.get().tab==='journey' && screen) panelView.sheetHeight=sheetBounds(screen.clientHeight).max;
+      if (store.get().tab==='journey' && !store.get().route && screen) panelView.sheetHeight=sheetBounds(screen.clientHeight).max;
       store.update({ error: errorKey(error.code || error.message) });
     }
   }
@@ -104,7 +112,7 @@ async function findRoute(recover = false) {
     guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; guidanceView.photoOpen=false;
     store.setRoute(route,{destination:routeInput.destination,...(routeInput.destinationCoordinates?{destinationCoordinates:routeInput.destinationCoordinates}:{})});
     mapView.placeId = draft.destinationPlace?.id;
-    panelView.sheetHeight = sheetBounds(root.querySelector('.phone-shell').clientHeight).max;
+    panelView.sheetHeight = guidanceSheetBounds(root.querySelector('.phone-shell').clientHeight).base;
     history.replaceState({screen:'journey'},'',location.pathname+location.search);
     store.update({ tab: 'journey', gps: { status: 'idle', position: null } });
   });
@@ -122,6 +130,27 @@ async function analyze(demoCase) {
     const direction=observation.currentStation && !confirmed?{status:'uncertain',reason:'unknown-current',method:'photo',observation}:verifyPhoto(position,observation);
     store.recordDirection(direction,confirmed || (step.transport==='bus' && direction.status==='correct'?step.from:null));
   });
+}
+function performSector() {
+  const state=store.get();
+  if(state.busy || performance.now()<sectorLockUntil) return;
+  const action=sectorAction(state).action;
+  if(action==='recover') return state.gps.status==='tracking' && state.gps.position && Date.now()-state.gps.position.timestamp<30000?findRoute(true):tab('help');
+  if(action==='review' && state.offRoute && !state.boarded) return findRoute(true);
+  if(action==='review') return tab(state.route.steps[state.stepIndex].kind==='ride'?'scan':'help');
+  if(action==='safe-alight') { gps.stop();surfaceFocus.reset();store.alight();return; }
+  if(action==='restart') {
+    gps.stop();surfaceFocus.reset();guidanceView.feedbackKey=null;
+    panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;
+    store.update({route:null,stepIndex:0,stopIndex:0,boarded:false,direction:null,location:null,locationEvidence:null,journeyComplete:false,undoSector:null,timelineFocusIndex:null,recoveryRequired:false,offRoute:false});return;
+  }
+  sectorLockUntil=performance.now()+750;
+  const kind=store.completeSector();
+  if(!kind) return;
+  if(kind==='arrival') gps.stop();
+  surfaceFocus.reset();deviations=0;lastTimestamp=0;
+  guidanceView.feedbackKey=kind==='board'?'boardDone':kind==='arrival'?'arrived':'done';
+  render();celebrate(root,kind);
 }
 async function analyzeCamera() {
   const state=store.get(), context=photoContext(state), image=photo, key=photoJourneyKey(state);
@@ -141,16 +170,16 @@ async function analyzeCamera() {
 }
 function tab(value) {
   if(value==='journey') {
-    if(['help','scan','facilities','camera'].includes(history.state?.screen)) { history.back(); return; }
+    if(['help','scan','facilities','camera','itinerary'].includes(history.state?.screen)) { history.back(); return; }
   } else {
-    const next={screen:value}, hash=value==='help'?'#question':value==='facilities'?'#facilities':value==='camera'?'#camera':'#direction';
-    if(['help','scan','facilities','camera'].includes(history.state?.screen)) history.replaceState(next,'',hash);
+    const next={screen:value}, hash=value==='help'?'#question':value==='facilities'?'#facilities':value==='camera'?'#camera':value==='itinerary'?'#itinerary':'#direction';
+    if(['help','scan','facilities','camera','itinerary'].includes(history.state?.screen)) history.replaceState(next,'',hash);
     else history.pushState(next,'',hash);
   }
   store.update({tab:value,error:null});
   if(value==='facilities') loadFacilities();
 }
-window.addEventListener('popstate',()=> { store.update({tab:['help','scan','facilities','camera'].includes(history.state?.screen)?history.state.screen:'journey',error:null}); if(store.get().tab==='facilities') loadFacilities(); });
+window.addEventListener('popstate',()=> { store.update({tab:['help','scan','facilities','camera','itinerary'].includes(history.state?.screen)?history.state.screen:'journey',error:null}); if(store.get().tab==='facilities') loadFacilities(); });
 function loadFacilities(category=facilities.state.category) {
   facilities.state.departError=null;
   return facilities.load(facilityContext(store.get()),category,store.get().language);
@@ -172,6 +201,7 @@ async function departFacility(index) {
     // Keep the originally selected destination and its translations; a route's final stop can differ.
     if (!draft.destinationPlace && input.destinationCoordinates) draft.destinationPlace={id:'original-destination',name:Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,input.destination])),coordinates:input.destinationCoordinates};
     guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; guidanceView.photoOpen=false;
+    panelView.sheetHeight=guidanceSheetBounds(root.querySelector('.phone-shell').clientHeight).base;
     store.setRoute(route,previous.destinationRequest);
     mapView.placeId=null;
     history.replaceState({screen:'journey'},'',location.pathname+location.search);
@@ -251,14 +281,17 @@ root.addEventListener('click', event => {
   const state = store.get();
   if (state.busy && !['back-guidance','dismiss'].includes(target.dataset.action)) return;
   switch (target.dataset.action) {
+    case 'complete-sector': performSector(); break;
+    case 'undo-sector': if(store.undoSector()) {sectorLockUntil=0;surfaceFocus.reset();guidanceView.feedbackKey='undone';render();} break;
+    case 'focus-current': store.update({timelineFocusIndex:null}); break;
     case 'camera-analyze': analyzeCamera(); break;
     case 'facilities-retry': loadFacilities(); break;
     case 'back-guidance': tab('journey'); break;
     case 'next-stop': photo=null; store.progressRide(); break;
     case 'not-listed': store.recordDirection({status:'uncertain',reason:'not-listed',method:'adjacent',observation:{text:'',nextStops:[],context:'unknown',confidence:0}}); break;
-    case 'edit-route': invalidateRoute(); break;
+    case 'edit-route': gps.stop();surfaceFocus.reset();invalidateRoute();panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;history.replaceState({screen:'journey'},'',location.pathname+location.search);store.update({tab:'journey',journeyComplete:false,undoSector:null,timelineFocusIndex:null});break;
     case 'close-results': placeOperation++; placeSearch.status='idle'; placeSearch.results=[]; render(); break;
-    case 'expand-sheet': panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base; render(); break;
+    case 'expand-sheet': panelView.sheetHeight=(state.route?guidanceSheetBounds:sheetBounds)(root.querySelector('.phone-shell').clientHeight).base; render(); break;
     case 'swap-places': {
       [draft.origin,draft.destination]=[draft.destination,draft.origin];
       [draft.originPlace,draft.destinationPlace]=[draft.destinationPlace,draft.originPlace]; invalidateRoute(); render(); break;
@@ -266,7 +299,7 @@ root.addEventListener('click', event => {
     case 'origin-gps': originFromGPS=true; mapView.followLocation=true; gps.start(); break;
     case 'photo-credits': root.querySelector('#photo-credits').showModal(); break;
     case 'close-credits': root.querySelector('#photo-credits').close(); break;
-    case 'journey': case 'scan': case 'help': case 'facilities': case 'camera': tab(target.dataset.action); break;
+    case 'journey': case 'scan': case 'help': case 'facilities': case 'camera': case 'itinerary': tab(target.dataset.action); break;
     case 'board': if (!state.recoveryRequired && state.direction?.status!=='wrong') store.update({ boarded: true, direction: null }); break;
     case 'alight': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.alight(); break;
     case 'advance': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.advance(); break;

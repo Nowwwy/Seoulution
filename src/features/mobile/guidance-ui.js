@@ -1,8 +1,10 @@
-import { renderItinerary, itineraryText, guidanceMilestone } from './itinerary.js';
+import { sectorAction } from '../../shared/sectors.js';
+import { sectorText } from './sector-copy.js';
+import { itineraryText, guidanceMilestone } from './itinerary.js';
 import { escapeHTML as e, icon } from './html.js';
 import { t } from './i18n.js';
 import { localized } from '../../shared/contracts.js';
-import { currentStep, guidanceLocations, remainingMinutes, rideStops } from '../../shared/guidance.js';
+import { currentStep, guidanceLocations, remainingMinutes } from '../../shared/guidance.js';
 
 export function placeName(place,language,cls='') {
   if(!place) return `<span class="place-name ${cls}">${e(t(language,'unknownLocation'))}</span>`;
@@ -14,20 +16,23 @@ export function destinationCard(state) {
   return `<div class="destination-card"><span class="destination-label">${e(t(state.language,'destination'))}</span>${placeName(destination,state.language)}<span class="remaining-time"><strong>${minutes===null?'—':minutes}</strong><span>${e(t(state.language,minutes===null?'etaUnavailable':'minutesLeft'))}</span></span></div>`;
 }
 export function guidancePanel(state,config,ui={}) {
-  const step=currentStep(state), {current,currentSource}=guidanceLocations(state), tr=key=>e(t(state.language,key));
-  const milestone=guidanceMilestone(state);
-  const stops=rideStops(step), atEnd=(state.stopIndex || 0)>=stops.length-1;
-  let action='board',label='boarded';
-  if(step.kind==='arrive') {action='reset';label='restart';}
-  else if(step.kind!=='ride') {action='advance';label=step.kind==='transfer'?'transferDone':'stepDone';}
-  else if(atEnd && !state.boarded) {action='advance';label='stepDone';}
-  else if(state.boarded) {action=atEnd || state.direction?.status==='wrong' || state.offRoute?'alight':'next-stop';label=action==='alight'?'alighted':step.transport==='bus'?'confirmNextBus':'confirmNextStation';}
-  const unavailable=state.recoveryRequired;
-  return `<section class="active-guidance"><div class="guidance-step"><span>${state.stepIndex+1} / ${state.route.steps.length}</span><h1>${e(localized(step.title,state.language))}</h1>${config.mode==='demo'?`<span class="route-demo-label">${tr('routeExample')}</span>`:''}</div>
-    <div class="guidance-locations"><div class="guidance-location current"><span class="location-kind">${tr('currentPosition')}</span>${placeName(current,state.language)}<span class="location-source ${currentSource}">${icon(currentSource==='sign'?'scan':'route',12)}${tr(currentSource==='sign'?'sourceSign':'sourceRoute')}</span></div><div class="location-connector">${icon('chevron-down',16)}</div><div class="guidance-location next"><span class="location-kind">${tr(milestone.label)}</span>${placeName(milestone.place,state.language)}</div></div>
-    ${state.direction?`<p class="guide-direction ${e(state.direction.status)}">${icon(state.direction.status==='correct'?'check':'warning',16)}${tr(state.direction.status==='uncertain'?'resultUncertain':state.direction.status)}${state.direction.method==='adjacent'?`<span>${tr('displayChecked')}</span>`:''}</p>`:''}
-    ${unavailable?`<div class="route-feedback"><p>${tr('recoveryBody')}</p><button class="secondary" data-action="help">${tr('help')}</button><button class="secondary" data-action="recover">${tr('recover')}</button></div>`:`<button class="route-submit guidance-progress" data-action="${action}" ${state.busy || action==='board' && state.direction?.status==='wrong'?'disabled':''}>${icon(action==='board'?'train':'check',19)}${tr(label)}</button>`}
-    ${step.kind==='ride' && state.boarded && action==='alight' && state.direction?.status!=='wrong' && !state.offRoute?`<p class="arrival-confirm">${e(t(state.language,'confirmAlightAt').replace('{place}',localized(step.to.name,state.language)))}</p>`:''}
-    <details id="full-itinerary" class="full-itinerary journey-itinerary" ${ui.itineraryOpen?'open':''}><summary>${icon('route',17)}${e(itineraryText(state.language,'journey'))}${icon('chevron-down',16)}</summary>${renderItinerary(state,ui)}<button class="text-button" data-action="edit-route">${tr('newSearch')}</button></details>
-  </section>`;
+  const actual=currentStep(state), focus=Number.isInteger(state.timelineFocusIndex)?state.timelineFocusIndex:state.stepIndex;
+  const preview=focus!==state.stepIndex,step=state.route.steps[focus] || actual;
+  const shown={...state,stepIndex:focus},milestone=guidanceMilestone(shown),places=guidanceLocations(state);
+  const tr=key=>e(t(state.language,key)),copy=key=>e(sectorText(state.language,key));
+  const action=sectorAction(state), swipe=['complete','finish'].includes(action.action) && !preview;
+  const title=state.journeyComplete?sectorText(state.language,'finish'):localized(step.title,state.language);
+  return `<section class="active-guidance"><div class="guidance-step"><span>${state.journeyComplete?state.route.steps.length:focus+1} / ${state.route.steps.length}</span><h1>${e(title)}</h1>${config.mode==='demo'?`<span class="route-demo-label">${tr('routeExample')}</span>`:''}</div><div class="sector-progress" role="img" aria-label="${copy('routeProgress')} ${state.journeyComplete?state.route.steps.length:state.stepIndex} / ${state.route.steps.length}">${state.route.steps.map((_,i)=>`<span class="${state.journeyComplete || i<state.stepIndex?'is-done':i===state.stepIndex?'is-active':''}"></span>`).join('')}</div>
+    <article class="sector-card ${state.journeyComplete?'is-complete':''}" data-swipe-enabled="${swipe}" aria-label="${e(title)}">
+    ${state.journeyComplete?`<div class="sector-arrival-check">${icon('check',27)}</div><p class="sector-arrival-copy">${copy('arrived')}</p>${placeName(state.route.steps.at(-1).to,state.language)}`:`${preview?`<p class="sector-preview">${icon('locate',13)}${copy('preview')}</p>`:''}<div class="guidance-locations"><div class="sector-target"><span class="location-kind">${tr(milestone.label)}</span>${placeName(milestone.place,state.language)}</div><div class="sector-current"><span>${copy('from')}</span>${placeName(places.current,state.language)}<span class="location-source">${tr(places.currentSource==='sign'?'sourceSign':'sourceRoute')}</span></div></div><p class="sector-swipe-hint">${preview?`<button data-action="focus-current">${copy('current')}</button>`:copy(swipe?'swipe':'beforeBoard')}</p>`}
+    </article></section>`;
+}
+export function sectorDock(state,ui={}) {
+ const step=currentStep(state),result=sectorAction(state),copy=key=>e(sectorText(state.language,key));
+ const preview=Number.isInteger(state.timelineFocusIndex) && state.timelineFocusIndex!==state.stepIndex;
+ const label=result.action==='complete'?(preview?'previewConfirm':step.kind==='transfer'?'transfer':step.kind==='walk'?'walk':'complete'):({board:'board',finish:'finish',restart:'restart','safe-alight':'safeAlight',review:'review',recover:'recover'}[result.action] || 'check');
+ const warning=state.error || state.offRoute || state.recoveryRequired || state.direction?.status==='wrong';
+ const feedback=warning?t(state.language,state.error || (state.offRoute?'offRoute':state.recoveryRequired?'recoveryTitle':'wrong')):ui.feedbackKey?sectorText(state.language,ui.feedbackKey):'';
+ const gps=state.gps.status==='tracking' && state.gps.position?.accuracy<=25 && Date.now()-state.gps.position.timestamp<=10000;
+ return `<div class="sector-dock"><div class="sector-feedback ${warning?'warning':''}" role="${warning?'alert':'status'}"><span title="${e(feedback)}">${feedback?icon(warning?'warning':'check',15):''}${e(feedback)}</span>${warning?`<button data-action="${state.error?'dismiss':state.recoveryRequired || step.kind!=='ride'?'help':'scan'}">${state.error?e(t(state.language,'close')):copy('read')}</button>`:state.undoSector?`<button data-action="undo-sector">${copy('undo')}</button>`:''}</div><button class="route-submit sector-complete" data-action="complete-sector" ${!result.enabled?'disabled':''}>${icon(state.journeyComplete?'route':result.action==='board'?'train':'check',23)}<span>${copy(label)}</span></button><div class="sector-dock-bottom"><button data-action="itinerary">${icon('route',17)}${e(itineraryText(state.language,'journey'))}${icon('chevron-right',16)}</button><span class="sector-mode" title="${copy(gps?'gps':'manual')}">${icon(gps?'locate':'check',12)}${gps?'GPS':copy('manualShort')}</span></div></div>`;
 }

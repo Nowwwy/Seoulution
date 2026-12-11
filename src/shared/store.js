@@ -1,13 +1,16 @@
+import { completeSector } from './sectors.js';
 import { languages } from './contracts.js';
 import { rideStops } from './guidance.js';
 export function createStore(language = 'ko') {
-  let state = { language: languages.includes(language) ? language : 'ko', tab: 'journey', route: null, stepIndex: 0, stopIndex:0, boarded: false, direction: null, location: null, locationEvidence:null, helpTarget:'current', recoveryRequired: false, gps: { status: 'idle', position: null }, offRoute: false, busy: false, error: null };
+  let state = { language: languages.includes(language) ? language : 'ko', tab: 'journey', route: null, journeyComplete:false,timelineFocusIndex:null,undoSector:null, stepIndex: 0, stopIndex:0, boarded: false, direction: null, location: null, locationEvidence:null, helpTarget:'current', recoveryRequired: false, gps: { status: 'idle', position: null }, offRoute: false, busy: false, error: null };
   const listeners = new Set();
   return {
     get: () => state,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     update(patch) { state = { ...state, ...patch }; listeners.forEach(fn => fn(state)); },
-    setRoute(route, destinationRequest = null) { this.update({ route, destinationRequest: destinationRequest || {destination:route.steps.at(-1).to.name.ko,destinationCoordinates:route.steps.at(-1).to.coordinates}, stepIndex: 0, stopIndex:0, boarded: false, direction: null, offRoute: false, recoveryRequired: false, location: route.steps[0].from, locationEvidence:{source:'route'}, helpTarget:'current', error: null }); },
+    setRoute(route, destinationRequest = null) { this.update({ route, journeyComplete:false,timelineFocusIndex:null,undoSector:null, destinationRequest: destinationRequest || {destination:route.steps.at(-1).to.name.ko,destinationCoordinates:route.steps.at(-1).to.coordinates}, stepIndex: 0, stopIndex:0, boarded: false, direction: null, offRoute: false, recoveryRequired: false, location: route.steps[0].from, locationEvidence:{source:'route'}, helpTarget:'current', error: null }); },
+    completeSector() { const result=completeSector(state); if(result) this.update(result.patch); return result?.kind || null; },
+    undoSector() { const undo=state.undoSector; if(!undo || undo.route!==state.route || state.busy) return false; this.update({...undo.before,undoSector:null,timelineFocusIndex:null}); return true; },
     recordDirection(direction,location=null) {
       const stops=rideStops(state.route?.steps[state.stepIndex]), index=location?stops.findIndex(p=>p.id===location.id):-1;
       this.update({direction,...(location?{location,locationEvidence:{source:'sign',location,observedAt:Date.now()},...(index>=0?{stopIndex:index}:{recoveryRequired:true})}:{})});

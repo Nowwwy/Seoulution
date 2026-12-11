@@ -1,6 +1,7 @@
 import {shortAddress} from './places.mjs';
 import {stationQuery,readableAddress} from '../../src/shared/search-intent.js';
-import { addRailStations } from './rail-stations.mjs';
+import {endpointNames} from './transit-places.mjs';
+import { railStationNames, addRailStations } from './rail-stations.mjs';
 // Translate the same ODsay plan used by the HY map into the mobile journey contract.
 import { legStyle } from '../../frontend/src/transitColors.ts';
 import { validPoint, validateRoute } from '../../src/shared/contracts.js';
@@ -8,7 +9,7 @@ import { TEXT, walkingGate } from './odsay.mjs';
 
 const names = text => Object.fromEntries(['ko','en','ja','zh'].map(lang => [lang,text]));
 const xy = coordinate => coordinate && [coordinate.lng,coordinate.lat];
-const place = (id, name, coordinates) => ({id, name:names(name), coordinates});
+const place = (id, name, coordinates, line) => ({id, name:line ? railStationNames(name,line) : names(name), coordinates});
 const source = value => ({google:'GOOGLE', gps:'GPS', odsay:'ODSAY', osm:'OSM',seoul:'SEOUL',kakao:'KAKAO'}[value] ?? 'MANUAL');
 
 async function navigationAPI(path, body) {
@@ -36,27 +37,28 @@ export async function stationPlaces(query, language) {
 }
 
 export function mobileRoute(plan, input) {
-  const start = place('origin',input.origin,xy(plan.origin));
-  const destination = place('destination',input.destination,xy(plan.destination.coordinate));
-  const boardings=plan.legs.map(leg=>leg.mode==='WALK'?null:
-    place(leg.legId+':from',leg.startName || leg.stations?.[0]?.name,xy(leg.start ?? leg.stations?.[0]?.coordinate)));
+  const start = {id:'origin',coordinates:xy(plan.origin),name:input.originSource==='gps' ? TEXT.currentLocation : endpointNames(input.origin,input.originCoordinates || xy(plan.origin))};
+  const destination = {id:'destination',coordinates:xy(plan.destination.coordinate),name:endpointNames(input.destination,input.destinationCoordinates || xy(plan.destination.coordinate))};
+  const legStyles=plan.legs.map(legStyle);
+  const boardings=plan.legs.map((leg,i)=>leg.mode==='WALK'?null:
+    place(leg.legId+':from',leg.startName || leg.stations?.[0]?.name,xy(leg.start ?? leg.stations?.[0]?.coordinate),leg.mode==='SUBWAY'?legStyles[i].label:null));
   const steps = [];
   for (const [i,leg] of plan.legs.entries()) {
     const ride = leg.mode !== 'WALK';
+    const {color,label}=legStyles[i];
     const transfer = !ride && i > 0 && i < plan.legs.length-1;
     if (!ride && !leg.distanceMeters && !leg.sectionMinutes && !transfer) continue;
     const from = ride ? boardings[i] : walkingGate(steps.at(-1)?.to || start, leg.startGateNo, xy(leg.start));
-    const to = ride ? place(leg.legId+':to',leg.endName || leg.stations?.at(-1)?.name,xy(leg.end ?? leg.stations?.at(-1)?.coordinate)) :
+    const to = ride ? place(leg.legId+':to',leg.endName || leg.stations?.at(-1)?.name,xy(leg.end ?? leg.stations?.at(-1)?.coordinate),leg.mode==='SUBWAY'?label:null) :
       walkingGate(boardings[i+1] || destination, leg.endGateNo, xy(leg.end));
     const parts = leg.geometry?.type==='LineString' ? [leg.geometry.coordinates] : leg.geometry?.coordinates || [];
-    const {color,label} = legStyle(leg);
     const step = {id:leg.legId, kind:ride?'ride':transfer?'transfer':'walk', from,to,color,
       durationMinutes:leg.sectionMinutes ?? undefined, distanceMeters:leg.distanceMeters,
       geometry:parts[0] ?? null, geometryParts:parts, geometryStatus:leg.geometryStatus};
     if (ride) {
       const rail = leg.mode==='SUBWAY';
       const list = leg.stations ?? [];
-      const stops = list.map((s,j)=>place(leg.legId+':'+j,s.name,xy(s.coordinate)));
+      const stops = list.map((s,j)=>place(leg.legId+':'+j,s.name,xy(s.coordinate),rail?label:null));
       // Endpoint coordinates also cover stop lists where the provider omits the terminal points.
       if (stops[0]?.name.ko===from.name.ko) stops[0]=from; else stops.unshift(from);
       if (stops.at(-1)?.name.ko===to.name.ko) stops[stops.length-1]=to; else stops.push(to);
@@ -64,18 +66,19 @@ export function mobileRoute(plan, input) {
       step.orderedStopNames=list.length>=2 ? stops.map(s=>s.name.ko) : [];
       if (list.length>=2 && stops.every(s=>validPoint(s.coordinates))) step.stops=stops;
       const nextName=list[0]?.name===from.name.ko?list[1]?.name:list[0]?.name;
-      Object.assign(step,{transport:rail?'subway':'bus',line:rail && /^(?:수도권\s*)?[1-9]호선$/.test(label || '') ? label.match(/[1-9]/)[0] : label || leg.lineName,expectedNext:nextName?[names(nextName)]:[],oppositeNext:[],
+      const next=rail ? railStationNames(nextName,label) : names(nextName);
+      Object.assign(step,{transport:rail?'subway':'bus',line:rail && /^(?:수도권\s*)?[1-9]호선$/.test(label || '') ? label.match(/[1-9]/)[0] : label || leg.lineName,expectedNext:nextName?[next]:[],oppositeNext:[],
         title:rail?TEXT.subwayTitle(label || '지하철',leg.directionLabel):TEXT.busTitle(label || '버스'),
-        instruction:nextName?TEXT.rideInstruction(rail,nextName,to.name.ko,leg.stationCount):TEXT.arriveTitle(to.name.ko)});
+        instruction:nextName?TEXT.rideInstruction(rail,next,to.name,leg.stationCount):TEXT.arriveTitle(to.name)});
       if (rail && step.stops) addRailStations(step);
       if (!rail && /^\d{5}$/.test(leg.boardingStopCode || '')) step.stopVerification={verified:true,sourceUrl:'https://lab.odsay.com/',boardingStopId:leg.boardingStopCode,oppositeStopIds:[]};
     } else {
       step.title=transfer?TEXT.transferTitle:TEXT.walkTitle(Math.round(leg.distanceMeters || 0));
-      step.instruction=transfer?TEXT.transferInstruction(to.name.ko):TEXT.walkInstruction(to.name.ko,leg.sectionMinutes);
+      step.instruction=transfer?TEXT.transferInstruction(to.name):TEXT.walkInstruction(to.name,leg.sectionMinutes);
     }
     steps.push(step);
   }
-  steps.push({id:'arrive',kind:'arrive',from:destination,to:destination,title:TEXT.arriveTitle(input.destination),
+  steps.push({id:'arrive',kind:'arrive',from:destination,to:destination,title:TEXT.arriveTitle(destination.name),
     instruction:TEXT.arriveInstruction, durationMinutes:0,geometry:null,geometryStatus:'UNAVAILABLE'});
   return validateRoute({id:plan.routeId,source:'service',provider:'ODsay',origin:start.coordinates,summary:{totalMinutes:plan.totalMinutes,
     transfers:plan.transfers,fare:plan.totalFare},steps});

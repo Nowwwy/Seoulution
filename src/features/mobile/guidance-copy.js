@@ -1,3 +1,4 @@
+import {railLineLabel} from '../../shared/rail-lines.js';
 import {localized} from '../../shared/contracts.js';
 const rows = {
   subwayService:['지하철 {line}','Subway {line}','地下鉄{line}','地铁{line}'],
@@ -35,17 +36,16 @@ const rows = {
   q_unknown:['{destination}에 가려면 다음에 무엇을 해야 하나요?','What should I do next to get to {destination}?','{destination}へ行くには次に何をすればよいですか？','前往{destination}，接下来应该怎么做？'],
   lineSubway:['{line}호선','Line {line}','{line}号線','{line}号线'],lineBus:['{line}번 버스','bus {line}','{line}番バス','{line}路公交车'],
   lineSuffix:['호선','','号線','号线'],
-  newSearch:['경로 검색으로 돌아가기','Edit route search','経路検索に戻る','返回路线搜索']
+  newSearch:['새 경로 설정','Plan a new route','新しい経路を検索','规划新路线']
 };
 export const guidanceDictionaries=Object.fromEntries(['ko','en','ja','zh'].map((l,i)=>[l,Object.fromEntries(Object.entries(rows).map(([key,values])=>[key,values[i]]))]));
 export function guidanceText(language,key,values={}) {
-  if (key==='lineSubway' && values.line && !/^\d+$/.test(values.line)) return String(values.line);
+  if (key==='lineSubway' && values.line) return railLineLabel(values.line,language);
   return (guidanceDictionaries[language]?.[key] || guidanceDictionaries.ko[key] || key).replace(/\{(\w+)\}/g,(_,k)=>values[k] ?? '');
 }
 export function transitLabel(step,language) {
   const line=String(step.line || '').trim();
   if(!line) return localized(step.title,language);
   if(step.transport==='bus' || step.mode==='BUS') return guidanceText(language,'busService',{line});
-  const numbered=line.match(/^(?:수도권\s*)?(\d+)(?:호선)?$/);
-  return guidanceText(language,'subwayService',{line:numbered?guidanceText(language,'lineSubway',{line:numbered[1]}):line});
+  return guidanceText(language,'subwayService',{line:railLineLabel(line,language)});
 }

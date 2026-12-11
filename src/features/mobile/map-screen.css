@@ -15,6 +15,7 @@ body { margin: 0; padding: 0; overflow: hidden; background: #e8e9eb; color: #242
 .gps-marker { fill: #3478e5; stroke-width: 4px; }
 .map-topbar { position: absolute; left: 16px; right: 16px; top: max(18px, env(safe-area-inset-top)); display: flex; align-items: flex-start; gap: 10px; z-index: 4; pointer-events: none; }
 .map-topbar > * { pointer-events: auto; }
+.route-editor-back { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; padding: 8px 14px 8px 10px; background: #fff; color: #11151c; border: 1px solid #dde1e6; border-radius: 15px; box-shadow: 0 3px 17px #20282d21; }
 .floating-search { display: flex; align-items: center; flex: 1; min-width: 0; height: 52px; background: #fff; box-shadow: 0 3px 17px #20282d21; border: 1px solid #00000009; border-radius: 15px; }
 .floating-search input { min-width: 0; width: 100%; flex: 1; border: 0; outline-offset: -3px; background: transparent; padding: 14px 0 14px 17px; color: #242a2e; font-size: 16px; border-radius: 15px; }
 .floating-search input::placeholder { color: #777d82; }

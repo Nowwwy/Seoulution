@@ -104,7 +104,7 @@ export async function enrichWalkingPaths(route, lookup) {
     Object.assign(step,shape);
     if (step.kind === 'walk') {
       step.title = TEXT.walkTitle(step.distanceMeters);
-      step.instruction = TEXT.walkInstruction(step.to.name.ko,step.durationMinutes);
+      step.instruction = TEXT.walkInstruction(step.to.name,step.durationMinutes);
     }
   }
   await Promise.all([route,...(route.alternatives || [])].flatMap(candidate =>

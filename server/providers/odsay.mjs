@@ -9,7 +9,10 @@
  * - 노선 형상(loadLane)은 계약 확인 전이라 ODSAY_GEOMETRY_CONFIRMED=true일 때만 가져온다.
  */
 import { request as httpsRequest } from 'node:https';
-import {validPoint} from '../../src/shared/contracts.js';
+import {endpointNames} from './transit-places.mjs';
+import {railStationNames} from './rail-stations.mjs';
+import {railLineLabel} from '../../src/shared/rail-lines.js';
+import {localized,validPoint} from '../../src/shared/contracts.js';
 import {metersBetween} from '../../src/shared/route-tracking.js';
 
 const BASE_URL = 'https://api.odsay.com/v1/api/';
@@ -122,28 +125,36 @@ export function createOdsayClient({ apiKey, forceIPv4 = true, get = httpsGet, sl
 const num = v => { const n = Number(v); return v === null || v === undefined || v === '' || !Number.isFinite(n) ? null : n; };
 const text = v => { if (v === null || v === undefined) return null; const s = String(v).trim(); return s ? s.slice(0, 120) : null; };
 const point = (x, y) => { const lng = num(x), lat = num(y); return lng === null || lat === null || Math.abs(lng) > 180 || Math.abs(lat) > 90 ? null : [lng, lat]; };
-// 공급자가 돌려준 이름(역·정류장·노선)은 번역하지 않고 네 언어 모두 그대로 표시한다.
+// Keep the published name when a localized name is unavailable.
 const same = value => ({ ko: value, en: value, ja: value, zh: value });
 
 export const TEXT = {
-  subwayTitle: (line, way) => ({ ko: `${line}${way ? ` · ${way} 방면` : ''}`, en: `${line}${way ? ` · toward ${way}` : ''}`, ja: `${line}${way ? `・${way}方面` : ''}`, zh: `${line}${way ? ` · ${way}方向` : ''}` }),
+  subwayTitle: (line, way) => {
+    const towards=way && railStationNames(way,line);
+    return Object.fromEntries(['ko','en','ja','zh'].map(lang=>{
+      const label=railLineLabel(line,lang);
+      if (!towards) return [lang,label];
+      const name=towards[lang];
+      return [lang,label+{ko:' · '+name+' 방면',en:' · toward '+name,ja:'・'+name+'方面',zh:' · '+name+'方向'}[lang]];
+    }));
+  },
   busTitle: bus => ({ ko: `${bus}번 버스`, en: `Bus ${bus}`, ja: `${bus}番バス`, zh: `${bus}路公交` }),
   rideInstruction: (subway, next, end, count) => ({
-    ko: `다음 ${subway ? '역' : '정류장'}이 ${next}인지 확인하고 탑승하세요. ${end}에서 내리세요.${count ? ` (${count}개 ${subway ? '역' : '정류장'})` : ''}`,
-    en: `Check that the next ${subway ? 'station' : 'stop'} is ${next} before boarding. Get off at ${end}.${count ? ` (${count} ${subway ? 'stations' : 'stops'})` : ''}`,
-    ja: `次の${subway ? '駅' : '停留所'}が${next}か確認して乗車してください。${end}で降りてください。${count ? `（${count}${subway ? '駅' : '停留所'}）` : ''}`,
-    zh: `确认下一${subway ? '站' : '个站点'}是${next}后上车。在${end}下车。${count ? `（${count}${subway ? '站' : '个站点'}）` : ''}`,
+    ko: `다음 ${subway ? '역' : '정류장'}이 ${localized(next,'ko')}인지 확인하고 탑승하세요. ${localized(end,'ko')}에서 내리세요.${count ? ` (${count}개 ${subway ? '역' : '정류장'})` : ''}`,
+    en: `Check that the next ${subway ? 'station' : 'stop'} is ${localized(next,'en')} before boarding. Get off at ${localized(end,'en')}.${count ? ` (${count} ${subway ? 'stations' : 'stops'})` : ''}`,
+    ja: `次の${subway ? '駅' : '停留所'}が${localized(next,'ja')}か確認して乗車してください。${localized(end,'ja')}で降りてください。${count ? `（${count}${subway ? '駅' : '停留所'}）` : ''}`,
+    zh: `确认下一${subway ? '站' : '个站点'}是${localized(next,'zh')}后上车。在${localized(end,'zh')}下车。${count ? `（${count}${subway ? '站' : '个站点'}）` : ''}`,
   }),
   walkTitle: meters => ({ ko: `도보 ${meters}m`, en: `Walk ${meters} m`, ja: `徒歩${meters}m`, zh: `步行${meters}米` }),
   walkInstruction: (to, minutes) => ({
-    ko: `${to}까지 걸어가세요.${minutes ? ` 약 ${minutes}분.` : ''}`,
-    en: `Walk to ${to}.${minutes ? ` About ${minutes} min.` : ''}`,
-    ja: `${to}まで歩いてください。${minutes ? `約${minutes}分。` : ''}`,
-    zh: `步行前往${to}。${minutes ? `约${minutes}分钟。` : ''}`,
+    ko: `${localized(to,'ko')}까지 걸어가세요.${minutes ? ` 약 ${minutes}분.` : ''}`,
+    en: `Walk to ${localized(to,'en')}.${minutes ? ` About ${minutes} min.` : ''}`,
+    ja: `${localized(to,'ja')}まで歩いてください。${minutes ? `約${minutes}分。` : ''}`,
+    zh: `步行前往${localized(to,'zh')}。${minutes ? `约${minutes}分钟。` : ''}`,
   }),
   transferTitle: { ko: '환승 이동', en: 'Transfer', ja: '乗り換え', zh: '换乘' },
-  transferInstruction: to => ({ ko: `${to} 승강장으로 이동하세요.`, en: `Go to the platform for ${to}.`, ja: `${to}のホームへ移動してください。`, zh: `前往${to}站台。` }),
-  arriveTitle: to => ({ ko: `${to} 도착`, en: `Arrive at ${to}`, ja: `${to}に到着`, zh: `到达${to}` }),
+  transferInstruction: to => ({ ko: `${localized(to,'ko')} 승강장으로 이동하세요.`, en: `Go to the platform for ${localized(to,'en')}.`, ja: `${localized(to,'ja')}のホームへ移動してください。`, zh: `前往${localized(to,'zh')}站台。` }),
+  arriveTitle: to => ({ ko: `${localized(to,'ko')} 도착`, en: `Arrive at ${localized(to,'en')}`, ja: `${localized(to,'ja')}に到着`, zh: `到达${localized(to,'zh')}` }),
   arriveInstruction: { ko: '목적지에 도착했습니다. 주변 표지를 확인하세요.', en: 'You have arrived. Check the signs around you.', ja: '目的地に到着しました。周囲の案内を確認してください。', zh: '已到达目的地，请确认周围标志。' },
   currentLocation: { ko: '현재 위치', en: 'Current location', ja: '現在地', zh: '当前位置' },
 };
@@ -172,8 +183,8 @@ export function normalizePath(path, input) {
   const subs = Array.isArray(path?.subPath) ? path.subPath : [];
   const totalMinutes = num(path?.info?.totalTime);
   if (!subs.length || totalMinutes === null) return null;
-  const origin = { id: 'origin', name: input.originSource === 'gps' ? TEXT.currentLocation : same(input.origin), coordinates: input.originCoordinates };
-  const destination = { id: 'destination', name: same(input.destination), coordinates: input.destinationCoordinates };
+  const origin = { id: 'origin', name: input.originSource === 'gps' ? TEXT.currentLocation : endpointNames(input.origin,input.originCoordinates), coordinates: input.originCoordinates };
+  const destination = { id: 'destination', name: endpointNames(input.destination,input.destinationCoordinates), coordinates: input.destinationCoordinates };
   const rides = [];
   for (const [index, sub] of subs.entries()) {
     const type = num(sub?.trafficType);
@@ -195,15 +206,16 @@ export function normalizePath(path, input) {
   for (const [index, sub] of subs.entries()) {
     const ride = rides.find(r => r.index === index);
     if (ride) {
-      const from = { id: `stop-${index}-from`, name: same(ride.startName), coordinates: ride.start };
-      const to = { id: `stop-${index}-to`, name: same(ride.endName), coordinates: ride.end };
+      const from = { id: `stop-${index}-from`, name: ride.subway?railStationNames(ride.startName,ride.line):same(ride.startName), coordinates: ride.start };
+      const to = { id: `stop-${index}-to`, name: ride.subway?railStationNames(ride.endName,ride.line):same(ride.endName), coordinates: ride.end };
+      const next = ride.subway ? railStationNames(ride.next,ride.line) : same(ride.next);
       const lineLabel = ride.line || (ride.subway ? '지하철' : '버스');
       steps.push({
         id: `step-${index}`, kind: 'ride', transport:ride.subway?'subway':'bus', mode: ride.subway ? 'SUBWAY' : 'BUS', from, to, line: ride.line || undefined,
         title: ride.subway ? TEXT.subwayTitle(lineLabel, text(sub.way)) : TEXT.busTitle(lineLabel),
-        instruction: TEXT.rideInstruction(ride.subway, ride.next, ride.endName, num(sub.stationCount)),
+        instruction: TEXT.rideInstruction(ride.subway, next, to.name, num(sub.stationCount)),
         orderedStopNames:ride.stations.map(station=>station.name),
-        expectedNext: [same(ride.next)],
+        expectedNext: [next],
         oppositeNext: [], // 반대 방향 다음 역은 경로 응답에 없으므로 지어내지 않는다
         geometry: null, geometryStatus: 'UNAVAILABLE',
       });
@@ -212,7 +224,7 @@ export function normalizePath(path, input) {
     }
     // 도보: 다음 탑승 지점 또는 목적지까지. 공급자 형상이 없으므로 geometry를 만들지 않는다.
     const nextRide = rides.find(r => r.index > index);
-    let to = nextRide ? { id: `stop-${nextRide.index}-from`, name: same(nextRide.startName), coordinates: nextRide.start } : destination;
+    let to = nextRide ? { id: `stop-${nextRide.index}-from`, name: nextRide.subway?railStationNames(nextRide.startName,nextRide.line):same(nextRide.startName), coordinates: nextRide.start } : destination;
     const meters = Math.round(num(sub.distance) ?? 0);
     const minutes = num(sub.sectionTime);
     const previousRide = rides.findLast(r => r.index < index);
@@ -233,11 +245,11 @@ export function normalizePath(path, input) {
     }
     steps.push({id:`step-${index}`,kind:transfer?'transfer':'walk',from,to,
       title:transfer?TEXT.transferTitle:TEXT.walkTitle(meters),
-      instruction:transfer?TEXT.transferInstruction(nextRide.startName):TEXT.walkInstruction(to.name.ko,minutes),
+      instruction:transfer?TEXT.transferInstruction(to.name):TEXT.walkInstruction(to.name,minutes),
       distanceMeters:meters,durationMinutes:minutes ?? undefined,geometry:null,geometryStatus:'UNAVAILABLE'});
     previous = to;
   }
-  steps.push({ id: 'arrive', kind: 'arrive', from: destination, to: destination, title: TEXT.arriveTitle(input.destination), instruction: TEXT.arriveInstruction, geometry: null, geometryStatus: 'UNAVAILABLE' });
+  steps.push({ id: 'arrive', kind: 'arrive', from: destination, to: destination, title: TEXT.arriveTitle(destination.name), instruction: TEXT.arriveInstruction, geometry: null, geometryStatus: 'UNAVAILABLE' });
   const transfers = Math.max(0, rides.length - 1);
   return { totalMinutes, transfers, fare: num(path.info.payment), mapObj: text(path.info.mapObj), rideIndexes: rides.map(r => r.index), steps };
 }

@@ -11,6 +11,21 @@ test('origin and destination suggestions stay immediately below the input that r
   if(field==='origin')assert.ok(list<html.indexOf('id="destination"'));
  }
 });
+test('guidance offers replanning and its planner and candidates both keep a way back',()=>{
+ const store=createStore(),route=demoRoute({}),draft={origin:'명동',destination:'성수'};
+ store.setRoute(route);
+ for(const language of ['ko','en','ja','zh']) {
+  store.update({language});
+  const state=store.get(), config={mode:'demo'};
+  assert.match(renderJourney(state,config,draft),/data-action="edit-route"/);
+  for(const routeChoices of [null,{options:[route]}]) {
+   const html=renderJourney({...state,route:null,busy:true},config,draft,{editingRoute:true,routeChoices});
+   const back=html.match(/<button[^>]*data-action="cancel-route-edit"[^>]*>/)?.[0];
+   assert.ok(back);assert.doesNotMatch(back,/disabled/);
+   assert.match(html,routeChoices?/data-route-option="0"/:/id="route-form"/);
+  }
+ }
+});
 test('route recommendations expose each candidate and do not start guidance before selection',()=>{
  const first=demoRoute({}),second={...first,id:'second',summary:{totalMinutes:35,transfers:0,fare:1550}};
  for(const language of ['ko','en','ja','zh']) {

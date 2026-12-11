@@ -37,3 +37,26 @@ test('a precise GPS fix in a geometry gap explains the missing walk instead of b
   state.deviation={phase:'ON_ROUTE',uncertain:false,distance:0,detail:'origin'};
   assert.match(deviationStatus(state),/출발/);
 });
+
+test('a station selected in Korean keeps localized walk endpoints, descriptors and arrival instructions after switching languages',async()=>{
+  const {searchTransitPlaces}=await import('../server/providers/transit-places.mjs');
+  const {guidancePanel}=await import('../src/features/mobile/guidance-ui.js');
+  const {createStore}=await import('../src/shared/store.js');
+  const station=searchTransitPlaces('성수역','ko').find(p=>p.kind==='rail' && p.name.ko==='성수역');
+  const [lng,lat]=station.coordinates;
+  const route=mobileRoute({...plan,destination:{coordinate:{lng,lat}},legs:[
+    {...plan.legs[1],lineName:'수도권 2호선',startName:'뚝섬',endName:'성수',end:{lng,lat:lat-.00003},stations:[]},
+    {legId:'last-walk',mode:'WALK',distanceMeters:3,sectionMinutes:1,geometryStatus:'UNAVAILABLE'}
+  ]},{origin:'뚝섬',destination:'성수역',destinationCoordinates:station.coordinates});
+  const s=createStore();
+  s.setRoute(route);
+  for (const [language,description] of Object.entries({ko:'지하철역 · 2호선',en:'Rail station · Line 2',ja:'鉄道駅 · 2号線',zh:'地铁站 · 2号线'})) {
+    s.update({stepIndex:1,language});
+    const html=guidancePanel(s.get(),{mode:'service'},{},{destinationPlace:station});
+    assert.ok(html.includes(station.name[language]));
+    assert.ok(html.includes(description));
+    assert.ok(route.steps[1].instruction[language].includes(station.name[language]));
+    assert.ok(route.steps[2].title[language].includes(station.name[language]));
+    if(language!=='ko') {assert.ok(html.includes('<small lang="ko">성수역</small>'));assert.ok(!html.includes('지하철역 · 2호선'));}
+  }
+});

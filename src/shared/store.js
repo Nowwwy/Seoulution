@@ -2,7 +2,7 @@ import { completeSector } from './sectors.js';
 import { languages } from './contracts.js';
 import { rideStops } from './guidance.js';
 export function createStore(language = 'ko') {
-  let state = { language: languages.includes(language) ? language : 'ko', tab: 'journey', route: null, journeyComplete:false,timelineFocusIndex:null,undoSector:null, stepIndex: 0, stopIndex:0, boarded: false, direction: null, location: null, locationEvidence:null, helpTarget:'current', recoveryRequired: false, gps: { status: 'idle', position: null }, offRoute: false, busy: false, error: null };
+  let state = { language: languages.includes(language) ? language : 'ko', tab: 'journey', route: null, journeyComplete:false,timelineFocusIndex:null,undoSector:null, stepIndex: 0, stopIndex:0, boarded: false, direction: null, location: null, locationEvidence:null, helpTarget:'current', recoveryRequired: false, gps: { status: 'idle', position: null }, gpsConsent:false, offRoute: false, busy: false, error: null };
   const listeners = new Set();
   return {
     get: () => state,

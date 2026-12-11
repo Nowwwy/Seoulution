@@ -237,9 +237,7 @@ function App({ language }: { language: Language }) {
   // 마지막으로 이탈 판정에 쓴 위치(GPS 실측 또는 가상 입력). 재탐색 출발점으로 쓴다.
   const [fix, setFix] = useState<LocationFix | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [autoPending, setAutoPending] = useState(false);
-  const autoArmed = useRef(true);
-  const latestReroute = useRef<() => void>(() => {});
+  const consentDialog = useRef<HTMLDialogElement>(null);
   const gps = useGeolocation();
   const [busy, setBusy] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
@@ -255,7 +253,6 @@ function App({ language }: { language: Language }) {
   useEffect(() => () => request.current?.controller.abort(), []);
 
   const cancelRecovery = useCallback(() => {
-    setAutoPending(false);
     setRerouteError(null);
     if (request.current?.recovery) {
       request.current.controller.abort();
@@ -272,7 +269,6 @@ function App({ language }: { language: Language }) {
     setRerouteError(null);
     setFix(null);
     setModalOpen(false);
-    setAutoPending(false);
   }
 
   async function withRequest(recovery: boolean, run: (signal: AbortSignal) => Promise<void>) {
@@ -314,7 +310,7 @@ function App({ language }: { language: Language }) {
       }
       // The accepted reroute fix is the origin of the new route. Re-evaluate it even when stationary.
       clearMeasurements(recovery && state.current.seenAt !== fix?.timestampMs ? state.current.seenAt : null);
-      autoArmed.current = !recovery;
+      if (!recovery && candidates.length === 1) askForGuidanceGPS();
       setRouteOrigin(start);
       setOrigin(start);
       setPlans(body as RouteSearchResponse);
@@ -332,7 +328,6 @@ function App({ language }: { language: Language }) {
     if (!gps.tracking) {
       cancelRecovery();
       clearMeasurements();
-      autoArmed.current = true;
       return;
     }
     if (!plan) return;
@@ -348,14 +343,11 @@ function App({ language }: { language: Language }) {
     if (updated === previous) return;
     if (previous.phase !== 'OFF_ROUTE' && updated.phase === 'OFF_ROUTE') {
       eventId.current = globalThis.crypto?.randomUUID?.() ?? String(next.timestampMs);
-      setAutoPending(autoArmed.current);
       setModalOpen(true);
       navigator.vibrate?.(300);
     }
     if (updated.phase === 'ON_ROUTE') {
       if (previous.phase === 'OFF_ROUTE') cancelRecovery();
-      if (!updated.uncertain) autoArmed.current = true;
-      setAutoPending(false);
       eventId.current = null;
       setModalOpen(false);
     }
@@ -366,19 +358,15 @@ function App({ language }: { language: Language }) {
 
   function reroute() {
     if (!routeTarget || !plan || !fix || !gps.fix || !eventId.current || !gps.tracking || deviation.uncertain) return;
-    setAutoPending(false);
-    autoArmed.current = false;
     if (Date.now() - fix.timestampMs > REROUTE_FIX_MAX_AGE_MS) { setRerouteError('STALE_GPS'); return; }
     searchOdsay({name: m.currentLocation, coordinate: fix.coordinate, source: 'GPS'}, routeTarget,
       {previousRouteId: plan.routeId, eventId: eventId.current});
   }
 
-  useEffect(() => { latestReroute.current = reroute; });
-  useEffect(() => {
-    if (!autoPending || !modalOpen || busy || deviation.uncertain || deviation.phase !== 'OFF_ROUTE') return;
-    const timer = setTimeout(() => latestReroute.current(), 5000);
-    return () => clearTimeout(timer);
-  }, [autoPending, modalOpen, busy, deviation.uncertain, deviation.phase]);
+  function askForGuidanceGPS() {
+    if (gps.tracking) gps.stop();
+    consentDialog.current?.showModal();
+  }
 
   function editPlace(set: (place: Place | null) => void, place: Place | null) {
     cancelRecovery(); set(place); setError(null); setPlans(null); setRouteOrigin(null); setRouteTarget(null); clearMeasurements();
@@ -419,6 +407,14 @@ function App({ language }: { language: Language }) {
         </p>
         {(!origin || !destination) && <p className="hint">{m.needBoth}</p>}
       </section>
+      <dialog ref={consentDialog} aria-labelledby="gps-consent-title" aria-describedby="gps-consent-body">
+        <h2 id="gps-consent-title">{m.gpsConsentTitle}</h2>
+        <p id="gps-consent-body">{m.gpsNotice}</p>
+        <div className="row">
+          <button onClick={() => { consentDialog.current?.close(); gps.start(); }}>{m.gpsStart}</button>
+          <button className="secondary" onClick={() => consentDialog.current?.close()}>{m.gpsSkip}</button>
+        </div>
+      </dialog>
       <section aria-labelledby="gps-heading">
         <h2 id="gps-heading">{m.gpsHeading}</h2>
         <p className="hint">{m.gpsNotice}</p>
@@ -453,7 +449,7 @@ function App({ language }: { language: Language }) {
             <div className="row results" role="group" aria-label={m.candidates}>
               {plans.routes.map((candidate, index) => (
                 <button key={candidate.routeId} type="button" className="secondary" aria-pressed={index === planIndex}
-                  onClick={() => { if (index !== planIndex) { cancelRecovery(); autoArmed.current = true; clearMeasurements(); setPlanIndex(index); } }}>{m.candidate(index + 1, describeRoute(candidate, m, language))}</button>
+                  onClick={() => { cancelRecovery(); clearMeasurements(); setPlanIndex(index); askForGuidanceGPS(); }}>{m.candidate(index + 1, describeRoute(candidate, m, language))}</button>
               ))}
             </div>
           )}
@@ -470,7 +466,7 @@ function App({ language }: { language: Language }) {
           <button disabled={busy || deviation.uncertain} onClick={() => { setModalOpen(true); reroute(); }}>{m.modalReroute}</button>}
       </section>}
       {modalOpen && deviation.phase === 'OFF_ROUTE' && distance !== null && (
-        <DeviationModal m={m} distance={distance} source={fix?.source ?? 'GPS'} busy={busy} reconnecting={reconnecting} uncertain={deviation.uncertain} uncertaintyLabel={trackingLabel} autoPending={autoPending}
+        <DeviationModal m={m} distance={distance} source={fix?.source ?? 'GPS'} busy={busy} reconnecting={reconnecting} uncertain={deviation.uncertain} uncertaintyLabel={trackingLabel}
           error={rerouteError ? m.errors[rerouteError] : null} onReroute={reroute} onClose={() => { cancelRecovery(); setModalOpen(false); }} />
       )}
       <footer>

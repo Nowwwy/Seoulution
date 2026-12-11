@@ -11,9 +11,19 @@ for (const [id, [name]] of Object.entries(stops)) {
   byName.set(key, byName.has(key) ? null : id);
 }
 
+function stationId(line, name) {
+  const key=String(line || '').replace(/^수도권\s*/, '').replace(/^(\d+)$/, '$1호선');
+  return byName.get(key+'/'+name);
+}
+
+export function railStationNames(name, line) {
+  const id=stationId(line,name);
+  const [en,ja,zh]=stops[id]?.[4] || [];
+  return {ko:name,en:en || name,ja:ja || name,zh:zh || name};
+}
+
 export function addRailStations(step) {
-  const line = /^\d+$/.test(step.line) ? step.line + '호선' : step.line.replace(/^수도권\s*/, '');
-  const idFor = station => byName.get(line + '/' + station.name.ko);
+  const idFor = station => stationId(step.line,station.name.ko);
   const routePlaces = new Map();
   for (const station of step.stops) {
     const key = idFor(station);

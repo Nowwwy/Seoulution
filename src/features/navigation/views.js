@@ -63,10 +63,18 @@ export function deviationDialog(state) {
     <span class="pill ${simulated ? 'sim-badge' : ''}">${tr(language, simulated ? 'gpsSimulated' : 'gpsMeasured')}</span>
     <h2 id="deviation-title">${icon('warning', 24)}${tr(language, 'deviationTitle')}</h2>
     <p id="deviation-body">${Number.isFinite(d.distance) ? tr(language, 'deviationBody', { meters: Math.round(d.distance) }) : ''} ${tr(language, 'deviationUncertainty')}</p>
-    <p class="fine-print">${tr(language, 'deviationSafety')} ${!state.boarded && !simulated?tr(language,'autoRecoverNote'):''}</p>
+    <p class="fine-print">${tr(language, 'deviationSafety')}</p>
     ${state.error ? `<p class="place-status error" role="alert">${tr(language, state.error)}</p>` : ''}
     <div class="action-row"><button class="primary" data-action="recover" ${state.busy ? 'disabled' : ''}>${icon('route')}${tr(language, state.busy ? 'searching' : 'deviationReroute')}</button><button class="secondary" data-action="close-deviation">${tr(language, 'deviationClose')}</button></div>
   </dialog>`;
 }
 
 export const stationName = (step, language) => localized(step?.to?.name, language);
+
+export function gpsConsentDialog(language) {
+  return `<dialog id="gps-consent" class="deviation-dialog gps-consent" aria-labelledby="gps-consent-title" aria-describedby="gps-consent-body">
+    <h2 id="gps-consent-title">${icon('locate',22)}${tr(language,'gpsConsentTitle')}</h2>
+    <p id="gps-consent-body">${tr(language,'gpsConsentBody')}</p>
+    <div class="action-row"><button class="primary" data-action="allow-guidance-gps">${tr(language,'gpsAllow')}</button><button class="secondary" data-action="skip-guidance-gps">${tr(language,'gpsSkip')}</button></div>
+  </dialog>`;
+}

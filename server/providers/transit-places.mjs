@@ -1,6 +1,7 @@
 // Published stop names, IDs and coordinates already bundled with the city's transit graph.
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import {railLineLabel} from '../../src/shared/rail-lines.js';
 import { stationQuery } from '../../src/shared/search-intent.js';
 import { placeTerm, withoutStationSuffix } from '../../src/shared/place-query.js';
 
@@ -15,7 +16,6 @@ const languages = ['ko','en','ja','zh'];
 const suffix = {ko:'역', en:' Station', ja:'駅', zh:'站'};
 const busLabel = {ko:'버스 정류장',en:'Bus stop',ja:'バス停',zh:'公交站'};
 const railLabel = {ko:'지하철역',en:'Rail station',ja:'鉄道駅',zh:'地铁站'};
-const lineNumber = {ko:n=>n+'호선',en:n=>'Line '+n,ja:n=>n+'号線',zh:n=>n+'号线'};
 const exit = {ko:n=>n+'번출구',en:n=>' Exit '+n,ja:n=>' '+n+'番出口',zh:n=>' '+n+'号出口'};
 const stations = [];
 const byName = new Map();
@@ -64,6 +64,24 @@ const places = poiRows.map(([id, lng, lat, names, aliases, address]) => ({
 }));
 const allPlaces = [...transitPlaces, ...places];
 
+// A name alone can refer to several stops or to a neighbourhood.
+const endpointIndex = new Map();
+for (const place of allPlaces) {
+  const key = place.name.ko;
+  if (!endpointIndex.has(key)) endpointIndex.set(key, []);
+  endpointIndex.get(key).push(place);
+}
+export function endpointNames(name, coordinates) {
+  const candidates=Array.isArray(coordinates) ? endpointIndex.get(name) || [] : [];
+  let nearest, distance=Infinity;
+  for (const place of candidates) {
+    const metres=Math.hypot((place.coordinates[0]-coordinates[0])*88000,(place.coordinates[1]-coordinates[1])*111000);
+    if (metres<distance && metres<=(place.kind==='rail'?150:5)) { nearest=place; distance=metres; }
+  }
+  return nearest?.name || Object.fromEntries(languages.map(lang=>[lang,name]));
+}
+
+
 function rank(place, query) {
   let best = Infinity;
   for (const term of place.terms) {
@@ -94,10 +112,9 @@ function searchIndex(query, language, candidates) {
     a.place.name[language].localeCompare(b.place.name[language],language) || a.place.id.localeCompare(b.place.id));
   return scored.slice(0,20).map(({place:{terms,lines,ars,...place}}) => {
     if (place.kind === 'place') return place;
-    const address = lines ? [railLabel[language],...lines.map(l => {
-      const match = /^(\d+)호선$/.exec(l);
-      return match ? lineNumber[language](match[1]) : l;
-    })].join(' · ') : busLabel[language]+' · '+ars;
-    return {...place,address};
+    const addressNames = Object.fromEntries(languages.map(lang=>[lang,lines
+      ? [railLabel[lang],...lines.map(line=>railLineLabel(line,lang))].join(' · ')
+      : busLabel[lang]+' · '+ars]));
+    return {...place,address:addressNames[language],addressNames};
   });
 }

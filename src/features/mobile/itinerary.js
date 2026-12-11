@@ -1,3 +1,4 @@
+import {railLineLabel} from '../../shared/rail-lines.js';
 import {localized} from '../../shared/contracts.js';
 import {guidanceLocations} from '../../shared/guidance.js';
 import {escapeHTML as e,icon} from './html.js';
@@ -8,7 +9,7 @@ const rows={
  current:['현재 위치','Current location','現在地','当前位置'],next:['다음 역','Next station','次の駅','下一站'],route:['안내 경로 기준','Based on route progress','案内経路に基づく位置','根据导航进度'],sign:['표지에서 확인','Confirmed from a sign','案内表示で確認','已通过标志确认'],
  count:['{count}개 역 이동','{count} stops','{count}駅移動','乘坐{count}站'],direction:['이동 방향','Travel direction','進行方向','行驶方向'],subway:['{line}호선','Line {line}','{line}号線','{line}号线'],bus:['{line}번 버스','Bus {line}','{line}番バス','{line}路公交车']
 };
-export const itineraryText=(language,key,values={})=>key==='subway' && values.line && !/^\d+$/.test(values.line) ? String(values.line) : (rows[key]?.[['ko','en','ja','zh'].indexOf(language)] || rows[key]?.[0] || key).replace(/\{(\w+)\}/g,(_,key)=>values[key] ?? '');
+export const itineraryText=(language,key,values={})=>key==='subway' && values.line ? railLineLabel(values.line,language) : (rows[key]?.[['ko','en','ja','zh'].indexOf(language)] || rows[key]?.[0] || key).replace(/\{(\w+)\}/g,(_,key)=>values[key] ?? '');
 export function guidanceMilestone(state) {
  const step=state.route?.steps[state.stepIndex];
  if(!step) return {place:null,label:'nextPosition'};

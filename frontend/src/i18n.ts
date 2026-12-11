@@ -101,7 +101,8 @@ export type Messages = {
   sourceGps: string;
   sourceVirtual: string;
   modalTitle: string;
-  autoReroute: string;
+  gpsConsentTitle: string;
+  gpsSkip: string;
   modalBody: (meters: number) => string;
   modalSafety: string;
   modalUncertainty: string;
@@ -195,7 +196,8 @@ const ko: Messages = {
   gpsHeading: '내 위치',
   gpsStart: '내 위치 찾기',
   gpsStop: '위치 추적 끄기',
-  gpsNotice: "위치 추적을 켜면 이 기기에서 경로 이탈을 확인합니다. 이탈 알림이 뜨면 5초 뒤 현재 위치와 목적지를 경로 서버에 보내 다시 찾습니다. 알림을 닫으면 취소됩니다.",
+  gpsConsentTitle: '길안내에 현재 위치를 사용할까요?', gpsSkip: '수동으로 안내받기',
+  gpsNotice: 'GPS로 현재 위치를 표시하고 경로를 벗어나면 알려드립니다. 경로 재설정을 누르면 현재 위치에서 다시 검색합니다.',
   gpsStatus: {
     IDLE: '위치 추적이 꺼져 있습니다.',
     REQUESTING: '위치를 확인하는 중입니다…',
@@ -213,11 +215,10 @@ const ko: Messages = {
   sourceGps: 'GPS 실측',
   sourceVirtual: '가상 위치',
   modalTitle: '경로를 벗어났습니다',
-  autoReroute: "5초 뒤 현재 위치에서 같은 목적지까지 다시 찾습니다. 기존 경로를 유지하려면 닫으세요.",
   modalBody: (meters) => `현재 위치가 경로에서 약 ${Math.round(meters)}m 떨어져 있습니다.`,
   modalSafety: '안전한 곳에 멈춘 뒤 주변을 확인하세요.',
   modalUncertainty: 'GPS에는 오차가 있을 수 있습니다.',
-  modalReroute: '현재 위치에서 재탐색',
+  modalReroute: '경로 재설정',
   modalClose: '닫기',
   mapPosition: '현재 위치',
   mapSimulationLine: '점선은 이탈 감지 시험용 가상 경로입니다(실제 도보 경로가 아님).',
@@ -322,7 +323,8 @@ const en: Messages = {
   gpsHeading: 'My location',
   gpsStart: 'Find my location',
   gpsStop: 'Stop location tracking',
-  gpsNotice: "While tracking, your device checks distance to the route. Five seconds after an alert, it sends your location and destination to the route service. Close the alert to cancel.",
+  gpsConsentTitle: 'Use your location for directions?', gpsSkip: 'Continue manually',
+  gpsNotice: 'GPS shows your location and alerts you if you leave the route. Choose Reroute to search from your current location.',
   gpsStatus: {
     IDLE: 'Location tracking is off.',
     REQUESTING: 'Finding your location…',
@@ -340,7 +342,6 @@ const en: Messages = {
   sourceGps: 'GPS (measured)',
   sourceVirtual: 'Virtual position',
   modalTitle: 'You have left the route',
-  autoReroute: "In 5 seconds we’ll find a route from here to the same destination. Close to keep this route.",
   modalBody: (meters) => `Your location is about ${Math.round(meters)} m from the route.`,
   modalSafety: 'Stop somewhere safe and check your surroundings.',
   modalUncertainty: 'GPS readings can be inaccurate.',
@@ -449,7 +450,8 @@ const ja: Messages = {
   gpsHeading: '現在地',
   gpsStart: '現在地を取得',
   gpsStop: '位置追跡をオフ',
-  gpsNotice: "位置追跡中は端末で経路との距離を確認します。逸脱通知の5秒後に現在地と目的地を送信して再検索します。通知を閉じると中止します。",
+  gpsConsentTitle: '案内に現在地を使用しますか？', gpsSkip: '手動で案内を続ける',
+  gpsNotice: 'GPSで現在地を表示し、経路を外れたときにお知らせします。再検索を選ぶと現在地から経路を探します。',
   gpsStatus: {
     IDLE: '位置追跡はオフです。',
     REQUESTING: '現在地を確認しています…',
@@ -467,7 +469,6 @@ const ja: Messages = {
   sourceGps: 'GPS実測',
   sourceVirtual: '仮想位置',
   modalTitle: '経路から外れました',
-  autoReroute: "5秒後に現在地から同じ目的地まで再検索します。今の経路を使う場合は閉じてください。",
   modalBody: (meters) => `現在地は経路から約${Math.round(meters)}m離れています。`,
   modalSafety: '安全な場所で立ち止まり、周囲を確認してください。',
   modalUncertainty: 'GPSには誤差がある場合があります。',
@@ -576,7 +577,8 @@ const zhCN: Messages = {
   gpsHeading: '我的位置',
   gpsStart: '获取我的位置',
   gpsStop: '关闭位置跟踪',
-  gpsNotice: "开启定位后，设备会检查是否偏离路线。提醒出现 5 秒后会发送当前位置与目的地以重新规划，关闭提醒可取消。",
+  gpsConsentTitle: '允许导航使用当前位置吗？', gpsSkip: '使用手动导航',
+  gpsNotice: 'GPS 会显示您的位置并在偏离路线时提醒您。选择重新规划即可从当前位置搜索路线。',
   gpsStatus: {
     IDLE: '位置跟踪已关闭。',
     REQUESTING: '正在获取位置…',
@@ -594,7 +596,6 @@ const zhCN: Messages = {
   sourceGps: 'GPS实测',
   sourceVirtual: '虚拟位置',
   modalTitle: '您已偏离路线',
-  autoReroute: "5 秒后将从当前位置重新规划到原目的地的路线。关闭可保留当前路线。",
   modalBody: (meters) => `当前位置距离路线约${Math.round(meters)}米。`,
   modalSafety: '请在安全的地方停下并确认周围环境。',
   modalUncertainty: 'GPS可能存在误差。',

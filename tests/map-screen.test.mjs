@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sheetBounds, clampSheet } from '../src/features/mobile/sheet.js';
-import { project, unproject } from '../src/features/navigation/map.js';
+import { mountMap } from '../src/features/navigation/map.js';
 import { searchDemoPlaces, searchServicePlaces } from '../server/providers/places.mjs';
 import { renderJourney } from '../src/features/mobile/journey.js';
 import { createStore } from '../src/shared/store.js';
@@ -16,12 +16,17 @@ test('sheet keeps a usable default, clamps dragging and leaves visible map space
   }
   assert.ok(sheetBounds(844).base < 844 * .4);
 });
-test('map zoom projection preserves geographic coordinates without changing provider tiles', () => {
-  const point=[126.9864,37.5609];
-  for(const zoom of [10,14,18]) {
-    const back=unproject(project(point,zoom),zoom);
-    assert.ok(Math.abs(back[0]-point[0])<1e-9);
-    assert.ok(Math.abs(back[1]-point[1])<1e-9);
+test('missing Maps key keeps GPS available and renders a status in both modes', t => {
+  const node = () => ({children:[], setAttribute(k,v){this[k]=v;}, dataset:{},
+    append(...parts){this.children.push(...parts);}, replaceChildren(...parts){this.children=parts;}});
+  globalThis.window = new EventTarget();
+  globalThis.document = {createElement:node};
+  t.after(()=>{delete globalThis.window; delete globalThis.document;});
+  for (const mode of ['demo','service']) {
+    const el=node(), dispose=mountMap(el,createStore('ko').get(),{mode,maps:null});
+    assert.equal(el.children[0].role,'status');
+    assert.equal(el.children[1].dataset.action,'gps-start');
+    dispose();
   }
 });
 test('place search matches four languages, has coordinates and does not invent matches', () => {

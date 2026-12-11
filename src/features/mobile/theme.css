@@ -398,4 +398,8 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .phone-shell .destination-label > span:first-child { color:#a32622; font-weight:700; }
 .phone-shell .remaining-time { white-space:nowrap; }
 .phone-shell .remaining-time strong { font-size:clamp(17px,5vw,23px); }
-.tile-map .destination-marker { fill:#b42b25; }
+.sector-destination { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 5px; color:#a32622; font-size:12px; }
+.sector-destination svg { align-self:center; }
+.sector-destination .place-name { min-width:0; overflow-wrap:anywhere; }
+.google-map-message { position:absolute; top:50%; left:16px; right:16px; margin:0; text-align:center; font-size:14px; }
+.navigation-destination { white-space:nowrap; }

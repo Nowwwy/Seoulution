@@ -12,7 +12,7 @@ Node.js 24 이상과 Python 3.11 이상을 사용합니다. 저장소 루트에�
 
 ODsay 역 검색으로 출발지와 목적지를 선택하면 경로 후보가 표시됩니다. 안내 중에는 선택한 경로의 승차 구간과 정차 순서를 사진 판독에 전달합니다. 카메라 화면에서 판독 결과를 확인하고, 근거가 부족하면 한국어 질문 카드를 보여줄 수 있습니다. GPS는 선택 경로와 현재 위치의 거리를 계산합니다. 이탈을 확인하면 알림을 띄우며, 탑승 전에는 5초 후 현재 위치에서 같은 목적지까지 다시 검색합니다. 알림을 닫으면 자동 재탐색이 취소됩니다.
 
-Google 지도를 사용하려면 루트 `.env`에 웹용 `GOOGLE_MAPS_API_KEY`를 설정합니다. 기본 배경지도는 OpenStreetMap입니다. 카카오 장소·시설 검색은 선택 설정인 `KAKAO_REST_API_KEY`를 사용합니다. API 키 없이 화면을 시연하려면 `npm run dev`로 명동 출발 예시 여정을 엽니다.
+통합 앱의 배경 지도는 Google Maps입니다. 루트 `.env`에 웹용 `GOOGLE_MAPS_API_KEY`와 프로젝트의 `GOOGLE_MAP_ID`를 설정합니다. 시연용 지도 ID 기본값은 `DEMO_MAP_ID`입니다. 카카오 장소·시설 검색은 선택 설정인 `KAKAO_REST_API_KEY`를 사용합니다. `npm run dev`는 명동 출발 예시 여정을 열며, 지도 키가 없어도 텍스트 여정과 노선도를 볼 수 있습니다. [기능별 API 표](docs/FEATURE-APIS.md)
 
 검사는 `npm run check`와 `npm test`로 실행합니다. HY 지도 화면을 독립적으로 확인하는 절차는 [지도 개발 안내](docs/LOCAL_DEVELOPMENT.md)에 있습니다.
 

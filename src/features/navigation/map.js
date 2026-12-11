@@ -1,114 +1,131 @@
+import { googleAuthFailed, loadGoogleMaps } from './google.js';
 import { pathsForStep } from './journey-path.js';
-import { mountGoogleJourney } from './google-journey.js';
-import { hasGeometry, validPoint } from '../../shared/contracts.js';
-import { escapeHTML as e, icon } from '../mobile/html.js';
+import { hasGeometry, localized } from '../../shared/contracts.js';
 import { t } from '../mobile/i18n.js';
+import { icon } from '../mobile/html.js';
 
-export function project(point, zoom) {
-  const scale = 256 * 2 ** zoom, sin = Math.sin(Math.max(-85.05,Math.min(85.05,point[1])) * Math.PI / 180);
-  return [(point[0]+180)/360*scale, (.5-Math.log((1+sin)/(1-sin))/(4*Math.PI))*scale];
-}
-export function unproject(point, zoom) {
-  const scale = 256 * 2 ** zoom;
-  return [point[0]/scale*360-180, Math.atan(Math.sinh(Math.PI*(1-2*point[1]/scale)))*180/Math.PI];
-}
-/** OSM Carto tiles are shown unfiltered. View survives screen/state renders. */
-export function mountMap(el,state,config,view={},selectedPlace=null) {
-  const mode=typeof config==='string'?config:config?.mode;
-  const tiles=()=>mountTiles(el,state,mode,view,selectedPlace);
-  return el && config?.maps && mode==='service' ? mountGoogleJourney(el,state,config,view,selectedPlace,tiles) : tiles();
-}
-function mountTiles(el, state, mode, view, selectedPlace) {
+const latLng = ([lng, lat]) => ({ lat, lng });
+
+export function mountMap(el, state, config, view = {}, selected = null) {
   if (!el) return () => {};
-  const language = state.language, points = state.route?.steps.flatMap(s=>[s.from.coordinates,...pathsForStep(s).flat(),s.to.coordinates]) || [];
-  let width = el.clientWidth || 390, height = el.clientHeight || 480, frame;
-  let zoom = view.zoom || 14, center = project(view.center || [126.995,37.563],zoom);
-  const pointers = new Map(); let gesture = null;
-  el.innerHTML = `<svg class="tile-map" role="img" aria-label="${e(t(language,'map'))}"><g class="map-tiles"></g><g class="map-overlays"></g></svg><button class="map-location map-touch" data-action="${['tracking','locating','uncertain'].includes(state.gps.status)?'gps-stop':'gps-start'}" aria-label="${e(t(language,['tracking','locating','uncertain'].includes(state.gps.status)?'gpsStop':'gpsStart'))}">${icon('locate',23)}</button><div class="map-zoom"><button class="map-touch" data-map="in" aria-label="${e(t(language,'zoomIn'))}">${icon('plus',23)}</button><button class="map-touch" data-map="out" aria-label="${e(t(language,'zoomOut'))}">${icon('minus',23)}</button>${points.length ? `<button class="map-touch map-fit" data-map="fit" aria-label="${e(t(language,'recenter'))}">${icon('route',21)}</button>` : ''}</div><a class="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a><span class="tile-error" role="status" hidden>${e(t(language,'mapUnavailable'))}</span>`;
-  const svg = el.querySelector('svg'), tiles = el.querySelector('.map-tiles'), overlays = el.querySelector('.map-overlays');
-  const tileNodes = new Map();
-  const save = () => { view.center = unproject(center,zoom); view.zoom = zoom; };
-  const fit = () => {
-    if (!points.length) return;
-    for (zoom = 16; zoom > 10; zoom--) {
-      const all = points.map(p=>project(p,zoom));
-      if (Math.max(...all.map(p=>p[0]))-Math.min(...all.map(p=>p[0])) < width-90 && Math.max(...all.map(p=>p[1]))-Math.min(...all.map(p=>p[1])) < height-150) break;
-    }
-    const all = points.map(p=>project(p,zoom));
-    center = [(Math.min(...all.map(p=>p[0]))+Math.max(...all.map(p=>p[0])))/2,(Math.min(...all.map(p=>p[1]))+Math.max(...all.map(p=>p[1])))/2];
+  const tr = key => t(state.language, key);
+  const activeGPS = ['tracking', 'locating', 'uncertain'].includes(state.gps.status);
+  const holder = view.googleHolder ??= document.createElement('div');
+  holder.className = 'google-map';
+  const locate = document.createElement('button');
+  locate.className = 'map-location map-touch';
+  locate.dataset.action = activeGPS ? 'gps-stop' : 'gps-start';
+  locate.setAttribute('aria-label', tr(activeGPS ? 'gpsStop' : 'gpsStart'));
+  locate.innerHTML = icon('locate', 23);
+  el.append(holder, locate);
+
+  let active = true;
+  const overlays = [];
+  const unavailable = () => {
+    if (!active) return;
+    const message = document.createElement('p');
+    message.className = 'google-map-message';
+    message.setAttribute('role', 'status');
+    message.textContent = tr(!config.maps?.key ? 'mapKeyMissing' : googleAuthFailed() ? 'mapLoadFailed' : 'mapLoadFailed');
+    el.replaceChildren(message, locate);
   };
-  const draw = () => {
-    const left = center[0]-width/2, top = center[1]-height/2, visible = new Set();
-    svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
-    for (let x=Math.floor(left/256); x<=Math.floor((left+width)/256); x++) for (let y=Math.floor(top/256); y<=Math.floor((top+height)/256); y++) {
-      if (y<0 || y>=2**zoom) continue;
-      const key = `${zoom}/${x}/${y}`; visible.add(key);
-      let tile = tileNodes.get(key);
-      if (!tile) {
-        tile = document.createElementNS('http://www.w3.org/2000/svg','image');
-        tile.setAttribute('href',`https://tile.openstreetmap.org/${zoom}/${((x%2**zoom)+2**zoom)%2**zoom}/${y}.png`);
-        tile.setAttribute('width','256'); tile.setAttribute('height','256');
-        tile.addEventListener('error',()=> { el.querySelector('.tile-error').hidden=false; });
-        tile.addEventListener('load',()=> { el.querySelector('.tile-error').hidden=true; });
-        tiles.append(tile); tileNodes.set(key,tile);
+
+  async function draw() {
+    if (!config.maps?.key || googleAuthFailed()) return unavailable();
+    await loadGoogleMaps(config.maps.key, state.language);
+    const [maps, markers] = await Promise.all(['maps', 'marker'].map(name => google.maps.importLibrary(name)));
+    if (!active || !holder.isConnected) return;
+    if (googleAuthFailed()) return unavailable();
+    const map = view.googleMap ??= new maps.Map(holder, {
+      center: { lat: 37.56, lng: 126.995 }, zoom: 14, mapId: config.maps.mapId,
+      disableDefaultUI: true, gestureHandling: 'greedy', clickableIcons: false
+    });
+    const bounds = new google.maps.LatLngBounds();
+    const pin = (point, title, color, destination = false) => {
+      const dot = document.createElement('span');
+      dot.className = 'navigation-pin';
+      dot.style.backgroundColor = color;
+      if (destination) {
+        dot.classList.add('navigation-destination');
+        dot.textContent = tr('destination');
       }
-      tile.setAttribute('x',x*256-left); tile.setAttribute('y',y*256-top);
+      const marker = new markers.AdvancedMarkerElement({
+        map, position: latLng(point), title, ...(destination ? { zIndex: 10 } : {})
+      });
+      marker.append(dot);
+      overlays.push(marker);
+    };
+    function fitRoute() {
+      const top = Math.min(122, Math.round(el.clientHeight * 0.28));
+      map.fitBounds(bounds, { top, bottom: 58, left: 38, right: 54 });
     }
-    for (const [key,node] of tileNodes) if (!visible.has(key)) { node.remove(); tileNodes.delete(key); }
-    const screen = p => { const v=project(p,zoom); return [v[0]-left,v[1]-top]; };
-    const marker = (p, cls) => { const [x,y]=screen(p); return `<circle class="${cls}" cx="${x}" cy="${y}" r="8"/>`; };
-    const destination=state.route?.steps.at(-1)?.to.coordinates ?? selectedPlace?.coordinates;
-    function destinationPin(point) {
-      if(!validPoint(point))return '';
-      const [x,y]=screen(point),label=e(t(language,'destination'));
-      if(x < 0 || x > width || y < 0 || y > height)return '';
-      const badgeWidth=language==='en'?84:54;
-      const bx=Math.max(2,Math.min(width-badgeWidth-2,x-badgeWidth/2));
-      return `<g aria-label="${label}"><circle class="destination-marker" fill="#b42b25" stroke="white" stroke-width="2" cx="${x}" cy="${y}" r="8"/><rect x="${bx}" y="${y-32}" width="${badgeWidth}" height="22" rx="8" fill="#b42b25"/><text x="${bx+badgeWidth/2}" y="${y-17}" text-anchor="middle" fill="white" font-size="12" font-weight="700">${label}</text></g>`;
+    const route = state.route;
+    if (route) {
+      for (const step of route.steps) for (const part of pathsForStep(step)) {
+        const path = part.map(latLng);
+        path.forEach(point => bounds.extend(point));
+        const walk = step.kind !== 'ride';
+        const solid = config.mode !== 'demo' && hasGeometry(step);
+        const line = (color, width, zIndex) => overlays.push(new maps.Polyline({
+          map, path, clickable: false, strokeColor: color, strokeWeight: width, zIndex,
+          strokeOpacity: solid ? 1 : 0,
+          icons: solid ? undefined : [{ icon: { path: 'M 0,-3 0,3', strokeColor: color, strokeWeight: width, strokeOpacity: 1 }, repeat: '13px' }]
+        }));
+        if (walk) line('#ffffff', 9, 3);
+        line(step.color || (walk ? '#576879' : '#474253'), walk ? 6 : 5, walk ? 4 : 2);
+      }
+      const start = route.origin || route.steps[0].from.coordinates;
+      const end = route.steps.at(-1).to;
+      pin(start, tr('mapStart'), '#167f63');
+      pin(end.coordinates, tr('destination') + ' · ' + localized(end.name, state.language), '#b42b25', true);
+      bounds.extend(latLng(start));
+      bounds.extend(latLng(end.coordinates));
+      if (view.googleRoute !== route) {
+        view.followLocation = false;
+        fitRoute();
+      }
+    } else if (selected) {
+      pin(selected.coordinates, localized(selected.name, state.language), '#b42b25', true);
+      if (view.placeId !== selected.id) {
+        map.setCenter(latLng(selected.coordinates));
+        map.setZoom(16);
+      }
     }
-    overlays.innerHTML = (state.route?.steps || []).flatMap(s=>pathsForStep(s).map(path=>{
-      const walk=s.kind!=='ride', dash=(mode==='demo' || !hasGeometry(s))?'stroke-dasharray="7 6"':'';
-      const coords=path.map(p=>screen(p).join(',')).join(' ');
-      const line=(color,width)=>`<polyline points="${coords}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" ${dash}/>`;
-      return (walk?line('#fff',9):'')+line(/^#[0-9a-f]{6}$/i.test(s.color)?s.color:walk?'#576879':'#474253',walk?6:5);
-    })).join('') +
-      (points.length ? marker(points[0],'route-start-marker') : '') +
-      (state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates) ? marker(state.gps.position.coordinates,'gps-marker') : '') + destinationPin(destination);
-    save();
-  };
-  const changeZoom = delta => {
-    const next=Math.max(10,Math.min(18,zoom+delta)); center=center.map(v=>v*2**(next-zoom)); zoom=next; view.followLocation=false; draw();
-  };
-  const click = event => {
-    const action=event.target.closest('[data-map]')?.dataset.map;
-    if (action==='in') changeZoom(1);
-    if (action==='out') changeZoom(-1);
-    if (action==='fit') { view.followLocation=false; fit(); draw(); }
-  };
-  const down = event => {
-    if (event.target.closest('button,a')) return;
-    pointers.set(event.pointerId,[event.clientX,event.clientY]); el.setPointerCapture(event.pointerId); view.followLocation=false;
-    const values=[...pointers.values()];
-    gesture=values.length===2 ? { distance:Math.hypot(values[0][0]-values[1][0],values[0][1]-values[1][1]), zoom } : { x:event.clientX,y:event.clientY,center:[...center] };
-  };
-  const move = event => {
-    if (!pointers.has(event.pointerId) || !gesture) return;
-    pointers.set(event.pointerId,[event.clientX,event.clientY]);
-    if (pointers.size===2 && gesture.distance) {
-      const [a,b]=[...pointers.values()], ratio=Math.hypot(a[0]-b[0],a[1]-b[1])/gesture.distance;
-      const next=Math.max(10,Math.min(18,gesture.zoom+Math.round(Math.log2(ratio))));
-      if (next!==zoom) changeZoom(next-zoom);
-    } else if (pointers.size===1 && gesture.center) {
-      center=[gesture.center[0]-event.clientX+gesture.x,gesture.center[1]-event.clientY+gesture.y]; draw();
+    view.googleRoute = route;
+    view.placeId = selected?.id;
+    const fix = state.gps.position;
+    if (fix && activeGPS) {
+      const center = latLng(fix.coordinates);
+      pin(fix.coordinates, tr('mapCurrent'), '#287be0');
+      overlays.push(new maps.Circle({ map, center, radius: fix.accuracy, fillColor: '#287be0', fillOpacity: 0.1, strokeWeight: 1, clickable: false }));
+      if (view.followLocation) {
+        map.panTo(center);
+        view.followLocation = false;
+      }
+    }
+    const controls = document.createElement('div');
+    controls.className = 'map-zoom';
+    function button(label, symbol, action) {
+      const b = document.createElement('button');
+      b.className = 'map-touch';
+      b.setAttribute('aria-label', tr(label));
+      b.innerHTML = icon(symbol, 21);
+      b.onclick = action;
+      controls.append(b);
+    }
+    button('zoomIn', 'plus', () => map.setZoom(map.getZoom() + 1));
+    button('zoomOut', 'minus', () => map.setZoom(map.getZoom() - 1));
+    if (route) button('recenter', 'route', fitRoute);
+    el.append(controls);
+  }
+  window.addEventListener('seoulution-maps-auth-error', unavailable);
+  draw().catch(unavailable);
+  return () => {
+    active = false;
+    window.removeEventListener('seoulution-maps-auth-error', unavailable);
+    for (const overlay of overlays) {
+      if (overlay.setMap) overlay.setMap(null);
+      else overlay.map = null;
     }
   };
-  const up = event => { pointers.delete(event.pointerId); gesture=null; if (pointers.size===1) { const [x,y]=[...pointers.values()][0]; gesture={x,y,center:[...center]}; } };
-  const wheel = event => { event.preventDefault(); if (Math.abs(event.deltaY)>10) changeZoom(event.deltaY<0?1:-1); };
-  const resize = new ResizeObserver(()=> { cancelAnimationFrame(frame); frame=requestAnimationFrame(()=> { width=el.clientWidth; height=el.clientHeight; if (width && height) draw(); }); });
-  if (state.route?.id && view.routeId!==state.route.id) { view.followLocation=false; fit(); view.routeId=state.route.id; }
-  if (!state.route && selectedPlace && view.placeId!==selectedPlace.id) { zoom=16; center=project(selectedPlace.coordinates,zoom); view.placeId=selectedPlace.id; }
-  if (view.followLocation && state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates)) center=project(state.gps.position.coordinates,zoom);
-  draw(); resize.observe(el);
-  el.addEventListener('click',click); el.addEventListener('pointerdown',down); el.addEventListener('pointermove',move); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('wheel',wheel,{passive:false});
-  return ()=> { save(); resize.disconnect(); cancelAnimationFrame(frame); el.removeEventListener('click',click); el.removeEventListener('pointerdown',down); el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up); el.removeEventListener('wheel',wheel); };
 }

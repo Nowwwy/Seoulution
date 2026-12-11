@@ -6,7 +6,6 @@ import { metersBetween } from './navigation.ts';
 import { mapView } from './mapView.ts';
 import type { LocationFix } from './geolocation.ts';
 import { mapLegend, type MapLine } from './routeView.ts';
-import { TileMap } from './TileMap.tsx';
 
 const MAP_ID = (import.meta.env?.VITE_GOOGLE_MAP_ID ?? '').trim() || 'DEMO_MAP_ID';
 
@@ -152,7 +151,7 @@ export function RouteMap({ origin, destination, language, m, placeLabel, positio
   return (
     <section aria-label={m.mapLabel} className="route-map">
       {error ? (
-        <TileMap origin={origin} destination={destination} lines={routeLines} position={position} label={m.mapLabel}/>
+        <p role="status" className="map-message">{m.mapUnavailable(m.googleErrors[error])}</p>
       ) : (
         <div ref={container} className="map-canvas" role="region" aria-label={m.mapLabel} />
       )}

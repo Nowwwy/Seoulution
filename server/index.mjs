@@ -55,11 +55,11 @@ export const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self)');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://maps.googleapis.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.gstatic.com; worker-src 'self' blob:; frame-src https://*.google.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://maps.googleapis.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.gstatic.com; worker-src 'self' blob:; frame-src https://*.google.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   try {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
-      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode, maps:mode==='service' && process.env.GOOGLE_MAPS_API_KEY?{key:process.env.GOOGLE_MAPS_API_KEY,mapId:process.env.GOOGLE_MAP_ID || 'DEMO_MAP_ID'}:null, googlePlaces: /^(true|1)$/i.test(process.env.ODSAY_GOOGLE_COORDINATES_CONFIRMED || ''), photoOCR: Boolean(process.env.PHOTO_OCR_URL), ...(mode === 'demo' ? { defaultJourney: { origin: demoPlaces[0], destination: demoPlaces[1] } } : {}) });
+      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode, maps:process.env.GOOGLE_MAPS_API_KEY?{key:process.env.GOOGLE_MAPS_API_KEY,mapId:process.env.GOOGLE_MAP_ID || 'DEMO_MAP_ID'}:null, googlePlaces: /^(true|1)$/i.test(process.env.ODSAY_GOOGLE_COORDINATES_CONFIRMED || ''), photoOCR: Boolean(process.env.PHOTO_OCR_URL), ...(mode === 'demo' ? { defaultJourney: { origin: demoPlaces[0], destination: demoPlaces[1] } } : {}) });
       if (req.method !== 'POST') return send(res, 405, { error: 'METHOD_NOT_ALLOWED' });
       const origin = req.headers.origin;
       if (origin) {

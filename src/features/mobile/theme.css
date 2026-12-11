@@ -410,3 +410,32 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .route-color-strip {display:block;width:100%;height:28px;min-width:0;overflow:visible;}
 .color-route-launcher > svg:first-child {flex:1;min-width:0;}
 .full-route-overview {position:sticky;left:0;padding:0 16px;margin-bottom:10px;width:100%;}
+.phone-shell .secondary-screen main.snake-screen {padding:10px 12px;overflow-x:hidden;overflow-y:auto;}
+.snake-screen .diagram-legend {display:flex;flex-wrap:wrap;gap:8px;font-size:10px;margin:4px 0 14px;}
+.snake-diagram {position:relative;width:100%;}
+.snake-rails {position:absolute;inset:0;pointer-events:none;z-index:0;}
+.snake-stations {display:grid;list-style:none;padding:0;margin:0;row-gap:14px;column-gap:6px;}
+.snake-stop {position:relative;min-width:0;display:flex;align-items:center;flex-direction:column;text-align:center;padding:0 3px 8px;gap:4px;min-height:98px;}
+.snake-point {display:block;width:14px;height:14px;flex-shrink:0;border:2px solid #89919C;background:white;border-radius:50%;z-index:1;margin:2px 0 6px;}
+.snake-stop.is-transfer .snake-point {box-shadow:0 0 0 2px white,0 0 0 3px #59636F;}
+.phone-shell .snake-stop .place-name {font-size:12px;min-width:0;gap:3px;}
+.phone-shell .snake-stop .place-name strong {line-height:1.4;overflow-wrap:anywhere;white-space:normal;}
+.phone-shell .snake-stop .place-name small {font-size:10px;line-height:1.4;overflow-wrap:anywhere;}
+.phone-shell .snake-stop.is-current .place-name {font-size:13px;font-weight:800;}
+.phone-shell .snake-stop.is-past .place-name {color:#89919C;opacity:.65;}
+.snake-transfer {font-size:9px;color:#59636F;line-height:1.4;}
+.snake-screen .diagram-note {font-size:10px;line-height:1.5;color:#59636F;margin:12px 0 0;}
+/* Keep translated names in independent rows rather than squeezing them beside source text. */
+.phone-shell .sector-current {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:2px 6px;}
+.phone-shell .sector-current .location-source {grid-column:1/-1;line-height:1.3;}
+.phone-shell .sector-current .place-name strong {line-height:1.3;overflow-wrap:anywhere;}
+.phone-shell .sector-target .place-name {font-size:clamp(16px,4.6vw,22px);}
+.phone-shell .guidance-body .sector-target .place-name strong {line-height:1.25;}
+.phone-shell .sector-card .guidance-locations {gap:4px;}
+.phone-shell .guidance-step h1 {overflow-wrap:anywhere;}
+@media(max-height:620px) and (max-width:360px) {
+ .phone-shell .guidance-body:has(.route-toolbar) .sector-target .place-name {font-size:14px;}
+ .phone-shell .guidance-body:has(.route-toolbar) .sector-target .place-name small {font-size:9px;}
+ .phone-shell .guidance-body:has(.route-toolbar) .sector-current .place-name {font-size:9px;}
+ .phone-shell .guidance-body:has(.route-toolbar) .sector-current .location-source {font-size:8px;}
+}

@@ -1,3 +1,4 @@
+import { validateFacilities } from '../shared/facilities.js';
 import { request } from './http.js';
 import { validateRoute, validateObservation, validPoint, languages } from '../shared/contracts.js';
 export function createProviders() {
@@ -7,6 +8,7 @@ export function createProviders() {
       if (!Array.isArray(data.places) || data.places.length > 20 || data.places.some(p => typeof p.id !== 'string' || typeof p.address !== 'string' || !validPoint(p.coordinates) || !languages.every(l=>typeof p.name?.[l]==='string'))) throw new Error('INVALID_PLACES');
       return data.places;
     } },
+    facilities: { async search(input) { return validateFacilities(await request('/api/facilities',input)); } },
     routes: { async find(input) { return validateRoute(await request('/api/routes', input)); } },
     signs: { async read(input) { return validateObservation(await request('/api/recognize', input)); } }
   };

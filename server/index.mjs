@@ -4,11 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 import { languages, validPoint, validateRoute, validateObservation } from '../src/shared/contracts.js';
 import { service } from './providers/service.mjs';
+import { validateFacilityQuery } from '../src/shared/facilities.js';
+import { searchServiceFacilities } from './providers/facilities.mjs';
 import { demoPlaces, searchDemoPlaces, searchServicePlaces } from './providers/places.mjs';
 
 const mode = process.argv.includes('--demo') && !process.argv.includes('--service') ? 'demo' : 'service';
 // Live mode never imports the fixture provider.
 const demo = mode === 'demo' ? await import('./providers/demo.mjs') : null;
+const demoFacilities = mode === 'demo' ? await import('./providers/demo-facilities.mjs') : null;
 const root = fileURLToPath(new URL('../', import.meta.url));
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 function send(res, status, data) {
@@ -25,7 +28,7 @@ function routeInput(b) {
     const find = value => demoPlaces.find(p => [...Object.values(p.name), ...p.aliases].some(n => n.toLowerCase() === value.trim().toLowerCase()));
     const destination=find(b.destination)?.id;
     if ((!b.originCoordinates && find(b.origin)?.id !== 'myeongdong') || !['seongsu','ddp'].includes(destination)) throw new Error('DEMO_ROUTE_ONLY');
-    b = { ...b, origin: '명동', destination: destination==='ddp'?'동대문디자인플라자':'성수' };
+    b = { ...b, origin: b.originCoordinates ? b.origin.trim() : '명동', destination: destination==='ddp'?'동대문디자인플라자':'성수' };
   }
   return { origin: b.origin.trim(), destination: b.destination.trim(), language: b.language, ...(b.originCoordinates ? { originCoordinates: b.originCoordinates } : {}), ...(b.destinationCoordinates ? { destinationCoordinates: b.destinationCoordinates } : {}) };
 }
@@ -55,6 +58,10 @@ export const server = createServer(async (req, res) => {
       if (url.pathname === '/api/places') {
         if (!b || !languages.includes(b.language) || typeof b.query !== 'string' || b.query.trim().length < 1 || b.query.length > 80) return send(res,400,{ error: 'INVALID_INPUT' });
         return send(res,200,{ places: mode === 'demo' ? searchDemoPlaces(b.query,b.language) : await searchServicePlaces(b.query) });
+      }
+      if (url.pathname === '/api/facilities') {
+        const input=validateFacilityQuery(b);
+        return send(res,200,demoFacilities ? demoFacilities.searchDemoFacilities(input) : await searchServiceFacilities(input));
       }
       if (url.pathname === '/api/routes') {
         const input = routeInput(b);

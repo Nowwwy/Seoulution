@@ -28,6 +28,12 @@ test('demo HTTP API supports the complete route and three recognition cases', as
   assert.equal(places.places[0].name.en, 'Seongsu');
   assert.equal((await api.post('/api/places', { query: '', language: 'ko' })).status, 400);
   const route = await (await api.post('/api/routes', input)).json();
+  const facilitiesQuery={category:'tourist',language:'ja',anchor:route.steps[0].from.coordinates,geometry:route.steps.flatMap(s=>s.geometry)};
+  const facilities=await (await api.post('/api/facilities',facilitiesQuery)).json();
+  assert.equal(facilities.source,'demo');assert.equal(facilities.facilities[0].name,'명동관광정보센터');
+  const fromFacility=await (await api.post('/api/routes',{...input,origin:facilities.facilities[0].name,originCoordinates:facilities.facilities[0].coordinates})).json();
+  assert.equal(fromFacility.steps[0].from.name.ko,'명동관광정보센터');
+  assert.equal((await api.post('/api/facilities',{...facilitiesQuery,category:'invalid'})).status,400);
   assert.equal(route.steps.length, 4);
   assert.equal(route.source, 'demo');
   const bus = await (await api.post('/api/routes', { ...input, destination: 'DDP' })).json();
@@ -45,6 +51,8 @@ test('service HTTP API fails closed without keys/endpoints and cannot return dem
   const missingPlaces = await api.post('/api/places', { query: '성수', language: 'ko' });
   assert.equal(missingPlaces.status, 503);
   assert.deepEqual(await missingPlaces.json(), { error: 'SERVICE_NOT_CONFIGURED' });
+  const facilities=await api.post('/api/facilities',{category:'police',language:'ko',anchor:[126.9864,37.5609],geometry:[[126.9864,37.5609],[127.0559,37.5446]]});
+  assert.equal(facilities.status,503);assert.deepEqual(await facilities.json(),{error:'SERVICE_NOT_CONFIGURED'});
   const response = await api.post('/api/routes', input);
   assert.equal(response.status, 503);
   assert.deepEqual(await response.json(), { error: 'SERVICE_NOT_CONFIGURED' });

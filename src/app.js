@@ -1,3 +1,4 @@
+import { createFacilitySearch, facilityContext, facilityRouteInput } from './shared/facilities.js';
 import { createStore } from './shared/store.js';
 import { createProviders } from './providers/index.js';
 import { request } from './providers/http.js';
@@ -20,6 +21,7 @@ let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, show
 let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
 const guidanceView={itineraryOpen:false,photoOpen:false};
 const mapView = {}, panelView = {}, placeSearch = { query: '', results: [], status: 'idle' };
+const facilities = createFacilitySearch(input=>providers.facilities.search(input),()=>{if(config && store.get().tab==='facilities') render();});
 const draft = { origin: '', destination: '' };
 function invalidateRoute() {
   if (store.get().route) store.update({ route: null, stepIndex: 0, boarded: false, direction: null, recoveryRequired: false, offRoute: false });
@@ -41,7 +43,7 @@ function render() {
     welcomeCleanup = mountWelcome(root);
     return;
   }
-  root.innerHTML = `<div class="phone-shell">${state.tab === 'journey' ? '' : '<div class="secondary-screen">'}${renderApp(state, config, draft, photo, { search: placeSearch, ...guidanceView })}${state.tab === 'journey' ? '' : '</div>'}</div>`;
+  root.innerHTML = `<div class="phone-shell">${state.tab === 'journey' ? '' : '<div class="secondary-screen">'}${renderApp(state, config, draft, photo, { search: placeSearch, facilities:facilities.state, ...guidanceView })}${state.tab === 'journey' ? '' : '</div>'}</div>`;
   sheetCleanup = mountSheet(root.querySelector('.map-screen'),panelView);
   mapCleanup = mountMap(root.querySelector('#route-map'), state, config.mode, mapView, draft.destinationPlace);
   const target = focused && document.getElementById(focused);
@@ -91,10 +93,11 @@ async function findRoute(recover = false) {
   const position = state.gps.position;
   if (recover && (!position || state.gps.status !== 'tracking' || Date.now() - position.timestamp > 30000)) return store.update({ error: 'errorNoPosition' });
   await busy(async () => {
-    const route = await providers.routes.find({ origin: draft.origin, destination: draft.destination, language: store.get().language, ...(recover ? { originCoordinates: position.coordinates } : draft.originPlace && (config.mode !== 'demo' || draft.originPlace.id === 'current') ? { originCoordinates: draft.originPlace.coordinates } : {}), ...(draft.destinationPlace ? { destinationCoordinates: draft.destinationPlace.coordinates } : {}) });
+    const routeInput = { origin: draft.origin, destination: draft.destination, language: store.get().language, ...(recover ? { originCoordinates: position.coordinates } : draft.originPlace && (config.mode !== 'demo' || draft.originPlace.id === 'current' || draft.originPlace.id.startsWith('demo:')) ? { originCoordinates: draft.originPlace.coordinates } : {}), ...(draft.destinationPlace ? { destinationCoordinates: draft.destinationPlace.coordinates } : {}) };
+    const route = await providers.routes.find(routeInput);
     gps.stop(); deviations = 0; lastTimestamp = 0; photo = null;
     guidanceView.itineraryOpen=false; guidanceView.photoOpen=false;
-    store.setRoute(route);
+    store.setRoute(route,{destination:routeInput.destination,...(routeInput.destinationCoordinates?{destinationCoordinates:routeInput.destinationCoordinates}:{})});
     mapView.placeId = draft.destinationPlace?.id;
     panelView.sheetHeight = sheetBounds(root.querySelector('.phone-shell').clientHeight).max;
     history.replaceState({screen:'journey'},'',location.pathname+location.search);
@@ -117,15 +120,44 @@ async function analyze(demoCase) {
 }
 function tab(value) {
   if(value==='journey') {
-    if(['help','scan'].includes(history.state?.screen)) { history.back(); return; }
+    if(['help','scan','facilities'].includes(history.state?.screen)) { history.back(); return; }
   } else {
-    const next={screen:value}, hash=value==='help'?'#question':'#direction';
-    if(['help','scan'].includes(history.state?.screen)) history.replaceState(next,'',hash);
+    const next={screen:value}, hash=value==='help'?'#question':value==='facilities'?'#facilities':'#direction';
+    if(['help','scan','facilities'].includes(history.state?.screen)) history.replaceState(next,'',hash);
     else history.pushState(next,'',hash);
   }
   store.update({tab:value,error:null});
+  if(value==='facilities') loadFacilities();
 }
-window.addEventListener('popstate',()=> { store.update({tab:['help','scan'].includes(history.state?.screen)?history.state.screen:'journey',error:null}); });
+window.addEventListener('popstate',()=> { store.update({tab:['help','scan','facilities'].includes(history.state?.screen)?history.state.screen:'journey',error:null}); if(store.get().tab==='facilities') loadFacilities(); });
+function loadFacilities(category=facilities.state.category) {
+  facilities.state.departError=null;
+  return facilities.load(facilityContext(store.get()),category,store.get().language);
+}
+async function departFacility(index) {
+  const previous=store.get(), facility=facilities.state.items[index];
+  if(previous.busy || !facility || facilityContext(previous)?.key!==facilities.state.context?.key) return;
+  const input=facilityRouteInput(previous,facility);
+  facilities.state.departError=null;
+  store.update({busy:true,error:null});
+  try {
+    const route=await providers.routes.find(input);
+    // A response for an abandoned/replaced journey cannot overwrite a newer journey.
+    if(store.get().route!==previous.route) return;
+    gps.stop(); deviations=0; lastTimestamp=0; photo=null;
+    draft.origin=facility.name;
+    draft.originPlace={id:facility.id,name:Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,facility.name])),coordinates:facility.coordinates};
+    draft.destination=input.destination;
+    // Keep the originally selected destination and its translations; a route's final stop can differ.
+    if (!draft.destinationPlace && input.destinationCoordinates) draft.destinationPlace={id:'original-destination',name:Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,input.destination])),coordinates:input.destinationCoordinates};
+    guidanceView.itineraryOpen=false; guidanceView.photoOpen=false;
+    store.setRoute(route,previous.destinationRequest);
+    mapView.placeId=null;
+    history.replaceState({screen:'journey'},'',location.pathname+location.search);
+    store.update({tab:'journey',gps:{status:'idle',position:null}});
+  } catch { facilities.state.departError=true; }
+  finally { store.update({busy:false}); }
+}
 async function searchPlaces() {
   const query = placeSearch.query.trim();
   if (!query) return;
@@ -164,6 +196,12 @@ root.addEventListener('change', async event => {
   }
 });
 root.addEventListener('click', event => {
+  const facilityChoice=event.target.closest('[data-facility-category], [data-facility-depart]');
+  if(facilityChoice && !store.get().busy) {
+    if(facilityChoice.dataset.facilityCategory) loadFacilities(facilityChoice.dataset.facilityCategory);
+    else departFacility(Number(facilityChoice.dataset.facilityDepart));
+    return;
+  }
   const targetChoice=event.target.closest('[data-help-target], [data-adjacent], [data-boarded]');
   if(targetChoice && !store.get().busy) {
     if(targetChoice.dataset.helpTarget) store.update({helpTarget:targetChoice.dataset.helpTarget});
@@ -188,6 +226,7 @@ root.addEventListener('click', event => {
   const state = store.get();
   if (state.busy && !['back-guidance','dismiss'].includes(target.dataset.action)) return;
   switch (target.dataset.action) {
+    case 'facilities-retry': loadFacilities(); break;
     case 'back-guidance': tab('journey'); break;
     case 'next-stop': photo=null; store.progressRide(); break;
     case 'not-listed': store.recordDirection({status:'uncertain',reason:'not-listed',method:'adjacent',observation:{text:'',nextStops:[],context:'unknown',confidence:0}}); break;
@@ -201,7 +240,7 @@ root.addEventListener('click', event => {
     case 'origin-gps': originFromGPS=true; mapView.followLocation=true; gps.start(); break;
     case 'photo-credits': root.querySelector('#photo-credits').showModal(); break;
     case 'close-credits': root.querySelector('#photo-credits').close(); break;
-    case 'journey': case 'scan': case 'help': tab(target.dataset.action); break;
+    case 'journey': case 'scan': case 'help': case 'facilities': tab(target.dataset.action); break;
     case 'board': if (!state.recoveryRequired && state.direction?.status!=='wrong') store.update({ boarded: true, direction: null }); break;
     case 'alight': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.alight(); break;
     case 'advance': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.advance(); break;

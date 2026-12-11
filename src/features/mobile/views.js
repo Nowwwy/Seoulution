@@ -1,3 +1,4 @@
+import { renderFacilities } from './facilities.js';
 import { localized } from '../../shared/contracts.js';
 import { currentStep, guidanceLocations, adjacencyFor } from '../../shared/guidance.js';
 import { t } from './i18n.js';
@@ -9,6 +10,7 @@ import { placeName } from './guidance-ui.js';
 import { buildQuestion } from './questions.js';
 
 export function renderApp(state,config,draft,photo,ui={}) {
+  if(state.tab==='facilities') return renderFacilities(state,ui.facilities);
   if(state.tab==='journey') return renderJourney(state,config,draft,ui);
   const tr=key=>e(t(state.language,key)), step=currentStep(state);
   const button=(action,label,symbol,cls='secondary')=>`<button class="${cls}" data-action="${action}" ${state.busy?'disabled':''}>${symbol?icon(symbol,19):''}${tr(label)}</button>`;

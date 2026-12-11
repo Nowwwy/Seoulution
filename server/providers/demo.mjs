@@ -5,8 +5,8 @@ const seongsu = { id: 'seongsu', name: n('성수', 'Seongsu', '聖水', '圣水'
 const chungmuro = n('충무로', 'Chungmuro', '忠武路', '忠武路');
 const sindang = n('신당', 'Sindang', '新堂', '新堂');
 export function demoRoute(input) {
-  if(input.destination==='동대문디자인플라자') return demoBusRoute();
-  const from = input.originCoordinates ? { id: 'current', name: n('현재 위치', 'Current location', '現在地', '当前位置'), coordinates: input.originCoordinates } : myeongdong;
+  if(input.destination==='동대문디자인플라자') return demoBusRoute(input);
+  const from = input.originCoordinates ? { id: 'current', name: input.origin && input.origin!=='명동' ? n(input.origin,input.origin,input.origin,input.origin) : n('현재 위치', 'Current location', '現在地', '当前位置'), coordinates: input.originCoordinates } : myeongdong;
   const ride4 = {
     id: 'ride-4', kind: 'ride', line: '4', color: '#1686c6', from: myeongdong, to: ddp,
     title: n('4호선 · 충무로 방면', 'Line 4 · toward Chungmuro', '4号線・忠武路方面', '4号线 · 忠武路方向'),
@@ -35,7 +35,7 @@ export function demoRoute(input) {
   transfer.durationMinutes=4; arrive.durationMinutes=2; walk.durationMinutes=undefined;
   return { id: `demo-myeongdong-seongsu-${Date.now()}`, source: 'demo', steps: [...(input.originCoordinates ? [walk] : []), ride4, transfer, ride2, arrive] };
 }
-export function demoBusRoute() {
+export function demoBusRoute(input={}) {
   const from={...myeongdong,id:'demo-myeongdong-stop',name:n('명동 버스정류장','Myeongdong bus stop','明洞バス停','明洞公交站')};
   const to={...ddp,id:'demo-ddp-stop',name:n('DDP 버스정류장','DDP bus stop','DDPバス停','DDP公交站')};
   const ride={id:'ride-bus507',kind:'ride',transport:'bus',line:'507',color:'#2873b9',from,to,stops:[from,to],durationMinutes:20,
@@ -43,7 +43,7 @@ export function demoBusRoute() {
     instruction:n('시연 경로입니다. 탑승 전 현장 정류장 번호와 방면을 확인하세요.','Illustrative journey. Check the stop number and direction before boarding.','デモ経路です。乗車前に停留所番号と行先をご確認ください。','此为演示路线，上车前请核对站点编号与方向。'),
     expectedNext:[],oppositeNext:[],geometry:[from.coordinates,[126.9941,37.5613],to.coordinates],stopVerification:{verified:false,sourceUrl:'',boardingStopId:null,oppositeStopIds:[]}};
   const arrive={id:'arrive-ddp',kind:'arrive',from:to,to,durationMinutes:2,title:n('DDP 도착','Arrive at DDP','DDPに到着','到达DDP'),instruction:n('내린 위치와 목적지 방향을 확인하세요.','Check where you got off and the way to your destination.','降りた場所と目的地への方向をご確認ください。','请确认下车位置及前往目的地的方向。'),geometry:[to.coordinates,to.coordinates]};
-  return {id:`demo-bus507-${Date.now()}`,source:'demo',steps:[ride,arrive]};
+  return {id:`demo-bus507-${Date.now()}`,source:'demo',steps:[...(input.originCoordinates?[{id:'facility-walk',kind:'walk',from:{id:'facility-origin',name:n(input.origin,input.origin,input.origin,input.origin),coordinates:input.originCoordinates},to:from,title:n('명동 정류장으로','To Myeongdong bus stop','明洞バス停へ','前往明洞公交站'),instruction:n('시연 경로입니다. 실제 보행 경로가 아닙니다.','Illustrative path, not a walking route.','デモ経路です。実際の徒歩経路ではありません。','此为演示路线，并非真实步行路线。'),geometry:[input.originCoordinates,from.coordinates]}]:[]),ride,arrive]};
 }
 export function demoObservation({ demoCase, step, stationId }) {
   if (!['correct','wrong','uncertain'].includes(demoCase)) throw new Error('INVALID_INPUT');

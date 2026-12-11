@@ -7,7 +7,7 @@ export function createStore(language = 'ko') {
     get: () => state,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     update(patch) { state = { ...state, ...patch }; listeners.forEach(fn => fn(state)); },
-    setRoute(route) { this.update({ route, stepIndex: 0, stopIndex:0, boarded: false, direction: null, offRoute: false, recoveryRequired: false, location: route.steps[0].from, locationEvidence:{source:'route'}, helpTarget:'current', error: null }); },
+    setRoute(route, destinationRequest = null) { this.update({ route, destinationRequest: destinationRequest || {destination:route.steps.at(-1).to.name.ko,destinationCoordinates:route.steps.at(-1).to.coordinates}, stepIndex: 0, stopIndex:0, boarded: false, direction: null, offRoute: false, recoveryRequired: false, location: route.steps[0].from, locationEvidence:{source:'route'}, helpTarget:'current', error: null }); },
     recordDirection(direction,location=null) {
       const stops=rideStops(state.route?.steps[state.stepIndex]), index=location?stops.findIndex(p=>p.id===location.id):-1;
       this.update({direction,...(location?{location,locationEvidence:{source:'sign',location,observedAt:Date.now()},...(index>=0?{stopIndex:index}:{recoveryRequired:true})}:{})});

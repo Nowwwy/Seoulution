@@ -2,7 +2,14 @@
 
 2026 서울관광 프롬프톤 Track1 프로젝트입니다.
 
-## 실행
+## 지도와 GPS 시연 버전 실행
+
+이 브랜치에서 검증한 길찾기 화면은 FastAPI 백엔드와 React 프런트엔드를 사용합니다. ODsay 경로 검색과 재탐색, 상세 도보선, 대중교통 노선별 색상, GPS 경로 이탈 알림이 포함되어 있습니다.
+
+1. `backend/.env.example`을 `backend/.env`로 복사하고 ODsay 키를 입력합니다. Google 지도를 사용하려면 `frontend/.env.example`을 `frontend/.env.local`로 복사하고 브라우저 키를 입력합니다.
+2. [HY 지도와 길찾기 실행 안내](docs/LOCAL_DEVELOPMENT.md)에 따라 프런트엔드를 빌드하고 백엔드를 실행합니다. 노트북에서는 `http://localhost:4210`으로 열고 휴대폰 GPS는 HTTPS 주소로 확인합니다.
+
+## 팀 Node 통합 버전 실행
 
 Node.js 24 이상이 필요합니다. 외부 패키지 설치 없이 실행합니다.
 

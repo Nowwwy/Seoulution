@@ -1,41 +1,36 @@
-# Seoulution 로컬 실행 (길찾기·지도·GPS)
+# HY 지도와 길찾기 실행
 
-Node.js 24, 의존성 없음. 저장소 루트에서 실행합니다.
+Python 3.11 이상과 Node.js 24에서 실행한다. 서버 키는 `backend/.env`의 `ODSay_API_KEY`, Google 브라우저 키는 `frontend/.env.local`의 `VITE_GOOGLE_MAPS_API_KEY`에 넣는다. 두 파일 모두 Git에서 제외한다.
+
+프로젝트 루트에서 PowerShell로 실행한다.
 
 ```powershell
-npm run dev    # 시연 모드: 명동 → 성수 예시 경로, 가상 위치 버튼
-npm start      # 서비스 모드: Google 장소 검색 + ODsay 실제 경로
+python -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+cd frontend
+npm ci
+npm run build
+cd ../backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 4210
 ```
 
-브라우저에서 http://localhost:4173 을 엽니다(`PORT`로 변경 가능).
+노트북은 `http://localhost:4210`, 같은 와이파이의 휴대폰은 `http://노트북의-Wi-Fi-IPv4:4210`으로 접속한다. 주소는 `ipconfig`의 Wi-Fi IPv4 항목에서 확인한다. 학교·행사장의 게스트 네트워크가 기기 간 접속을 막으면 LAN 주소로 접근할 수 없다.
 
-## 키 설정 (`.env`, 커밋되지 않음)
+휴대폰의 실제 GPS는 사용자가 신뢰하는 HTTPS 주소와 브라우저 위치 권한이 필요하다. 시연용 도메인의 인증서를 준비했다면 uvicorn에 `--ssl-certfile 인증서경로 --ssl-keyfile 개인키경로`를 추가하거나 HTTPS 리버스 프록시를 사용한다. 인증서가 신뢰되고 주소와 일치해야 한다. 로컬 IP의 일반 HTTP 화면에서는 길찾기와 경로선만 시험할 수 있다.
 
-`.env.example`을 `.env`로 복사하고 값을 채웁니다. 키 값을 채팅·로그·커밋에 남기지 않습니다.
+## 경로와 이탈 판정
 
-| 변수 | 용도 | 위치 |
-| --- | --- | --- |
-| `ODSay_API_KEY` | ODsay 대중교통 경로 (서버 키, 등록 IP에서만 동작) | 서버 전용 |
-| `GOOGLE_MAPS_API_KEY` | Maps JavaScript API + Places API (New) | 브라우저로 전달됨 (`/api/config`) |
-| `GOOGLE_MAP_ID` | 고급 마커용 지도 ID (비우면 `DEMO_MAP_ID`) | 브라우저 |
-| `ODSAY_GOOGLE_COORDINATES_CONFIRMED` | Google 장소 좌표를 ODsay에 전달 허용 | 계약 확인 후 `true` |
-| `ODSAY_GEOMETRY_CONFIRMED` | ODsay 노선 형상(`loadLane`)으로 경로선·이탈 감지 | 계약 확인 후 `true` |
+1. 언어를 선택하고 출발 및 도착 역·정류장을 검색한다. ODsay 정류장 검색은 별도 Google 설정 없이 동작한다. Google 장소 검색을 사용하지 않을 때 검색 버튼을 누르면 Photon으로 서울 지역의 일반 장소·주소도 조회한다. Photon은 경로 계산에 사용하지 않는다. 기존 개발 환경 설정 `ODSAY_GOOGLE_COORDINATES_CONFIRMED=true`를 쓰는 경우 Google Places의 일반 장소도 선택할 수 있다. 팀의 외부 시연 승인 상태는 API_COMPLIANCE.md에 기록한다.
+2. 대중교통 검색과 재탐색은 ODsay의 `searchPubTransPathT`를 호출한다. 추천 후보의 `info.mapObj`로 `loadLane`을 조회한다. 동일한 동시 요청은 공유한다. API 인증·한도 오류는 화면에 표시한다.
+3. 같은 교통수단과 양 끝 승하차 위치가 맞는 선만 지도에 실선으로 표시한다. 좌표가 없는 정류장이나 떨어진 노선 조각 사이를 이어 그리지 않는다. 선 조회 실패 시 제공받은 정차 순서를 점선으로 표시할 수 있으며 GPS 판정에서는 제외한다. Google 지도를 로드할 수 없으면 OpenStreetMap 배경 지도를 사용한다.
+4. ODsay 대중교통의 도보 단계에 상세 좌표가 없으면 출발·승차 또는 하차·도착 지점 사이를 굵은 회색 방향 점선으로 표시한다. 해당 상품을 사용할 수 있는 키로 `ODSAY_PAID_ENABLED=true`를 설정하면 ODsay의 도보 API로 구간을 보완한다. 방향 점선은 이탈 거리 계산에서 제외한다. GPS 오차를 포함해 출발점에서 35m 이내이면 출발 지점으로 안내한다. 상세선이 없는 도보 구간 내부에서는 GPS 수신 상태와 상세선 누락을 구분해 표시한다.
+5. 위치 추적을 켜면 선택한 경로와 GPS 위치 사이의 최단거리를 기기에서 계산한다. GPS 오차 반경을 빼도 70m 이상인 위치를 2초 이상 간격으로 3회 확인하면 알림을 띄운다. 첫 신뢰 가능한 위치가 경로에서 확실히 멀면 한 번에 알린다. 이때 오차를 뺀 거리가 250m 이상이고 오차 반경의 두 배 이상이어야 한다. 오차 30m 초과 측정은 이 조건에서만 사용하며, 1km 초과 오차, 10초가 지난 위치, 중복 위치는 제외한다. 기기가 정지해 있어 위치 변경 알림이 뜸하면 새 측정을 요청한다. 알림 후 오차를 더해도 45m 이내인 위치가 2회 확인되면 복귀한다. 반대편 열차가 같은 선로를 달릴 때의 탑승 방향은 이 거리 기준만으로 판단할 수 없다.
+6. 알림에서 재탐색을 누르거나 5초가 지나면 마지막 유효 GPS 위치를 출발점으로 기존 목적지까지 다시 요청한다. 성공 시 경로를 바꾸고 실패하면 기존 안내를 유지한다.
 
-Google 키는 Google Cloud 콘솔에서 **HTTP 리퍼러 제한에 `http://localhost:4173/*`**(실제 접속 주소)를 넣고, API 제한을 Maps JavaScript API·Places API (New)로 둡니다. 리퍼러가 맞지 않으면 장소 검색이 403으로 실패합니다.
+## 인증과 네트워크
 
-ODsay 서버 키는 이 PC의 공인 IPv4를 콘솔에 등록해야 합니다. 서버는 IPv4로 연결합니다(`ODSAY_FORCE_IPV4=true` 기본). 네트워크가 바뀌면 다시 등록합니다.
-
-## 동작 확인
-
-- 서비스 모드: 출발지·목적지에 두 글자 이상 입력 → 목록에서 장소 선택 → 경로 찾기. 요약(소요시간·환승·요금)과 단계가 표시됩니다. 도보 구간은 공급자 형상이 없어 자동 이탈 감지를 하지 않는다고 안내합니다.
-- 경로 이탈(시연 모드): 경로 찾기 → 위치 확인의 "시연 조작" → "경로 이탈 위치". 2초 간격 측정 3회가 들어가 이탈이 확정되고 모달이 뜹니다(`시연 위치` 표시). "현재 위치에서 재탐색"을 누르면 목적지를 유지한 새 경로로 바뀝니다. "GPS 불확실"은 판정을 보류합니다.
-- 실제 기기 GPS는 HTTPS(또는 해당 기기의 localhost)에서만 동작합니다.
+`/api/health`의 configured 값은 키 입력 여부를 나타낸다. 실제 인증은 역 검색 또는 길찾기로 확인한다. `PROVIDER_AUTH_FAILED`이면 ODsay 콘솔에서 첨부 키가 Server 플랫폼인지와 현재 서버의 **외부 공인 IPv4** 등록 여부를 확인한다. 휴대폰 접속용 사설 IPv4와 구분한다. 시연 와이파이로 변경한 후 다시 확인한다.
 
 ## 테스트
 
-```powershell
-npm run check
-npm test
-```
-
-`tests/navigation.test.mjs`는 70m 경계·정확도·시간 간격·복귀(NAV01~09)와 ODsay 정규화·재시도·중복 방지를 직접 만든 가상 데이터로 검사합니다. 실제 공급자 응답은 fixture로 커밋하지 않습니다.
+`backend`에서 `python -m unittest discover -s app/tests -t .`, `frontend`에서 `npm test`와 `npm run build`를 실행한다.

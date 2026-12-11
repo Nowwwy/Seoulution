@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createStore} from '../src/shared/store.js';
 import {demoRoute} from '../server/providers/demo.mjs';
 import {journeyProgress,routeDiagram,renderMiniRoute,renderJourneyProgress} from '../src/features/mobile/mini-route.js';
-import {renderRouteDiagram,diagramStates} from '../src/features/mobile/route-diagram.js';
+import {renderRouteDiagram,diagramStates,diagramZoomStops,diagramDimensions} from '../src/features/mobile/route-diagram.js';
 const setup=()=>{const s=createStore();s.setRoute(demoRoute({}));return s;};
 test('journey buddy reflects confirmed sectors, never GPS previews or boarding as completed travel',()=>{
  const s=setup();assert.equal(journeyProgress(s.get()).percent,0);s.completeSector();assert.equal(journeyProgress(s.get()).percent,0);s.update({timelineFocusIndex:1});assert.equal(journeyProgress(s.get()).percent,0);
@@ -47,4 +47,32 @@ test('the destination stays marked before and at arrival, including a separate f
  assert.equal(nodes.at(-1).gapBefore,true);
  assert.equal(nodes.at(-2).place.id,station.place.id);
  assert.equal(diagramStates({...state,journeyComplete:true}).nodes.at(-1).current,true);
+});
+
+test('diagram fits every stop at minimum and two complete station columns at maximum',()=>{
+ for(const width of [320,360,412,740]) {
+   for(const count of [1,2,3,9,71]) {
+     const levels=diagramZoomStops(count);
+     const fit=diagramDimensions(width,count,levels[0]);
+     assert.ok(Math.abs(fit.trackWidth-width)<1e-8);
+     assert.deepEqual([...new Set(levels)].sort((a,b)=>b-a),levels);
+     const visible=levels.at(-1),detail=diagramDimensions(width,count,visible);
+     assert.equal(visible,Math.min(2,count));
+     const padding=detail.trackWidth-count*detail.spacing;
+     assert.ok(Math.abs(padding+detail.spacing*visible-width)<1e-8);
+     assert.ok(detail.labelWidth<=detail.spacing);
+   }
+ }
+});
+
+test('a distinct walking origin stays in the overview and progress moves onto the rail',()=>{
+ const store=createStore();
+ store.setRoute(demoRoute({originCoordinates:[126.9861,37.558],origin:'호텔'}));
+ const route=diagramStates(store.get());
+ assert.equal(route.nodes[0].origin,true);
+ assert.equal(route.nodes[0].place.name.ko,'호텔');
+ assert.equal(route.nodes[0].current,true);
+ assert.equal(route.nodes[1].gapBefore,true);
+ store.completeSector();
+ assert.equal(diagramStates(store.get()).currentIndex,1);
 });

@@ -47,3 +47,18 @@ test('camera view translates controls/result after language change and escapes O
  }
  assert.ok(renderCamera(s.get(),{photoOCR:false},null).includes(cameraText(s.get().language,'unavailable')));
 });
+
+test('the action card precedes the photo, including when no question is needed',()=>{
+ const s=setup();
+ for(const [status,title] of [['match','맞는 방향입니다'],['reverse','반대 방향입니다']]) {
+   const html=renderCamera(s.get(),{photoOCR:true},null,{cameraResult:result(status)});
+   assert.ok(html.includes(title));
+   assert.ok(html.indexOf('data-photo-verdict')<html.indexOf('camera-preview'));
+   assert.ok(!html.includes('class="camera-question"'));
+ }
+ s.update({boarded:true});
+ const wall=result('match',{surface:'platform'});
+ assert.ok(renderCamera(s.get(),{photoOCR:true},null,{cameraResult:wall}).includes('표지가 가리키는 방면은 맞습니다'));
+ assert.equal(photoDirection(s.get(),wall).direction.status,'uncertain');
+ assert.equal(photoDirection(s.get(),result('directionMismatch')).direction.status,'wrong');
+});

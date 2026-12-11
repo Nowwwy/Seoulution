@@ -30,7 +30,7 @@ export function routeSummary(state) {
   if (!summary || !Number.isFinite(summary.totalMinutes)) return '';
   const transfers = summary.transfers ? fill(t(language, 'transfers'), { count: summary.transfers }) : t(language, 'noTransfer');
   const fare = Number.isFinite(summary.fare) ? fill(t(language, 'fare'), { fare: summary.fare.toLocaleString(language === 'zh' ? 'zh-CN' : language) }) : '—';
-  return `<section class="panel route-summary"><p><strong>${e(fill(t(language, 'routeSummary'), { minutes: summary.totalMinutes, transfers, fare }))}</strong></p><p class="fine-print">${tr(language, 'selectionRule')} · ${tr(language, 'routeSource')}</p></section>`;
+  return `<section class="panel route-summary"><p><strong>${e(fill(t(language, 'routeSummary'), { minutes: summary.totalMinutes, transfers, fare }))}</strong></p><p class="fine-print">${tr(language, 'routeSource')}</p></section>`;
 }
 
 /** 위치 패널에 붙는 이탈 판정 상태. 형상이 없는 구간은 자동 감지를 하지 않는다고 안내한다. */
@@ -54,6 +54,12 @@ export function deviationStatus(state) {
   return `<p class="deviation-status phase-${e(label)}">${badge}${tr(language, label)}${distance}</p>`;
 }
 
+export function deviationDescription(state) {
+  const distance = state.deviation?.distance;
+  const measured = Number.isFinite(distance) ? fill(t(state.language,'deviationBody'),{meters:Math.round(distance)}) : '';
+  return [measured,t(state.language,'deviationUncertainty')].filter(Boolean).join(' ');
+}
+
 /** 이탈 확정 시 한 번 여는 모달. app.js가 렌더 후 showModal()을 호출한다. */
 export function deviationDialog(state) {
   const d = state.deviation, { language } = state;
@@ -62,10 +68,10 @@ export function deviationDialog(state) {
   return `<dialog id="deviation-dialog" class="deviation-dialog" role="alertdialog" aria-labelledby="deviation-title" aria-describedby="deviation-body">
     <span class="pill ${simulated ? 'sim-badge' : ''}">${tr(language, simulated ? 'gpsSimulated' : 'gpsMeasured')}</span>
     <h2 id="deviation-title">${icon('warning', 24)}${tr(language, 'deviationTitle')}</h2>
-    <p id="deviation-body">${Number.isFinite(d.distance) ? tr(language, 'deviationBody', { meters: Math.round(d.distance) }) : ''} ${tr(language, 'deviationUncertainty')}</p>
+    <p id="deviation-body">${e(deviationDescription(state))}</p>
     <p class="fine-print">${tr(language, 'deviationSafety')} ${!state.boarded && !simulated?tr(language,'autoRecoverNote'):''}</p>
     ${state.error ? `<p class="place-status error" role="alert">${tr(language, state.error)}</p>` : ''}
-    <div class="action-row"><button class="primary" data-action="recover" ${state.busy ? 'disabled' : ''}>${icon('route')}${tr(language, state.busy ? 'searching' : 'deviationReroute')}</button><button class="secondary" data-action="close-deviation">${tr(language, 'deviationClose')}</button></div>
+    <div class="action-row">${state.boarded ? '' : `<button class="primary" data-action="recover" ${state.busy ? 'disabled' : ''}>${icon('route')}${tr(language, state.busy ? 'searching' : 'deviationReroute')}</button>`}<button class="secondary" data-action="close-deviation">${tr(language, 'deviationClose')}</button></div>
   </dialog>`;
 }
 

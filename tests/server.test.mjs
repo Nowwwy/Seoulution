@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-async function launch(t, mode) {
-  const child = spawn(process.execPath, ['server/index.mjs', mode], { env: { ...process.env, PORT: '0', HOST: '127.0.0.1', ROUTE_API_URL: '', VISION_API_URL: '', KAKAO_REST_API_KEY: '', PHOTO_OCR_URL: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
+async function launch(t, mode, environment = {}) {
+  const child = spawn(process.execPath, ['server/index.mjs', mode], { env: { ...process.env, PORT: '0', HOST: '127.0.0.1', ROUTE_API_URL: '', VISION_API_URL: '', KAKAO_REST_API_KEY: '', PHOTO_OCR_URL: '', NAVIGATION_URL:'', GOOGLE_MAPS_API_KEY:'', ODSAY_GOOGLE_COORDINATES_CONFIRMED:'false', ...environment }, stdio: ['ignore', 'pipe', 'pipe'] });
   t.after(async () => { if (child.exitCode === null) { child.kill(); await once(child,'exit'); } });
   const url = await new Promise((resolve, reject) => {
     let output = '';
@@ -51,9 +51,13 @@ test('service HTTP API fails closed without keys/endpoints and cannot return dem
   assert.equal(config.mode,'service');assert.equal(config.photoOCR,false);
   const camera=await api.post('/api/photo-card/check',{image:'data:image/jpeg;base64,'+'A'.repeat(128),context:{leg:{mode:'subway',line:'4호선',board:'명동',alight:'성수',stops:[]},state:'platform',lang:'ko'}});
   assert.equal(camera.status,503);assert.deepEqual(await camera.json(),{error:'SERVICE_NOT_CONFIGURED'});
-  const missingPlaces = await api.post('/api/places', { query: '성수', language: 'ko' });
-  assert.equal(missingPlaces.status, 503);
-  assert.deepEqual(await missingPlaces.json(), { error: 'SERVICE_NOT_CONFIGURED' });
+  const places = await api.post('/api/places', { query: '성수역', language: 'en' });
+  assert.equal(places.status,200);
+  const candidates=(await places.json()).places;
+  assert.ok(candidates.length>=3 && candidates.every(p=>p.source==='seoul'));
+  assert.equal(candidates[0].name.en,'Seongsu Station');
+  const blocked=await api.post('/api/routes',{...input,destinationCoordinates:[127.0559,37.5446],destinationSource:'google'});
+  assert.deepEqual(await blocked.json(),{error:'COMPLIANCE_PENDING'});
   const facilities=await api.post('/api/facilities',{category:'police',language:'ko',anchor:[126.9864,37.5609],geometry:[[126.9864,37.5609],[127.0559,37.5446]]});
   assert.equal(facilities.status,503);assert.deepEqual(await facilities.json(),{error:'SERVICE_NOT_CONFIGURED'});
   const response = await api.post('/api/routes', input);
@@ -66,4 +70,13 @@ test('service HTTP API fails closed without keys/endpoints and cannot return dem
   assert.equal((await recognition.json()).error, 'SERVICE_NOT_CONFIGURED');
   assert.equal((await api.post('/api/routes', { ...input, originCoordinates: [999,0] })).status, 400);
   assert.equal((await api.post('/api/routes', { ...input, destinationCoordinates: [999,0] })).status, 400);
+});
+
+test('a browser Maps key enables place suggestions independently of sending Google coordinates to a route provider',async t=>{
+  const api=await launch(t,'--service',{GOOGLE_MAPS_API_KEY:'test-only-browser-key'});
+  const config=await (await api.get('/api/config')).json();
+  assert.equal(config.googlePlaces,true); assert.equal(config.googleCoordinatesToOdsay,false);
+  const local=(await (await api.post('/api/places',{query:'明洞站',language:'en',scope:'local'})).json()).places;
+  assert.equal(local[0].name.en,'Myeong-dong Station');
+  assert.equal(local[0].source,'seoul');
 });

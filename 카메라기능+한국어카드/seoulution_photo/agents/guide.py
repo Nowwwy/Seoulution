@@ -45,8 +45,8 @@ LINES = {
     'photoNoDirection': ['사진에서 진행 방향을 확인할 수 없어요. {board}에서 출발할 때 전광판의 ‘다음 역’이 {next}인지 확인하세요.', 'The direction is unclear in this photo. When leaving {board}, look for {next} as the next stop.', 'この写真では進行方向を確認できません。{board}を出るとき、次の駅が{next}と表示されるか確認してください。', '这张照片看不清行驶方向。从{board}出发时，请确认屏幕上的下一站是{next}。'],
     'photoNoNext': ['이 사진에서는 진행 방향을 확인할 수 없어요. 전광판에 다음 역이 표시될 때 그 부분을 찍어 주세요.', 'The direction is unclear. Take a photo when the display shows the next stop.', 'この写真では方向を確認できません。次の駅が表示されたら、その部分を撮影してください。','这张照片看不清方向。请在显示屏标出下一站时拍下该区域。'],
     'photoBusCheck': ['이 사진으로는 버스 방향을 확인하기 어려워요. {stop}에서 {line}번 버스를 탈 때 {end} 정류장을 지나는지 확인하세요.', 'The photo does not confirm the bus direction. When boarding {line} at {stop}, check that it serves {end}.', '写真ではバスの方向を確認できません。{stop}で{line}番に乗る際、{end}に停まるか確認してください。','照片中看不清公交方向。在{stop}乘坐{line}路时，请确认会停靠{end}。'],
-    'boardLeft': ['{end}에 가려면 사진 왼쪽의 {next} 방면 표지를 따라가세요.', 'For {end}, follow the sign on the left of the photo toward {next}.','{end}へは写真左側の{next}方面の表示に従ってください。','前往{end}，请跟随照片左侧通往{next}方向的标志。'],
-    'boardRight': ['{end}에 가려면 사진 오른쪽의 {next} 방면 표지를 따라가세요.', 'For {end}, follow the sign on the right of the photo toward {next}.','{end}へは写真右側の{next}方面の表示に従ってください。','前往{end}，请跟随照片右侧通往{next}方向的标志。'],
+    'boardLeft': ['사진 왼쪽에 {next} 표기가 보여요. {end}까지 가는 경로에서 {here} 다음 역은 {next}입니다. 전광판의 다음 역과 맞는지 확인하세요.', 'The left side of the sign shows {next}. On your route to {end}, {next} follows {here}. Check the next stop on the display.', '写真の左側に{next}とあります。{end}への経路では{here}の次が{next}です。電光掲示板の次の駅を確認してください。','照片左侧写着{next}。前往{end}的路线中，{here}的下一站是{next}。请查看电子屏确认下一站。'],
+    'boardRight': ['사진 오른쪽에 {next} 표기가 보여요. {end}까지 가는 경로에서 {here} 다음 역은 {next}입니다. 전광판의 다음 역과 맞는지 확인하세요.', 'The right side of the sign shows {next}. On your route to {end}, {next} follows {here}. Check the next stop on the display.', '写真の右側に{next}とあります。{end}への経路では{here}の次が{next}です。電光掲示板の次の駅を確認してください。','照片右侧写着{next}。前往{end}的路线中，{here}的下一站是{next}。请查看电子屏确认下一站。'],
     'boardTarget': ['{here}에서 {end}까지는 다음 역이 {next}인 방향이에요. 표지에서 {next} 방면을 찾으세요.', 'From {here} toward {end}, look for the direction marked {next}. It should be your next stop.', '{here}から{end}へは、次が{next}になる方面です。{next}方面の表示を探してください。','从{here}前往{end}，请找{next}方向，下一站应是{next}。'],
     'arrowYes': ['맞는 방향이에요. {here}에서 화살표가 가리키는 {next} 방면으로 가세요.', 'The arrow points toward {next}. This is the right direction from {here} toward {end}.', '矢印は{next}方面です。{here}から{end}へ向かう方向で合っています。','箭头指向{next}。这是从{here}前往{end}的正确方向。'],
     'arrowNo': ['반대 방향이에요. 이 화살표는 {place} 방면입니다. {next} 방면 승강장으로 가세요.', 'The arrow points toward {place}. For {end}, go the other way and look for the platform toward {next}.', '矢印は{place}方面です。{end}へは反対方向です。{next}方面のホームを探してください。','箭头指向{place}，与前往{end}的方向相反。请找{next}方向的站台。'],
@@ -82,7 +82,8 @@ LINES = {
     'unlabelled': ['사진에 보이는 역 이름은 ‘{seen}’이에요. 전광판에 이 역이 ‘다음 역’으로 표시돼 있나요?', 'I read {seen}. Does the display label it as the next station?', '写真から{seen}を読み取りました。次の駅として表示されていますか？', '照片中读到了{seen}。它在屏幕上标为下一站吗？'],
     'confirmedPair': ['{current} → {next} 순서가 경로와 맞아요. {end}까지 그대로 타고 가세요.', '{current} → {next} matches your route. Stay on until {end}.', '{current} → {next}は予定どおりです。{end}まで乗ってください。', '{current} → {next}与路线一致。请乘坐至{end}。'],
     'legEnd': ['{current} → {next} 순서가 맞아요. 다음 역 {next}에서 내릴 준비를 하세요.', '{current} → {next} matches. Get ready to leave the train at {next}.', '{current} → {next}は予定どおりです。次の{next}で降りる準備をしてください。', '{current} → {next}与路线一致。请准备在下一站{next}下车。'],
-    'currentOnly': ['현재 역 표시는 {current}예요. 다음 역이나 방면 표시가 있어야 방향을 확인할 수 있어요.', 'The sign identifies the current station as {current}. Look for a next station or a direction arrow.', '現在の駅は{current}と読めます。次の駅か方面表示を確認してください。', '照片标出了当前站{current}。请查看下一站或方向箭头。'],
+    'routeAtSign': ['사진에 표시된 역은 {current}입니다. {end}까지 가는 경로에서 이 역 다음은 {next}입니다. 전광판의 다음 역을 확인해 주세요.', 'The sign shows {current}. On your route to {end}, the stop after it is {next}. Check the train display for the next stop.', '写真の駅名は{current}です。{end}までの経路では、その次の駅は{next}です。車内表示で次の駅を確認してください。', '照片中的站名是{current}。在前往{end}的路线中，下一站是{next}。请查看车内屏幕确认下一站。'],
+    'currentOnly': ['사진에 표시된 역은 {current}입니다. 다음 역이나 방면 표시가 있어야 방향을 확인할 수 있어요.', 'The sign identifies the current station as {current}. Look for a next station or a direction arrow.', '現在の駅は{current}と読めます。次の駅か方面表示を確認してください。', '照片标出了当前站{current}。请查看下一站或方向箭头。'],
     'severalNames': ['역 이름이 여러 개 보여요. 어느 쪽을 가리키는지 확인하려면 아래 질문을 보여 주세요.', 'Several station names are visible. Show the question below to check which way to go.', '複数の駅名が見えます。下の質問を見せて方面を確認してください。', '照片中有多个站名。请出示下方的问题确认方向。'],
     'photoConflict': ['사진 속 단서가 현재 구간과 맞지 않거나 서로 달라요. 아래 질문으로 방면을 확인해 보세요.', 'The clues disagree with each other or with this leg. Show the question below to check the direction.', '写真の表示が経路と異なるか、互いに一致しません。下の質問で方面を確認してください。', '照片中的线索与当前路段不符或互相矛盾。请出示下方的问题确认方向。'],
     'prompt': ['주변 사람에게 이 화면을 보여 주세요.', 'Show this screen to someone nearby.', 'この画面を近くの人に見せてください。', '请将此画面出示给附近的人。'],
@@ -142,10 +143,14 @@ def photo_question(step: dict, aboard: bool, result: dict) -> str:
                 return f"{target}에서 내리려고 해요. 이번에 내리면 되나요?"
             return f"{end}에서 내리려고 해요. 이 열차를 계속 타면 되나요?"
         return f"{target} 방면으로 가려고 해요. 여기서 {line} 열차를 타면 되나요?"
+    if result.get('reason') in ('boardTarget','routeAtSign'):
+        if aboard or result.get('viewedAboard'):
+            return f"{end}에서 내리려고 해요. 이 열차의 다음 역이 {target}인가요?"
+        return f"{end}에 가려고 해요. {target} 방면 열차는 어디에서 타나요?"
     if result.get('stationCandidate'):
         return f"표지에 ‘{result['stationCandidate']}’라고 적혀 있어요. 이게 지금 역 이름인가요, 다음 역 이름인가요?"
     if result.get('reason') == 'currentOnly':
-        return f"표지에 현재 역 이름이 보여요({result['currentStation']}). {end} 쪽으로 가려면 어느 방면인가요?"
+        return f"{end}에 가려고 해요. 이 열차를 타면 되나요?" if aboard else f"{end}에 가려면 어느 쪽 승강장으로 가야 하나요?"
     if aboard:
         return f"{end}에서 내리려고 해요. 이 열차의 다음 역이 어디인가요?"
     if result.get('readStations'):
@@ -181,7 +186,7 @@ def guidance(result: dict, step: dict, lang: str) -> dict:
     if result.get('reason') in ('needCurrent', 'laterStop', 'offLeg', 'otherNext', 'pairGap', 'unlabelled'):
         key = result['reason']
     if result.get('source') == 'photo':
-        key = {'currentOnly': 'currentOnly', 'severalNames': 'severalNames', 'conflict': 'photoConflict'}.get(result.get('reason'), key)
+        key = {'currentOnly': 'currentOnly', 'routeAtSign':'routeAtSign', 'severalNames': 'severalNames', 'conflict': 'photoConflict'}.get(result.get('reason'), key)
         if result.get('reason') in ('unreadable','noData','branch'):
             if step['type']=='subway':
                 key='photoNoDirection' if (result.get('expected') or {}).get('nameKo') else 'photoNoNext'

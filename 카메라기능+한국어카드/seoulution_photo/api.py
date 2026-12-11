@@ -2,7 +2,7 @@
 import asyncio
 import base64
 import os
-from contextlib import nullcontext
+from contextlib import asynccontextmanager, nullcontext
 from functools import lru_cache
 from io import BytesIO
 
@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from .agents.guide import card_prompt, korean_card
 from .context import Context
 from .guard import ApiError
+from .providers.card_writer import immediate_card
 from .providers.city import station_index
 from .reader import PhotoReader
 from .verdict import decision
@@ -63,6 +64,7 @@ async def check(photo: UploadFile = File(...), context: str = Form(...)):
     result = await decision(selected, evidence, image)
     if evidence.get('unavailable'):
         result['reason'] = 'readerUnavailable'
+    immediate_card(selected, result)
     return result
 
 
@@ -71,5 +73,17 @@ def card(context: Context):
     return {'ko': korean_card(context.to_step(), context.state == 'aboard', None), 'prompt': card_prompt(context.lang)}
 
 
-app = FastAPI(title='Seoulution Camera + Korean Card')
+@asynccontextmanager
+async def lifespan(app):
+    if reader().scene_ocr:
+        from .providers.scene_ocr import warm_reader
+        try:
+            await asyncio.to_thread(warm_reader)
+        except (OSError, RuntimeError, ImportError):
+            # The normal reader can still use Windows OCR when model loading fails.
+            pass
+    yield
+
+
+app = FastAPI(title='Seoulution Camera + Korean Card',lifespan=lifespan)
 app.include_router(router)

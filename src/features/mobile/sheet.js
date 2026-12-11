@@ -11,7 +11,7 @@ export function clampSheet(value, height, mapMinimum = 248) {
 }
 export function guidanceSheetBounds(height) {
   const max=Math.max(184,height-220),min=Math.min(184,max);
-  return {min,max,base:Math.min(max,Math.max(348,Math.min(360,height*.40)))};
+  return {min,max,base:Math.min(max,Math.max(348,Math.min(410,height*.52)))};
 }
 export function mountSheet(screen, view) {
   if (!screen) return () => {};

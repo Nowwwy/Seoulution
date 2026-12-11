@@ -1,5 +1,6 @@
+import { freshFix } from '../navigation/gps.js';
 import { renderJourneyProgress, renderMiniRoute } from './mini-route.js';
-import { sectorAction } from '../../shared/sectors.js';
+import { displayedSector, sectorAction } from '../../shared/sectors.js';
 import { sectorText } from './sector-copy.js';
 import { itineraryText, guidanceMilestone } from './itinerary.js';
 import { escapeHTML as e, icon } from './html.js';
@@ -17,23 +18,38 @@ export function destinationCard(state) {
   return `<div class="destination-card"><div class="destination-label"><span>${e(t(state.language,'destination'))}</span>${renderJourneyProgress(state)}</div>${placeName(destination,state.language)}<span class="remaining-time"><strong>${minutes===null?'—':e(new Intl.NumberFormat(state.language,{style:'unit',unit:'minute',unitDisplay:'short'}).format(minutes))}</strong><span>${e(t(state.language,minutes===null?'etaUnavailable':'remainingEstimate'))}</span></span></div>`;
 }
 export function guidancePanel(state,config,ui={}) {
-  const actual=currentStep(state), focus=Number.isInteger(state.timelineFocusIndex)?state.timelineFocusIndex:state.stepIndex;
-  const preview=focus!==state.stepIndex,step=state.route.steps[focus] || actual;
-  const shown={...state,stepIndex:focus},milestone=guidanceMilestone(shown),places=guidanceLocations(state);
-  const tr=key=>e(t(state.language,key)),copy=key=>e(sectorText(state.language,key));
-  const action=sectorAction(state), swipe=['complete','finish'].includes(action.action) && !preview;
-  const title=state.journeyComplete?sectorText(state.language,'finish'):localized(step.title,state.language);
-  return `<section class="active-guidance"><div class="guidance-step"><span>${state.journeyComplete?state.route.steps.length:focus+1} / ${state.route.steps.length}</span><h1>${e(title)}</h1>${config.mode==='demo'?`<span class="route-demo-label">${tr('routeExample')}</span>`:''}</div>
-    <article class="sector-card ${state.journeyComplete?'is-complete':''}" data-swipe-enabled="${swipe}" aria-label="${e(title)}">
-    ${state.journeyComplete?`<div class="sector-arrival-check">${icon('check',27)}</div><p class="sector-arrival-copy">${copy('arrived')}</p>${placeName(state.route.steps.at(-1).to,state.language)}`:`${preview?`<p class="sector-preview">${icon('locate',13)}${copy('preview')}</p>`:''}<div class="guidance-locations"><div class="sector-target"><span class="location-kind">${tr(milestone.label)}</span>${placeName(milestone.place,state.language)}</div><div class="sector-current"><span>${copy('currentShort')}</span>${placeName(places.current,state.language)}<span class="location-source">${tr(places.currentSource==='sign'?'sourceSign':'sourceRoute')}</span></div></div>${preview?`<p class="sector-swipe-hint"><button data-action="focus-current">${copy('current')}</button></p>`:''}<div class="sector-destination">${icon('pin',14)}<span>${tr('destination')}</span>${placeName(state.route.steps.at(-1).to,state.language)}</div>${renderMiniRoute(state)}`}
+  const focus=displayedSector(state), step=state.route.steps[focus], count=state.route.steps.length;
+ const preview=focus!==state.stepIndex, arrived=state.journeyComplete && !preview;
+ const milestone=guidanceMilestone({...state,stepIndex:focus}), places=guidanceLocations(state);
+ const tr=key=>e(t(state.language,key)),copy=key=>e(sectorText(state.language,key));
+ const title=arrived?sectorText(state.language,'finish'):localized(step.title,state.language);
+ const stepLabel=(preview?copy('preview')+' · ':'')+(focus+1)+' / '+count;
+ const start=preview?step.from:places.current;
+ const originLabel=preview?copy('start'):copy('currentShort');
+ const source=preview?'':`<span class="location-source">${tr(places.currentSource==='sign'?'sourceSign':'sourceRoute')}</span>`;
+ return `<section class="active-guidance"><div class="guidance-step" aria-live="polite" aria-atomic="true"><span>${stepLabel}</span><h1>${e(title)}</h1>${config.mode==='demo'?`<span class="route-demo-label">${tr('routeExample')}</span>`:''}</div>
+    <article id="guidance-sector" class="sector-card ${arrived?'is-complete':''}" role="group" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight" data-swipe-enabled="${count>1}" data-sector-index="${focus}" data-sector-count="${count}" data-current-index="${state.stepIndex}" data-sector-preview="${preview}" aria-label="${stepLabel} · ${e(title)}">
+    ${arrived?`<div class="sector-arrival-check">${icon('check',27)}</div><p class="sector-arrival-copy">${copy('arrived')}</p>${placeName(state.route.steps.at(-1).to,state.language)}`:`<div class="guidance-locations"><div class="sector-target"><span class="location-kind">${tr(milestone.label)}</span>${placeName(milestone.place,state.language)}</div><div class="sector-current"><span>${originLabel}</span>${placeName(start,state.language)}${source}</div></div><div class="sector-destination">${icon('pin',14)}<span>${tr('destination')}</span>${placeName(state.route.steps.at(-1).to,state.language)}</div>${renderMiniRoute(state)}`}
     </article></section>`;
+}
+export function gpsMode(state) {
+ const gps=freshFix(state.gps) && state.gps.position.accuracy<=25;
+ return `<span class="sector-mode" title="${e(sectorText(state.language,gps?'gps':'manual'))}">${icon(gps?'locate':'check',12)}${gps?'GPS':e(sectorText(state.language,'manualShort'))}</span>`;
 }
 export function sectorDock(state,ui={}) {
  const step=currentStep(state),result=sectorAction(state),copy=key=>e(sectorText(state.language,key));
- const preview=Number.isInteger(state.timelineFocusIndex) && state.timelineFocusIndex!==state.stepIndex;
- const label=result.action==='complete'?(preview?'previewConfirm':step.kind==='transfer'?'transfer':step.kind==='walk'?'walk':'complete'):({board:'board',finish:'finish',restart:'restart','safe-alight':'safeAlight',review:'review',recover:'recover'}[result.action] || 'check');
+ const index=displayedSector(state), count=state.route.steps.length, preview=index!==state.stepIndex;
+ const label=preview?'current':result.action==='complete'?(step.kind==='transfer'?'transfer':step.kind==='walk'?'walk':'complete'):({board:'board',finish:'finish',restart:'restart','safe-alight':'safeAlight',review:'review',recover:freshFix(state.gps,20000)?'replan':'recover'}[result.action] || 'check');
  const warning=state.error || state.offRoute || state.recoveryRequired || state.direction?.status==='wrong';
- const feedback=warning?t(state.language,state.error || (state.offRoute?'offRoute':state.recoveryRequired?'recoveryTitle':'wrong')):ui.feedbackKey?sectorText(state.language,ui.feedbackKey):sectorText(state.language,result.action==='board'?'beforeBoard':'swipe');
- const gps=state.gps.status==='tracking' && state.gps.position?.accuracy<=25 && Date.now()-state.gps.position.timestamp<=10000;
- return `<div class="sector-dock"><div class="sector-feedback ${warning?'warning':''}" role="${warning?'alert':'status'}"><span title="${e(feedback)}">${feedback?icon(warning?'warning':ui.feedbackKey?'check':result.action==='board'?'train':'swap',15):''}${e(feedback)}</span>${warning?`<button data-action="${state.error?'dismiss':state.recoveryRequired || step.kind!=='ride'?'help':'scan'}">${state.error?e(t(state.language,'close')):copy('read')}</button>`:state.undoSector?`<button data-action="undo-sector">${copy('undo')}</button>`:''}</div><button class="route-submit sector-complete" data-action="complete-sector" ${!result.enabled?'disabled':''}>${icon(state.journeyComplete?'route':result.action==='board'?'train':'check',23)}<span>${copy(label)}</span></button><div class="sector-dock-bottom"><button data-action="itinerary">${icon('route',17)}${e(itineraryText(state.language,'journey'))}${icon('chevron-right',16)}</button><span class="sector-mode" title="${copy(gps?'gps':'manual')}">${icon(gps?'locate':'check',12)}${gps?'GPS':copy('manualShort')}</span></div></div>`;
+ const feedbackKey=!preview && ui.feedbackKey || (count>1?'swipe':result.action==='board'?'beforeBoard':'manualShort');
+ const feedback=warning?t(state.language,state.error || (state.offRoute?'offRoute':state.recoveryRequired?'recoveryTitle':'wrong')):sectorText(state.language,feedbackKey);
+ const browse=(direction,disabled)=>{
+   const previous=direction==='prev', caption=copy(previous?'previousStep':'nextStep');
+   return `<button type="button" class="sector-browse" aria-controls="guidance-sector" data-action="browse-${direction}" aria-label="${caption}" title="${caption}" ${disabled?'disabled':''}>${icon(previous?'chevron-left':'chevron-right',20)}</button>`;
+ };
+ const primaryAction=preview?'focus-current':'complete-sector';
+ const symbol=preview?'locate':state.journeyComplete?'route':result.action==='board'?'train':'check';
+ return `<div class="sector-dock"><div class="sector-feedback ${warning?'warning':''}" role="${warning?'alert':'status'}"><span title="${e(feedback)}">${icon(warning?'warning':!preview && ui.feedbackKey?'check':'swap',15)}${e(feedback)}</span>${warning?`<button data-action="${state.error?'dismiss':state.recoveryRequired || step.kind!=='ride'?'help':'scan'}">${state.error?e(t(state.language,'close')):copy('read')}</button>`:state.undoSector && !preview?`<button data-action="undo-sector">${copy('undo')}</button>`:''}</div>
+   <div class="sector-actions">${count>1?browse('prev',index===0):''}<button class="route-submit sector-complete" data-action="${primaryAction}" ${!preview && !result.enabled?'disabled':''}>${icon(symbol,22)}<span>${copy(label)}</span></button>${count>1?browse('next',index===count-1):''}</div>
+   <div class="sector-dock-bottom"><button data-action="itinerary">${icon('route',17)}${e(itineraryText(state.language,'journey'))}${icon('chevron-right',16)}</button>${gpsMode(state)}</div></div>`;
 }

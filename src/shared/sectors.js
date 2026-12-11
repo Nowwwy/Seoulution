@@ -1,6 +1,16 @@
+import {metersBetween} from './route-tracking.js';
 import {validPoint} from './contracts.js';
 import {currentStep} from './guidance.js';
 import {distanceToRoute} from '../features/navigation/gps.js';
+export function displayedSector(state) {
+ const index=state.timelineFocusIndex;
+ return Number.isInteger(index) && state.route?.steps[index] ? index : state.stepIndex;
+}
+export function browseSectorIndex(state,direction) {
+ const index=displayedSector(state);
+ const next=index+direction;
+ return Math.abs(direction)===1 && state.route?.steps[next]?next:index;
+}
 export function sectorAction(state) {
  const step=currentStep(state);
  if(!step || state.busy) return {action:'none',enabled:false};
@@ -28,9 +38,15 @@ export function createSurfaceFocus() {
  return {reset,observe(state,position,now=Date.now()) {
   if(route!==state.route || index!==state.stepIndex) {route=state.route;index=state.stepIndex;announced=false;reset();}
   const step=currentStep(state);
-  if(announced || state.busy || state.journeyComplete || state.recoveryRequired || state.offRoute || state.direction?.status==='wrong' || step?.kind!=='walk' || !state.route.steps[index+1]) {reset();return null;}
+  if(announced || Number.isInteger(state.timelineFocusIndex) || state.busy || state.journeyComplete || state.recoveryRequired || state.offRoute || state.direction?.status==='wrong' || step?.kind!=='walk' || !state.route.steps[index+1]) {reset();return null;}
   if(!position || !Number.isFinite(position.accuracy) || position.accuracy<=0 || position.accuracy>25 || !Number.isFinite(position.timestamp) || now-position.timestamp>10000 || position.timestamp>now+2000 || !validPoint(position.coordinates)) {reset();return null;}
-  const distance=distanceToRoute(position.coordinates,[step.to.coordinates,step.to.coordinates]);
+  const [lng,lat]=position.coordinates, [endLng,endLat]=step.to.coordinates, [startLng,startLat]=step.from.coordinates;
+  const point={lng,lat};
+  const distance=metersBetween(point,{lng:endLng,lat:endLat});
+  const fromStart=metersBetween(point,{lng:startLng,lat:startLat});
+  // On short walks, a stationary fix at the origin is already inside the arrival radius.
+  // Preview only when its entire accuracy circle is measurably closer to the end.
+  if (fromStart - distance <= 2 * position.accuracy) { reset(); return null; }
   const distances=(step.geometryParts?.length ? step.geometryParts : [step.geometry]).map(path=>distanceToRoute(position.coordinates,path)).filter(Number.isFinite);
   if(distance>30 || !distances.length || Math.min(...distances)>40) {reset();return null;}
   if(position.timestamp<=last) return null;

@@ -61,6 +61,15 @@ async def decision(context, evidence, image):
     if is_rail and raw.get('reason') == 'unreadable' and not observed['next'] and not observed['toward']:
         if observed['current']:
             raw.update(reason='currentOnly', currentStation=observed['current'])
+            # Anchor the planned next station to the photographed station, even mid-leg.
+            line=step['linesKo'][0]
+            current_id=index.station_id(observed['current'],line)
+            following=[b for a,b in zip(step['railStops'],step['railStops'][1:])
+                       if a['nameKo']==observed['current']]
+            if current_id and len(following)==1:
+                next_id=index.station_id(following[0]['nameKo'],line)
+                if next_id in index.neighbours.get((current_id.partition('/')[0],current_id),()):
+                    raw.update(reason='routeAtSign', expected=following[0])
         else:
             names = index.sign_station_names(evidence.get('unlabelledLines') or [])
             if len(names) == 1:
@@ -81,7 +90,7 @@ async def decision(context, evidence, image):
     card = korean_card(step, raw['onboard'], raw)
     if raw['status'] == 'unknown' and observed['next'] and raw.get('reason') != 'conflict':
         card = f"다음 역이 {observed['next']}라고 표시돼요. {step['toKo']}까지 이 열차로 가면 되나요?" if aboard and is_rail else card
-    return {'status': raw['status'], 'action': raw['next'], 'message': message['text'], 'messageKo': message['ko'],
+    return {'status': raw['status'], 'surface': 'platform' if raw.get('board') else None, 'action': raw['next'], 'message': message['text'], 'messageKo': message['ko'],
             'messages': {lang: guidance(raw, step, lang)['text'] for lang in ('ko','en','ja','zh')},
             'evidence': observed_fields, 'reason': raw.get('reason'), 'reader': evidence.get('reader'),
             'card': {'visible': raw['status']=='unknown', 'ko': card, 'prompt': card_prompt(context.lang)}}

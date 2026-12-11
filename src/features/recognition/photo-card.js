@@ -8,7 +8,7 @@ export function photoContext(state) {
  const stops=step.stops?.length>=2?rideStops(step).slice(state.stopIndex || 0):[];
  const ordered=step.orderedStopNames || [];
  const currentIndex=ordered.indexOf(current.name.ko);
- const remaining=step.stops?stops.map(p=>p.name.ko):currentIndex>=0?ordered.slice(currentIndex):[];
+ const remaining=stops.length?stops.map(p=>p.name.ko):currentIndex>=0?ordered.slice(currentIndex):[];
  const line=String(step.line || '');
  if(!line) return null;
  const data=step.stopVerification;
@@ -27,9 +27,41 @@ export function photoDirection(state,result) {
  const find=name=>[...(step?.stops || []),...(data?.neighbors || [])].find(p=>Object.values(p.name).some(n=>normalize(n)===normalize(name)));
  const station=find(result.evidence.next || result.evidence.toward);
  // A wrong bus stop is a place mismatch, never proof of travel in the opposite direction.
- let status=result.status==='match'?'correct':result.status==='reverse'?'wrong':result.status==='stopMatch' && bus && verifyBusStop(state,result.evidence.stop || '').status==='correct'?'correct':'uncertain';
+ let status=result.status==='match'?'correct':['reverse','directionMismatch'].includes(result.status)?'wrong':result.status==='stopMatch' && bus && verifyBusStop(state,result.evidence.stop || '').status==='correct'?'correct':'uncertain';
  // Wall arrows seen from inside a train do not identify that train's movement.
- if(state.boarded && result.action==='findPlatform') status='uncertain';
+ if(state.boarded && (result.surface==='platform' || result.action==='findPlatform')) status='uncertain';
  const current=['match','reverse','placeMatch'].includes(result.status) && result.reason!=='conflict'?find(result.evidence.current):null;
  return {direction:{status,reason:result.reason || result.status,method:'photo-card',selectedStation:station,expectedStation:data?.neighbors.find(n=>n.id===data.expectedId),observation:{text:Object.values(result.evidence).filter(v=>typeof v==='string' && v).join(' · '),nextStops:result.evidence.next?[result.evidence.next]:[],context:state.boarded?'onboard':'platform',confidence:status==='uncertain'?0:1}},current};
+}
+
+
+// Phone photos can be several MB. Preserve small sign photos and downsample large originals before upload.
+export async function prepareSignPhoto(file) {
+ let blob=file;
+ if (file.size>700_000) {
+   const url=URL.createObjectURL(file);
+   try {
+     const image=new Image();
+     image.src=url;
+     await image.decode();
+     const scale=Math.min(1,2400/Math.max(image.naturalWidth,image.naturalHeight));
+     const canvas=document.createElement('canvas');
+     canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+     canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+     const ctx=canvas.getContext('2d');
+     if (ctx) {
+       ctx.fillStyle='#fff';
+       ctx.fillRect(0,0,canvas.width,canvas.height);
+       ctx.drawImage(image,0,0,canvas.width,canvas.height);
+       const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));
+       if (jpeg && jpeg.size<file.size) blob=jpeg;
+     }
+   } finally { URL.revokeObjectURL(url); }
+ }
+ return new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=reject;
+   reader.readAsDataURL(blob);
+ });
 }

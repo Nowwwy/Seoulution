@@ -8,7 +8,17 @@ export function createStore(language = 'ko') {
     get: () => state,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     update(patch) { state = { ...state, ...patch }; listeners.forEach(fn => fn(state)); },
-    setRoute(route, destinationRequest = null, options = [route,...(route.alternatives || [])]) { this.update({ route, routeOptions:options, deviation:null,deviationDialog:false, journeyComplete:false,timelineFocusIndex:null,undoSector:null, destinationRequest: destinationRequest || {destination:route.steps.at(-1).to.name.ko,destinationCoordinates:route.steps.at(-1).to.coordinates}, stepIndex: 0, stopIndex:0, boarded: false, direction: null, offRoute: false, recoveryRequired: false, location: route.steps[0].from, locationEvidence:{source:'route'}, helpTarget:'current', error: null }); },
+    planRoute() {
+      this.update({tab:'journey',route:null,stepIndex:0,stopIndex:0,boarded:false,journeyComplete:false,
+        direction:null,location:null,locationEvidence:null,recoveryRequired:false,undoSector:null,
+        timelineFocusIndex:null,offRoute:false,deviation:null,deviationDialog:false,error:null});
+    },
+    resumeRoute(saved) {
+      const tracking = state.gps.status === 'tracking' || state.gps.status === 'uncertain';
+      this.update({...saved, tab:'journey', busy:false, error:null, language:state.language, gps:state.gps,
+        deviationDialog:false, deviation:tracking ? saved.deviation : null, offRoute:tracking && saved.offRoute});
+    },
+    setRoute(route, destinationRequest = null) { this.update({ route, deviation:null,deviationDialog:false, journeyComplete:false,timelineFocusIndex:null,undoSector:null, destinationRequest: destinationRequest || {destination:route.steps.at(-1).to.name.ko,destinationCoordinates:route.steps.at(-1).to.coordinates}, stepIndex: 0, stopIndex:0, boarded: false, direction: null, offRoute: false, recoveryRequired: false, location: route.steps[0].from, locationEvidence:{source:'route'}, helpTarget:'current', error: null }); },
     completeSector() { const result=completeSector(state); if(result) this.update(result.patch); return result?.kind || null; },
     undoSector() { const undo=state.undoSector; if(!undo || undo.route!==state.route || state.busy) return false; this.update({...undo.before,undoSector:null,timelineFocusIndex:null}); return true; },
     recordDirection(direction,location=null) {
@@ -30,7 +40,7 @@ export function createStore(language = 'ko') {
     advance() {
       if (!state.route || state.recoveryRequired || state.stepIndex >= state.route.steps.length - 1) return;
       const stepIndex = state.stepIndex + 1;
-      this.update({ stepIndex, stopIndex:0, boarded: false, direction: null, location: state.route.steps[stepIndex].from, locationEvidence:{source:'route'}, helpTarget:'current', offRoute: false });
+      this.update({ stepIndex, timelineFocusIndex:null, stopIndex:0, boarded: false, direction: null, location: state.route.steps[stepIndex].from, locationEvidence:{source:'route'}, helpTarget:'current', offRoute: false });
     }
   };
 }

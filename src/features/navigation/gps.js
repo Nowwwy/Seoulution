@@ -69,38 +69,205 @@ export function measureDeviation(state, position, step, now = Date.now()) {
   return { ...next, phase: confirmed ? (offRoute ? 'ON_ROUTE' : 'OFF_ROUTE') : phase, acceptedAt: position.timestamp, count: confirmed ? 0 : count };
 }
 
-export function createGPS(onPosition,onStatus) {
-  let watch=null,timer=null,generation=0,polling=false;
-  function stop() {
-    generation++;
-    if(watch!==null)navigator.geolocation?.clearWatch(watch);
-    clearInterval(timer);timer=null;watch=null;polling=false;
+
+export function freshFix(gps, maxAge=10000) {
+  const age = Date.now() - gps.position?.timestamp;
+  return gps.status === 'tracking' && age >= 0 && age <= maxAge;
+}
+
+const degrees = angle => (angle % 360 + 360) % 360;
+const radians = Math.PI / 180;
+const screenAngle = () => window.screen?.orientation?.angle ?? window.orientation ?? 0;
+
+function projectedHeading(east, north, backEast, backNorth) {
+  // With the screen upright its top edge points at the sky. Use the rear camera's horizontal axis.
+  if (Math.hypot(east, north) < 0.55) { east = backEast; north = backNorth; }
+  return Math.hypot(east, north) > 0.01 ? degrees(Math.atan2(east, north) / radians) : null;
+}
+
+export function compassHeading(event, screenRotation = 0) {
+  const native = event.webkitCompassHeading, accuracy = event.webkitCompassAccuracy;
+  if (Number.isFinite(native) && native >= 0 && native <= 360
+    && (!Number.isFinite(accuracy) || (accuracy >= 0 && accuracy <= 50))) return degrees(native + screenRotation);
+  if ((!event.absolute && event.type !== 'deviceorientationabsolute') || !Number.isFinite(event.alpha)) return null;
+  const x = Math.sin(screenRotation * radians), y = Math.cos(screenRotation * radians);
+  const beta = (event.beta ?? 0) * radians, gamma = (event.gamma ?? 0) * radians;
+  const heading = projectedHeading(x * Math.cos(gamma), x * Math.sin(beta) * Math.sin(gamma) + y * Math.cos(beta),
+    -Math.sin(gamma), Math.sin(beta) * Math.cos(gamma));
+  return heading === null ? null : degrees(heading - event.alpha);
+}
+
+export function quaternionHeading(quaternion, screenRotation = 0) {
+  if (quaternion?.length !== 4 || !quaternion.every(Number.isFinite)) return null;
+  const norm = Math.hypot(...quaternion);
+  if (Math.abs(norm - 1) > .02) return null;
+  const [x,y,z,w] = quaternion.map(v => v / norm);
+  const sx = Math.sin(screenRotation * radians), sy = Math.cos(screenRotation * radians);
+  return projectedHeading(
+    sx * (1 - 2*(y*y + z*z)) + sy * 2*(x*y - z*w),
+    sx * 2*(x*y + z*w) + sy * (1 - 2*(x*x + z*z)),
+    -2*(x*z + y*w), -2*(y*z - x*w)
+  );
+}
+
+// The position's GPS course describes motion over the ground, independently of the phone's facing direction.
+export function movingCourse(coords) {
+  return Number.isFinite(coords.heading) && coords.heading >= 0 && coords.heading < 360
+    && Number.isFinite(coords.speed) && coords.speed >= 1 && Number.isFinite(coords.accuracy) && coords.accuracy >= 0 && coords.accuracy <= 30
+    ? coords.heading : null;
+}
+
+export function createCompass(onChange) {
+  let enabled = false, attempt = 0, sensor = null, fallbackTimer, noReadingTimer;
+  let bearing = null, course = null, courseAt = 0, state = 'idle', lastOutput = [];
+  function publish() {
+    const validCourse = Date.now()-courseAt <= DEVIATION.maxAgeMs ? course : null;
+    const source = bearing !== null ? 'compass' : validCourse !== null ? 'course' : null;
+    const next = [bearing ?? validCourse, source, bearing !== null ? 'active' : state];
+    if (next.some((value,i) => value !== lastOutput[i])) { lastOutput = next; onChange(...next); }
+  }
+  function stopSensor() {
+    if (sensor) { sensor.onreading = sensor.onerror = null; sensor.stop(); sensor = null; }
+  }
+  function readEvent(event) {
+    if (!enabled || (!Number.isFinite(event.webkitCompassHeading) && !event.absolute && event.type !== 'deviceorientationabsolute')) return;
+    const reading = compassHeading(event, screenAngle());
+    if (reading === null) return;
+    clearTimeout(fallbackTimer); clearTimeout(noReadingTimer); stopSensor();
+    bearing = reading; state = 'active'; publish();
+  }
+  function fallbackSensor(id) {
+    if (!enabled || id !== attempt || bearing !== null || sensor || typeof globalThis.AbsoluteOrientationSensor !== 'function') return;
+    try {
+      sensor = new AbsoluteOrientationSensor({frequency:10, referenceFrame:'device'});
+      sensor.onreading = () => {
+        const reading = quaternionHeading(sensor.quaternion, screenAngle());
+        if (reading !== null) { bearing = reading; state = 'active'; clearTimeout(noReadingTimer); publish(); }
+      };
+      sensor.onerror = event => {
+        stopSensor(); bearing = null;
+        state = ['NotAllowedError','SecurityError'].includes(event.error?.name) ? 'denied' : 'unavailable';
+        publish();
+      };
+      sensor.start();
+    } catch (error) {
+      stopSensor();
+      state = error.name === 'SecurityError' || error.name === 'NotAllowedError' ? 'denied' : 'unavailable';
+      publish();
+    }
+  }
+  function listen() {
+    window.addEventListener('deviceorientationabsolute',readEvent);
+    window.addEventListener('deviceorientation',readEvent);
+  }
+  function start(retry = false) {
+    if (enabled && (!retry || bearing !== null || state === 'waiting')) return;
+    enabled = true;
+    const id = ++attempt;
+    clearTimeout(fallbackTimer); clearTimeout(noReadingTimer); stopSensor();
+    listen(); // Let the browser deliver already-permitted vendor events even when the permission API is unavailable.
+    state = 'waiting'; publish();
+    // Also expose retry if a permission sheet is dismissed without settling its promise.
+    noReadingTimer = setTimeout(() => {
+      if (id === attempt && bearing === null && state === 'waiting') { state = 'unavailable'; publish(); }
+    }, 4000);
+    const watchForReading = () => {
+      if (!enabled || attempt !== id || bearing !== null) return;
+      fallbackTimer = setTimeout(() => fallbackSensor(id), 1200);
+    };
+    const sensorEvent = globalThis.DeviceOrientationEvent;
+    if (!sensorEvent && !('ondeviceorientation' in window) && typeof globalThis.AbsoluteOrientationSensor !== 'function') {
+      state = 'unsupported'; publish(); return;
+    }
+    if (typeof sensorEvent?.requestPermission !== 'function') { watchForReading(); return; }
+    // Keep the first call on the tap stack. Older WebKit implementations accept only the no-argument form.
+    request(true);
+    function request(absolute) {
+      const handleError = error => {
+        if (attempt !== id || bearing !== null) return;
+        if (absolute && error?.name === 'TypeError') { request(false); return; }
+        if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') { state = 'denied'; publish(); }
+        else watchForReading();
+      };
+      try {
+        const result = absolute ? sensorEvent.requestPermission(true) : sensorEvent.requestPermission();
+        Promise.resolve(result).then(permission => {
+          if (attempt !== id || bearing !== null) return;
+          if (permission === 'granted') watchForReading();
+          else { state = 'denied'; publish(); }
+        },handleError);
+      } catch (error) { handleError(error); }
+    }
   }
   return {
-    get active(){return watch!==null;},
-    start(){
-      if(watch!==null)return;
-      if(!globalThis.isSecureContext || !navigator.geolocation)return onStatus('unavailable');
-      const id=++generation, options={enableHighAccuracy:true,maximumAge:0,timeout:10000};
-      let last=0;
-      const fix=p=>{
-        if(id!==generation || p.timestamp<=last)return;
-        last=p.timestamp;
-        onPosition({coordinates:[p.coords.longitude,p.coords.latitude],accuracy:p.coords.accuracy,timestamp:p.timestamp,source:'GPS'});
+    start,
+    fix(coords, timestamp) { course = movingCourse(coords); courseAt = timestamp; publish(); },
+    refresh:publish,
+    stop() {
+      enabled = false; attempt++; clearTimeout(fallbackTimer); clearTimeout(noReadingTimer);
+      window.removeEventListener('deviceorientationabsolute',readEvent);
+      window.removeEventListener('deviceorientation',readEvent);
+      stopSensor(); bearing = null; course = null; state = 'idle'; publish();
+    }
+  };
+}
+
+export function createGPS(onPosition, onStatus, onHeading = () => {}) {
+  let watch = null, timer = null, generation = 0, polling = false, previousStatus = null;
+  const compass = createCompass(onHeading);
+  function status(value) {
+    if (value !== previousStatus) onStatus(value);
+    previousStatus = value;
+  }
+  function stop() {
+    generation++;
+    if (watch !== null) navigator.geolocation?.clearWatch(watch);
+    clearInterval(timer);
+    timer = null; watch = null; polling = false;
+    compass.stop();
+  }
+  return {
+    get active() { return watch !== null; },
+    start() {
+      if (!globalThis.isSecureContext || !navigator.geolocation) return status('unavailable');
+      if (watch !== null) { compass.start(true); return; }
+      const id = ++generation;
+      compass.start();
+      const options = {enableHighAccuracy:true, maximumAge:0, timeout:10000};
+      let last = -Infinity;
+      const fix = p => {
+        if (id !== generation || !p.coords || !Number.isFinite(p.timestamp) || p.timestamp <= last) return;
+        const now = Date.now(), coordinates = [p.coords.longitude, p.coords.latitude];
+        if (p.timestamp > now || now - p.timestamp > DEVIATION.maxAgeMs || !validPoint(coordinates)
+          || !Number.isFinite(p.coords.accuracy) || p.coords.accuracy < 0) {
+          if (now - last > DEVIATION.maxAgeMs) status('uncertain');
+          return;
+        }
+        last = p.timestamp;
+        previousStatus = null;
+        compass.fix(p.coords, last);
+        onPosition({coordinates, accuracy:p.coords.accuracy, timestamp:last, source:'GPS'});
       };
-      const error=e=>{
-        if(id!==generation)return;
-        if(e.code===1){stop();onStatus('denied');}
-        else if(Date.now()-last>10000)onStatus(e.code===3?'uncertain':'unavailable');
+      const error = e => {
+        if (id !== generation) return;
+        if (e.code === 1) { stop(); status('denied'); }
+        else if (Date.now() - last > DEVIATION.maxAgeMs) status(e.code === 3 ? 'uncertain' : 'unavailable');
       };
-      onStatus('locating');
-      watch=navigator.geolocation.watchPosition(fix,error,options);
-      timer=setInterval(()=>{
-        if(id!==generation || polling || Date.now()-last<4500)return;
-        polling=true;
-        navigator.geolocation.getCurrentPosition(p=>{if(id===generation)polling=false;fix(p);},e=>{if(id===generation)polling=false;error(e);},options);
-      },3000);
+      status('locating');
+      try {
+        watch = navigator.geolocation.watchPosition(fix, error, options);
+        timer = setInterval(() => {
+          if (id !== generation) return;
+          compass.refresh();
+          if (polling || Date.now() - last < 4500) return;
+          if (Number.isFinite(last) && Date.now() - last > DEVIATION.maxAgeMs) status('uncertain');
+          polling = true;
+          navigator.geolocation.getCurrentPosition(p => { if (id === generation) polling=false; fix(p); },
+            e => { if (id === generation) polling=false; error(e); }, options);
+        }, 3000);
+      } catch { stop(); status('unavailable'); }
     },
-    stop(){stop();onStatus('idle');}
+    retryCompass() { if (watch !== null) compass.start(true); },
+    stop() { stop(); status('idle'); }
   };
 }

@@ -27,3 +27,82 @@
 .deviation-dialog h2 { display: flex; align-items: center; gap: 10px; color: #a4472b; font-size: 20px; margin: 12px 0 8px; }
 .deviation-dialog p { line-height: 1.6; margin: 8px 0; }
 .deviation-dialog .action-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+.current-position-marker {
+  display: block;
+  position: relative;
+  width: 90px;
+  height: 90px;
+  pointer-events: none;
+}
+.current-position-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  width: 19px;
+  height: 19px;
+  box-sizing: border-box;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #267bf3;
+  box-shadow: 0 1px 5px #0e49936b;
+}
+.current-position-cone {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+.current-position-cone::before, .current-position-cone::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform: translateX(-50%);
+}
+.current-position-cone::before {
+  width: 62px;
+  height: 43px;
+  clip-path: polygon(0 25%, 14% 11%, 32% 3%, 50% 0, 68% 3%, 86% 11%, 100% 25%, 50% 100%);
+  background: linear-gradient(to top, #287cf9e8, #61a6fe8c);
+}
+.current-position-cone::after {
+  bottom: calc(50% + 8px);
+  width: 15px;
+  height: 13px;
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+  background: #1468d9;
+}
+.current-position-cone[data-source="course"]::before { display: none; }
+.map-heading-status {
+  position:absolute;
+  left:14px;
+  bottom:93px;
+  max-width:min(270px,calc(100% - 83px));
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 8px;
+  color:#253b57;
+  background:#fffffff5;
+  border:1px solid #d8e3f1;
+  border-radius:10px;
+  box-shadow:0 1px 6px #263c5224;
+  font-size:12px;
+  line-height:1.35;
+}
+.map-heading-status button {
+  background:#eef4ff;
+  color:#174e98;
+  border:0;
+  border-radius:6px;
+  padding:4px 7px;
+  white-space:nowrap;
+  min-height:32px;
+  font:inherit;
+  font-weight:650;
+}
+.guidance-mode .map-heading-status { bottom:83px; }
+.current-position-cone[hidden], .map-heading-status[hidden], .map-heading-status button[hidden],
+.feature-menu [data-action="gps-stop"][hidden] { display:none; }

@@ -4,9 +4,9 @@ import { request } from './http.js';
 import { validateRoute, validateObservation, validPoint, languages } from '../shared/contracts.js';
 export function createProviders() {
   return {
-    places: { async search(query, language) {
-      const data = await request('/api/places', { query, language });
-      if (!Array.isArray(data.places) || data.places.length > 20 || data.places.some(p => typeof p.id !== 'string' || typeof p.address !== 'string' || !validPoint(p.coordinates) || !languages.every(l=>typeof p.name?.[l]==='string'))) throw new Error('INVALID_PLACES');
+    places: { async search(query, language, scope, signal) {
+      const data = await request('/api/places', { query, language, scope }, signal);
+      if (!Array.isArray(data.places) || data.places.length > 40 || data.places.some(p => typeof p.id !== 'string' || typeof p.address !== 'string' || !validPoint(p.coordinates) || !languages.every(l=>typeof p.name?.[l]==='string'))) throw new Error('INVALID_PLACES');
       return data.places;
     } },
     facilities: { async search(input) { return validateFacilities(await request('/api/facilities',input)); } },

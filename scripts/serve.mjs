@@ -31,7 +31,8 @@ try {
  }
  if(!env.PHOTO_OCR_URL && existsSync(python)) {
   env.PHOTO_OCR_URL=await startPython(python,'seoulution_photo.api:app',resolve(root,'카메라기능+한국어카드'),'/openapi.json',
-   {...env,OPENAI_API_KEY:env.PHOTO_OCR_USE_CLOUD==='1'?(env.OPENAI_API_KEY || ''):''});
+   {...env, PHOTO_CARD_OPENAI_KEY:env.OPENAI_API_KEY || '',
+    OPENAI_API_KEY:env.PHOTO_OCR_USE_CLOUD==='1'?(env.OPENAI_API_KEY || ''):''});
  } else if(!env.PHOTO_OCR_URL) console.log('Camera recognition needs npm run setup:ocr.');
  if(!stopping) launch(process.execPath,['server/index.mjs',...process.argv.slice(2)],env);
 } catch(error) {console.error(error.message);stop(1);}

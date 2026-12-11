@@ -23,6 +23,6 @@ export async function searchServicePlaces(query) {
     if (!response.ok) throw new Error();
     const data = await response.json();
     if (!Array.isArray(data.documents)) throw new Error();
-    return data.documents.map(p => ({ id: `kakao:${p.id}`, name: names(p.place_name,p.place_name,p.place_name,p.place_name), label: p.place_name, address: p.road_address_name || p.address_name, coordinates: [Number(p.x),Number(p.y)] })).filter(p => validPoint(p.coordinates) && typeof p.label === 'string');
+    return data.documents.map(p => ({ id: `kakao:${p.id}`, source:'kakao', kind:p.category_group_code==='SW8'?'rail':p.category_name?.includes('버스정류장')?'bus':'place', name: names(p.place_name,p.place_name,p.place_name,p.place_name), label: p.place_name, address: p.road_address_name || p.address_name, coordinates: [Number(p.x),Number(p.y)] })).filter(p => validPoint(p.coordinates) && typeof p.label === 'string');
   } catch { throw new Error('UPSTREAM_UNAVAILABLE'); }
 }

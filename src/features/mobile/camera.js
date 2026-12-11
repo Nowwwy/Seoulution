@@ -18,15 +18,41 @@ const rows={
  failed:['사진을 확인하지 못했어요. 다시 시도하거나 한국어 카드를 보여주세요.','Could not check the photo. Try again or show the Korean card.','写真を確認できません。再試行するか韓国語カードを見せてください。','无法确认照片，请重试或出示韩语卡片。'],
  privacy:['선택한 사진은 판독 서버로 전송됩니다. 얼굴과 개인정보는 피해서 찍어주세요.','The selected photo is sent to the recognition server. Avoid faces and personal information.','選択した写真は判読サーバーへ送信されます。顔や個人情報を写さないでください。','所选照片将发送至识别服务器，请避免拍摄人脸和个人信息。'],
  noContext:['지하철·버스의 안내 위치를 확인한 뒤 사진으로 방향을 확인해주세요.','Confirm your current subway or bus step before checking a photo.','地下鉄・バスの案内位置を確認してから撮影してください。','请先确认地铁或公交导航位置，再拍照确认方向。'],
+ match:['맞는 방향입니다','You’re going the right way','正しい方向です','方向正确'],
+ reverse:['반대 방향입니다','You’re going the opposite way','反対方向です','方向相反'],
+ wallMatch:['표지가 가리키는 방면은 맞습니다','The sign points the right way','標識の方面は合っています','标志指向正确方向'],
+ wallReverse:['표지가 반대 방면을 가리킵니다','The sign points the other way','標識は反対方面を示しています','标志指向相反方向'],
+ unknown:['방향을 확인할 단서가 더 필요해요','More information is needed','方向を確認するには追加の情報が必要です','还需要更多信息来确认方向'],
+ placeMatch:['경로에 있는 역입니다','This station is on your route','経路上の駅です','此站在路线上'],
+ placeMismatch:['경로와 다른 역입니다','This station differs from your route','経路と異なる駅です','此站与路线不符'],
+ stopMatch:['승차 정류장이 맞습니다','This is your bus stop','乗車する停留所です','这是您的上车站'],
+ stopMismatch:['승차할 정류장이 다릅니다','This is a different bus stop','乗車する停留所と異なります','这不是您的上车站'],
  result:['사진 확인 결과','Photo result','写真の確認結果','照片确认结果'],
+ aiQuestion:['AI 질문','AI question','AIの質問','AI 提问'],templateQuestion:['기본 질문','Standard question','定型の質問','预设提问'],
  ask:['주변 사람에게 이 질문을 보여주세요.','Show this question to someone nearby.','近くの人にこの質問を見せてください。','请向身边的人出示此问题。'],
  manual:['다음 역을 직접 선택해 확인','Check the next station manually','次の駅を選んで確認','选择下一站确认'],
  recheck:['선택 언어로 다시 확인해주세요.','Check again in your selected language.','選択した言語でもう一度確認してください。','请使用所选语言重新确认。']
 };
 export const cameraText=(language,key)=>rows[key]?.[['ko','en','ja','zh'].indexOf(language)] || rows[key]?.[0] || key;
+export function renderPhotoResult(state,result,showEvidence=true) {
+ if (!result) return '';
+ const lang=state.language,tr=key=>e(cameraText(lang,key));
+ const opposite=['reverse','directionMismatch','stopMismatch','placeMismatch'].includes(result.status);
+ let title=result.status==='directionMismatch'?'reverse':result.status;
+ if (result.surface==='platform' && state.boarded && ['match','reverse'].includes(result.status)) {
+   title=result.status==='match'?'wallMatch':'wallReverse';
+ }
+ const tone=opposite?'reverse':result.status==='unknown'?'warning':'confirmed';
+ const message=result.messages?.[lang] || (lang==='ko'?result.messageKo:lang===result.language?result.message:cameraText(lang,'recheck'));
+ const evidence=Object.values(result.evidence).filter(value=>typeof value==='string' && value);
+ return `<section class="camera-result ${tone}" data-photo-verdict="${e(result.status)}" tabindex="-1" aria-live="polite">
+   <h2>${icon(tone==='confirmed'?'check':'warning',24)}${tr(title)}</h2><p>${e(message)}</p>
+   ${lang!=='ko' && result.status!=='unknown'?`<p class="korean-action" lang="ko" translate="no">${e(result.messageKo)}</p>`:''}
+   ${result.card.visible?`<div class="camera-question"><p>${tr('ask')}</p><strong lang="ko" translate="no">${e(result.card.ko)}</strong></div>`:''}
+   ${showEvidence && evidence.length?`<details class="camera-evidence"><summary>${e(t(lang,'readText'))}</summary><p translate="no">${e(evidence.join(' · '))}</p></details>`:''}</section>`;
+}
+
 export function renderCamera(state,config,photo,ui={}) {
  const tr=key=>e(cameraText(state.language,key)),common=key=>e(t(state.language,key)),context=photoContext(state),current=guidanceLocations(state).current,result=ui.cameraResult;
- const message=result?.messages?.[state.language] || (state.language==='ko'?result?.messageKo:state.language===result?.language?result?.message:cameraText(state.language,'recheck'));
- const warning=result && !['match','stopMatch','placeMatch'].includes(result.status);
- return `<header class="dedicated-header"><button data-action="back-guidance" aria-label="${common('backGuidance')}">${icon('chevron-left',25)}</button><h1>${tr('title')}</h1>${renderMenu(state.language)}</header><main id="main-content" class="dedicated-main camera-screen">${!context?`<p class="dedicated-intro">${tr('noContext')}</p>`:`<section class="camera-context">${placeName(current,state.language)}<span class="location-source">${common(state.locationEvidence?.source==='sign'?'sourceSign':'sourceRoute')}</span></section><p class="dedicated-intro">${tr('intro')}</p><div class="camera-preview">${photo?`<img src="${e(photo)}" alt="${tr('photoAlt')}">`:`${icon('camera',45)}<span>${tr('empty')}</span>`}</div><div class="camera-inputs"><label class="primary file-label">${icon('camera',21)}${tr('take')}<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" ${state.busy?'disabled':''}></label><label class="secondary file-label">${icon('image',21)}${tr('gallery')}<input id="photo-gallery" type="file" accept="image/jpeg,image/png,image/webp" ${state.busy?'disabled':''}></label></div><button class="primary full-width camera-submit" data-action="camera-analyze" ${!photo || state.busy || !config.photoOCR?'disabled':''}>${state.busy?'<span class="spinner"></span>':icon('scan',21)}${tr(state.busy?'loading':'analyze')}</button>${!config.photoOCR?`<p class="camera-notice" role="status">${tr('unavailable')}</p>`:''}<p class="fine-print">${tr('privacy')}</p>${ui.cameraError?`<p class="camera-notice" role="alert">${tr(ui.cameraError)}</p>`:''}${result?`<section class="camera-result ${warning?'warning':''}" aria-live="polite"><h2>${icon(warning?'warning':'check',22)}${tr('result')}</h2><p>${e(message)}</p>${Object.values(result.evidence).some(v=>v)?`<div class="camera-evidence"><span>${common('readText')}</span><p translate="no">${e(Object.values(result.evidence).filter(v=>typeof v==='string' && v).join(' · '))}</p></div>`:''}${result.card.visible?`<div class="camera-question"><p>${tr('ask')}</p><strong lang="ko">${e(result.card.ko)}</strong></div>`:''}</section>`:''}`}<div class="camera-fallback"><button class="secondary full-width" data-action="scan">${icon('compass',21)}${tr('manual')}</button><button class="primary full-width" data-action="help">${icon('question-card',22)}${common('questionCard')}</button></div></main>`;
+ return `<header class="dedicated-header"><button data-action="back-guidance" aria-label="${common('backGuidance')}">${icon('chevron-left',25)}</button><h1>${tr('title')}</h1>${renderMenu(state.language)}</header><main id="main-content" class="dedicated-main camera-screen">${renderPhotoResult(state,result)}${!context?`<p class="dedicated-intro">${tr('noContext')}</p>`:`<section class="camera-context">${placeName(current,state.language)}<span class="location-source">${common(state.locationEvidence?.source==='sign'?'sourceSign':'sourceRoute')}</span></section><div class="boarding-tabs" role="group" aria-label="${common('cardStatus')}">${[false,true].map(aboard=>`<button type="button" data-boarded="${aboard}" aria-pressed="${context.state===(aboard?'aboard':'platform')}" ${state.busy?'disabled':''}>${common(aboard?'onboard':'beforeBoard')}</button>`).join('')}</div><p class="dedicated-intro">${tr('intro')}</p><div class="camera-preview">${photo?`<img src="${e(photo)}" alt="${tr('photoAlt')}">`:`${icon('camera',45)}<span>${tr('empty')}</span>`}</div><div class="camera-inputs"><label class="primary file-label">${icon('camera',21)}${tr('take')}<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" ${state.busy?'disabled':''}></label><label class="secondary file-label">${icon('image',21)}${tr('gallery')}<input id="photo-gallery" type="file" accept="image/jpeg,image/png,image/webp" ${state.busy?'disabled':''}></label></div><button class="primary full-width camera-submit" data-action="camera-analyze" ${!photo || state.busy || !config.photoOCR?'disabled':''}>${state.busy?'<span class="spinner"></span>':icon('scan',21)}${tr(state.busy?'loading':'analyze')}</button>${!config.photoOCR?`<p class="camera-notice" role="status">${tr('unavailable')}</p>`:''}<p class="fine-print">${tr('privacy')}</p>${ui.cameraError?`<p class="camera-notice" role="alert">${tr(ui.cameraError)}</p>`:''}`}<div class="camera-fallback"><button class="secondary full-width" data-action="scan">${icon('compass',21)}${tr('manual')}</button><button class="primary full-width" data-action="help">${icon('question-card',22)}${common('questionCard')}</button></div></main>`;
 }

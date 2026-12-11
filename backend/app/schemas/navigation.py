@@ -8,7 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 # 좌표 출처. GOOGLE 좌표를 ODsay에 넘기는 것은 계약 확인 플래그로 제어한다.
-CoordinateSource = Literal["OSM", "ODSAY", "GOOGLE", "SIMULATION", "GPS", "MANUAL"]
+CoordinateSource = Literal["SEOUL", "KAKAO", "OSM", "ODSAY", "GOOGLE", "SIMULATION", "GPS", "MANUAL"]
 
 
 class Coordinate(BaseModel):

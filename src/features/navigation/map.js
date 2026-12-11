@@ -4,18 +4,88 @@ import { hasGeometry, localized } from '../../shared/contracts.js';
 import { t } from '../mobile/i18n.js';
 import { icon } from '../mobile/html.js';
 
+const STREET_ZOOM = 16;
 const latLng = ([lng, lat]) => ({ lat, lng });
 
 export function mountMap(el, state, config, view = {}, selected = null) {
   if (!el) return () => {};
   const tr = key => t(state.language, key);
-  const activeGPS = ['tracking', 'locating', 'uncertain'].includes(state.gps.status);
+  let gps = state.gps;
+  let map, mapsLibrary, markerLibrary, currentPin, accuracyCircle, headingCone, bearingListener;
+  const locate = document.createElement('button');
+  const headingStatus = document.createElement('div');
+  headingStatus.className = 'map-heading-status';
+  headingStatus.hidden = true;
+  const headingMessage = document.createElement('span');
+  headingMessage.setAttribute('role','status');
+  const retryCompass = document.createElement('button');
+  retryCompass.type = 'button';
+  retryCompass.dataset.action = 'retry-compass';
+  retryCompass.textContent = tr('headingRetry');
+  headingStatus.append(headingMessage, retryCompass);
+  function updateLocation() {
+    const active = ['tracking', 'locating', 'uncertain'].includes(gps.status);
+    locate.setAttribute('aria-label', tr(active ? 'mapCurrent' : 'gpsStart'));
+    if (!map) return;
+    const fix = active && gps.position;
+    updateHeadingStatus(Boolean(fix));
+    if (!fix) {
+      if (currentPin) currentPin.map = null;
+      accuracyCircle?.setMap(null);
+      return;
+    }
+    const center = latLng(fix.coordinates);
+    if (!currentPin) {
+      // Give Maps the full rotating symbol's footprint. Mobile renderers can clip children to the marker box.
+      const markerContent = document.createElement('span');
+      markerContent.className = 'current-position-marker';
+      const dot = document.createElement('span');
+      dot.className = 'current-position-dot';
+      headingCone = document.createElement('span');
+      headingCone.className = 'current-position-cone';
+      headingCone.hidden = true;
+      markerContent.append(headingCone, dot);
+      currentPin = new markerLibrary.AdvancedMarkerElement({
+        position: center, title: tr('mapCurrent'), zIndex: 20, anchorTop: '-50%', anchorLeft: '-50%'
+      });
+      currentPin.append(markerContent);
+      accuracyCircle = new mapsLibrary.Circle({fillColor:'#287be0', fillOpacity:0.1, strokeWeight:1, clickable:false});
+    }
+    currentPin.map = map;
+    currentPin.position = center;
+    accuracyCircle.setOptions({map, center, radius:fix.accuracy});
+    rotateHeading();
+    if (view.followLocation && gps.status !== 'locating') {
+      map.setCenter(center);
+      map.setZoom(STREET_ZOOM);
+      view.followLocation = false;
+    }
+  }
+  function rotateHeading() {
+    if (!headingCone) return;
+    headingCone.hidden = !Number.isFinite(view.heading);
+    if (!headingCone.hidden) {
+      headingCone.dataset.source = view.headingSource;
+      headingCone.style.transform = `rotate(${view.heading - (map.getHeading() || 0)}deg)`;
+    }
+  }
+  function updateHeadingStatus(hasLocation) {
+    const course = view.headingSource === 'course';
+    const status = view.headingStatus;
+    headingStatus.hidden = !hasLocation || !status || status === 'idle' || (status === 'active' && !course);
+    if (headingStatus.hidden) return;
+    const statusKey = {denied:'headingDenied', waiting:'headingWaiting', unsupported:'headingUnsupported'};
+    const key = course ? 'headingCourse' : statusKey[status] || 'headingMissing';
+    const message = tr(key);
+    if (headingMessage.textContent !== message) headingMessage.textContent = message;
+    retryCompass.hidden = status === 'waiting';
+  }
   const holder = view.googleHolder ??= document.createElement('div');
   holder.className = 'google-map';
-  const locate = document.createElement('button');
   locate.className = 'map-location map-touch';
-  locate.dataset.action = activeGPS ? 'gps-stop' : 'gps-start';
-  locate.setAttribute('aria-label', tr(activeGPS ? 'gpsStop' : 'gpsStart'));
+  locate.type = 'button';
+  locate.dataset.action = 'gps-start';
+  updateLocation();
   locate.innerHTML = icon('locate', 23);
   el.append(holder, locate);
 
@@ -36,8 +106,10 @@ export function mountMap(el, state, config, view = {}, selected = null) {
     const [maps, markers] = await Promise.all(['maps', 'marker'].map(name => google.maps.importLibrary(name)));
     if (!active || !holder.isConnected) return;
     if (googleAuthFailed()) return unavailable();
-    const map = view.googleMap ??= new maps.Map(holder, {
-      center: { lat: 37.56, lng: 126.995 }, zoom: 14, mapId: config.maps.mapId,
+    mapsLibrary = maps;
+    markerLibrary = markers;
+    map = view.googleMap ??= new maps.Map(holder, {
+      center: { lat: 37.56, lng: 126.995 }, zoom: STREET_ZOOM, mapId: config.maps.mapId,
       disableDefaultUI: true, gestureHandling: 'greedy', clickableIcons: false
     });
     const bounds = new google.maps.LatLngBounds();
@@ -81,28 +153,19 @@ export function mountMap(el, state, config, view = {}, selected = null) {
       bounds.extend(latLng(start));
       bounds.extend(latLng(end.coordinates));
       if (view.googleRoute !== route) {
-        view.followLocation = false;
         fitRoute();
       }
     } else if (selected) {
       pin(selected.coordinates, localized(selected.name, state.language), '#b42b25', true);
       if (view.placeId !== selected.id) {
         map.setCenter(latLng(selected.coordinates));
-        map.setZoom(16);
+        map.setZoom(STREET_ZOOM);
       }
     }
     view.googleRoute = route;
     view.placeId = selected?.id;
-    const fix = state.gps.position;
-    if (fix && activeGPS) {
-      const center = latLng(fix.coordinates);
-      pin(fix.coordinates, tr('mapCurrent'), '#287be0');
-      overlays.push(new maps.Circle({ map, center, radius: fix.accuracy, fillColor: '#287be0', fillOpacity: 0.1, strokeWeight: 1, clickable: false }));
-      if (view.followLocation) {
-        map.panTo(center);
-        view.followLocation = false;
-      }
-    }
+    bearingListener = map.addListener('heading_changed', rotateHeading);
+    updateLocation();
     const controls = document.createElement('div');
     controls.className = 'map-zoom';
     function button(label, symbol, action) {
@@ -116,16 +179,25 @@ export function mountMap(el, state, config, view = {}, selected = null) {
     button('zoomIn', 'plus', () => map.setZoom(map.getZoom() + 1));
     button('zoomOut', 'minus', () => map.setZoom(map.getZoom() - 1));
     if (route) button('recenter', 'route', fitRoute);
-    el.append(controls);
+    el.append(controls,headingStatus);
   }
   window.addEventListener('seoulution-maps-auth-error', unavailable);
   draw().catch(unavailable);
-  return () => {
+  function dispose() {
     active = false;
+    bearingListener?.remove();
+    if (currentPin) currentPin.map = null;
+    accuracyCircle?.setMap(null);
     window.removeEventListener('seoulution-maps-auth-error', unavailable);
     for (const overlay of overlays) {
       if (overlay.setMap) overlay.setMap(null);
       else overlay.map = null;
     }
+  }
+  dispose.updateGPS = next => { gps = next; updateLocation(); };
+  dispose.updateHeading = () => {
+    rotateHeading();
+    updateHeadingStatus(Boolean(map && gps.position && ['tracking','uncertain'].includes(gps.status)));
   };
+  return dispose;
 }

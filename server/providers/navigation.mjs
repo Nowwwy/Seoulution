@@ -1,3 +1,4 @@
+import { withoutStationSuffix } from '../../src/shared/place-query.js';
 import { addRailStations } from './rail-stations.mjs';
 // Translate the same ODsay plan used by the HY map into the mobile journey contract.
 import { legStyle } from '../../frontend/src/transitColors.ts';
@@ -7,7 +8,7 @@ import { TEXT } from './odsay.mjs';
 const names = text => Object.fromEntries(['ko','en','ja','zh'].map(lang => [lang,text]));
 const xy = coordinate => coordinate && [coordinate.lng,coordinate.lat];
 const place = (id, name, coordinates) => ({id, name:names(name), coordinates});
-const source = value => ({google:'GOOGLE', gps:'GPS', odsay:'ODSAY', osm:'OSM'}[value] ?? 'MANUAL');
+const source = value => ({google:'GOOGLE', gps:'GPS', odsay:'ODSAY', osm:'OSM', seoul:'SEOUL', kakao:'KAKAO'}[value] ?? 'MANUAL');
 
 async function navigationAPI(path, body) {
   const url = new URL(path, process.env.NAVIGATION_URL);
@@ -25,11 +26,15 @@ export async function stationPlaces(query, language) {
   const lookup = async (path, params) => {
     const {places} = await navigationAPI(path + '?' + new URLSearchParams(params));
     return places.map(p => ({...place(p.source.toLowerCase()+':'+p.placeId,p.name,xy(p.coordinate)),
-      address:p.detail || '', source:p.source.toLowerCase()}));
+      address:p.detail || '', source:p.source.toLowerCase(), kind:p.kind || 'place'}));
   };
   if (query.trim().length < 2) return [];
-  const stations = await lookup('api/routes/stations',{q:query,lang:language==='zh'?'zh-CN':language});
-  return stations.length ? stations : lookup('api/places/search',{q:query});
+  const term = withoutStationSuffix(query);
+  const searches = [lookup('api/places/search',{q:query, lang:language})];
+  if (term.length >= 2) searches.unshift(lookup('api/routes/stations',{q:term,lang:language==='zh'?'zh-CN':language}));
+  const replies = await Promise.allSettled(searches);
+  if (replies.every(reply => reply.status === 'rejected')) throw replies[0].reason;
+  return replies.flatMap(reply => reply.status === 'fulfilled' ? reply.value : []);
 }
 
 export function mobileRoute(plan, input) {

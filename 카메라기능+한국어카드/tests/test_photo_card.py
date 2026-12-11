@@ -66,6 +66,13 @@ class ContractTest(unittest.TestCase):
                 self.assertEqual(result['status'], 'unknown')
                 self.assertTrue(result['card']['visible'])
 
+    def test_station_only_uses_the_next_stop_after_the_photographed_station(self):
+        ctx=context('삼각지',stops=['충무로','이촌','신용산','삼각지'])
+        result=check(ctx,{'clear':False,'current':'이촌'})
+        self.assertEqual(result['status'],'unknown')
+        self.assertIn('신용산',result['card']['ko'])
+        self.assertIsNone(result['evidence']['next'])
+
     def test_non_directional_entrance(self):
         result = check(context(), {'_placeSign': 'entrance', 'current': '충무로'})
         self.assertEqual(result['status'], 'placeMatch')

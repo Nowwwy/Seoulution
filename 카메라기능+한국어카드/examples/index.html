@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seoulution 사진 방향 확인</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui}body{max-width:34rem;margin:auto;padding:1.4rem}h1{font-size:1.6rem}label,button{display:block;margin:.6rem 0}select,button{font:inherit;padding:.5rem}img{max-width:100%;max-height:40vh}blockquote{margin:0;border-inline-start:4px solid #409b80;padding:1rem}input{max-width:100%}output{display:block;font-weight:650}
+</style>
+<h1>사진으로 방향 확인</h1>
+<label>충무로에서 탈 4호선 방면
+<select id="target"><option>동대문역사문화공원</option><option>명동</option></select></label>
+<label>지금 위치 <select id="state"><option value="platform">승강장</option><option value="aboard">열차 안</option></select></label>
+<label>표지·전광판 촬영 <input id="camera" type="file" accept="image/*" capture="environment"></label>
+<label>갤러리에서 선택 <input id="gallery" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<img alt="선택한 사진" hidden id="preview"><output id="message" aria-live="polite"></output>
+<button id="show" type="button">한국어 도움 카드 열기</button>
+<blockquote id="card" hidden lang="ko"></blockquote>
+<script type="module">
+import {checkPhoto, getKoreanCard} from "/web/photo-card.mjs";
+const el = id => document.getElementById(id);
+const context = () => ({leg:{mode:"subway",line:"4호선",board:"충무로",alight:el("target").value,
+  stops:["충무로",el("target").value]},state:el("state").value,lang:"ko"});
+let pending, previewUrl;
+function reset() {
+  pending?.abort();
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = undefined;
+  el("preview").hidden = true;
+  el("preview").removeAttribute("src");
+  el("message").textContent = "";
+  el("card").hidden = true;
+  el("card").textContent = "";
+}
+for (const id of ["target","state"]) el(id).addEventListener("change", reset);
+for (const id of ["camera","gallery"]) el(id).addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = "";
+  reset(); pending = new AbortController();
+  previewUrl = URL.createObjectURL(file); el("preview").src = previewUrl; el("preview").hidden = false;
+  el("message").textContent = "사진을 읽고 있어요…";
+  try {
+    const result = await checkPhoto(file, context(), {signal:pending.signal});
+    el("message").textContent = result.message;
+    el("card").textContent = result.card.ko;
+    el("card").hidden = !result.card.visible;
+  } catch (error) {if (error.name !== "AbortError") el("message").textContent = error.message;}
+});
+el("show").addEventListener("click", async () => {
+  if (el("card").textContent) { el("card").hidden = false; return; }
+  pending?.abort(); pending = new AbortController();
+  try {
+    const result = await getKoreanCard(context(), {signal:pending.signal});
+    el("card").textContent = result.ko; el("card").hidden = false;
+    if (el("message").textContent === "사진을 읽고 있어요…") el("message").textContent = "";
+  } catch (error) {if (error.name !== "AbortError") el("message").textContent = error.message;}
+});
+</script></html>

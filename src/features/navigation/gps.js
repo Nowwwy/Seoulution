@@ -1,34 +1,90 @@
-import { validPoint } from '../../shared/contracts.js';
-/** Distance from a point to a route polyline in metres, local equirectangular projection. */
+import { validPoint, hasGeometry } from '../../shared/contracts.js';
+
+/** 이탈 판정 기준(AGENTS.md 5.3). 행사 규정이 아닌 프로젝트 설계값이다. */
+export const DEVIATION = {
+  thresholdMeters: 70,     // 70m 이상(포함)이면 이탈 후보
+  recoverMeters: 45,       // 확정 후 45m 이하 2회면 경로 복귀
+  maxAccuracyMeters: 30,   // 정확도 30m 초과 측정은 판정하지 않음
+  confirmCount: 3,         // 유효 측정 3회 연속이면 이탈 확정
+  recoverCount: 2,
+  minIntervalMs: 2000,     // 2초 미만 간격 측정은 횟수에 넣지 않음
+  maxAgeMs: 10000,         // 10초 넘은 위치는 무효
+  maxGapMs: 10000,         // 연속 측정 공백이 10초를 넘으면 다시 셈
+};
+
+/** 점과 경로 선분들 사이의 최단거리(m). 국소 등장방형 근사. 형상이 없거나 잘못되면 null. */
 export function distanceToRoute(point, geometry) {
+  if (!validPoint(point) || !Array.isArray(geometry) || geometry.length < 2) return null;
   const cos = Math.cos(point[1] * Math.PI / 180);
   const xy = p => [(p[0] - point[0]) * 111320 * cos, (p[1] - point[1]) * 111320];
   let minimum = Infinity;
   for (let i = 1; i < geometry.length; i++) {
+    if (!validPoint(geometry[i - 1]) || !validPoint(geometry[i])) continue;
     const a = xy(geometry[i - 1]), b = xy(geometry[i]);
-    const dx = b[0] - a[0], dy = b[1] - a[1];
-    const t = Math.max(0, Math.min(1, -(a[0] * dx + a[1] * dy) / (dx * dx + dy * dy || 1)));
+    const dx = b[0] - a[0], dy = b[1] - a[1], length = dx * dx + dy * dy;
+    if (length === 0) continue; // 같은 좌표가 반복된 선분은 건너뜀
+    const t = Math.max(0, Math.min(1, -(a[0] * dx + a[1] * dy) / length));
     minimum = Math.min(minimum, Math.hypot(a[0] + dx * t, a[1] + dy * t));
   }
-  return minimum;
+  return Number.isFinite(minimum) ? minimum : null;
 }
+
+/** 위치 1건이 판정에 쓸 수 있는지. */
+export function validFix(position, now = Date.now(), lastTimestamp = -Infinity) {
+  return Boolean(position) && validPoint(position.coordinates) && Number.isFinite(position.timestamp)
+    && position.timestamp <= now + 1000 && now - position.timestamp <= DEVIATION.maxAgeMs && position.timestamp > lastTimestamp
+    && Number.isFinite(position.accuracy) && position.accuracy > 0 && position.accuracy <= DEVIATION.maxAccuracyMeters;
+}
+
+/** 단일 측정 평가(하위 호환). 형상 없는 구간은 판정하지 않는다. */
 export function assessPosition(position, geometry, now = Date.now()) {
-  if (!position || !validPoint(position.coordinates) || !Array.isArray(geometry) || geometry.length < 2 || !geometry.every(validPoint) || !Number.isFinite(position.timestamp) || now - position.timestamp > 30000 || position.timestamp > now + 5000 || !Number.isFinite(position.accuracy) || position.accuracy > 80 || position.accuracy <= 0) return 'uncertain';
-  return distanceToRoute(position.coordinates, geometry) > Math.max(150, position.accuracy * 2) ? 'off-route' : 'on-route';
+  if (!validFix(position, now)) return 'uncertain';
+  const distance = distanceToRoute(position.coordinates, geometry);
+  if (distance === null) return 'uncertain';
+  return distance >= DEVIATION.thresholdMeters ? 'off-route' : 'on-route';
 }
+
+export const initialDeviation = Object.freeze({ phase: 'ON_ROUTE', count: 0, seenAt: null, acceptedAt: null, uncertain: true, distance: null });
+
+/**
+ * 이탈 상태 머신. ON_ROUTE → (70m 이상 첫 유효 측정) SUSPECT → (2초 이상 간격 3회) OFF_ROUTE → (45m 이하 2회) ON_ROUTE.
+ * 무효 측정은 미확정 카운터를 초기화하지만, 확정된 이탈 상태를 자동으로 해제하지 않는다.
+ */
+export function measureDeviation(state, position, step, now = Date.now()) {
+  const distance = hasGeometry(step) && position ? distanceToRoute(position.coordinates, step.geometry) : null;
+  const fresh = Boolean(position) && Number.isFinite(position.timestamp) && position.timestamp > (state.seenAt ?? -Infinity) && position.timestamp <= now + 1000;
+  const next = { ...state, seenAt: fresh ? position.timestamp : state.seenAt, distance };
+  if (!fresh || distance === null || !validFix(position, now)) {
+    return { ...next, phase: state.phase === 'OFF_ROUTE' ? 'OFF_ROUTE' : 'ON_ROUTE', count: 0, uncertain: true };
+  }
+  next.uncertain = false;
+  const offRoute = state.phase === 'OFF_ROUTE';
+  const qualifies = offRoute ? distance <= DEVIATION.recoverMeters : distance >= DEVIATION.thresholdMeters;
+  const phase = offRoute ? 'OFF_ROUTE' : qualifies ? 'SUSPECT' : 'ON_ROUTE';
+  if (!qualifies) return { ...next, phase, count: 0 };
+  const gap = position.timestamp - (state.acceptedAt ?? -Infinity);
+  if (gap < DEVIATION.minIntervalMs) return { ...next, phase };
+  const count = gap > DEVIATION.maxGapMs ? 1 : state.count + 1;
+  const confirmed = count >= (offRoute ? DEVIATION.recoverCount : DEVIATION.confirmCount);
+  return { ...next, phase: confirmed ? (offRoute ? 'ON_ROUTE' : 'OFF_ROUTE') : phase, acceptedAt: position.timestamp, count: confirmed ? 0 : count };
+}
+
 export function createGPS(onPosition, onStatus) {
   let watch = null, timer = null, lastFix = 0;
   const stop = () => { if (watch !== null) navigator.geolocation?.clearWatch(watch); clearInterval(timer); watch = null; timer = null; };
   return {
+    get active() { return watch !== null; },
     start() {
-      stop();
+      if (watch !== null) return; // watcher 중복 등록 방지
       if (!globalThis.isSecureContext || !navigator.geolocation) return onStatus('unavailable');
       lastFix = Date.now(); onStatus('locating');
       watch = navigator.geolocation.watchPosition(p => {
         lastFix = Date.now();
-        onPosition({ coordinates: [p.coords.longitude, p.coords.latitude], accuracy: p.coords.accuracy, timestamp: p.timestamp });
-      }, error => onStatus(error.code === 1 ? 'denied' : 'unavailable'), { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
-      timer = setInterval(() => { if (Date.now() - lastFix > 30000) onStatus('uncertain'); }, 5000);
+        onPosition({ coordinates: [p.coords.longitude, p.coords.latitude], accuracy: p.coords.accuracy, timestamp: p.timestamp, source: 'GPS' });
+      }, error => {
+        if (error.code === 1) { stop(); onStatus('denied'); } else onStatus(error.code === 3 ? 'uncertain' : 'unavailable');
+      }, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
+      timer = setInterval(() => { if (Date.now() - lastFix > DEVIATION.maxAgeMs) onStatus('uncertain'); }, 5000);
     },
     stop() { stop(); onStatus('idle'); }
   };

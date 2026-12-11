@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 import { languages, validPoint, validateRoute, validateObservation } from '../src/shared/contracts.js';
-import { service } from './providers/service.mjs';
+import { service, routeProvider } from './providers/service.mjs';
 
 const mode = process.argv.includes('--demo') && !process.argv.includes('--service') ? 'demo' : 'service';
 // Live mode never imports the fixture provider.
@@ -19,9 +19,11 @@ async function body(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString()); } catch { throw new Error('INVALID_INPUT'); }
 }
 function routeInput(b) {
-  if (!b || !languages.includes(b.language) || typeof b.origin !== 'string' || !b.origin.trim() || b.origin.length > 120 || typeof b.destination !== 'string' || !b.destination.trim() || b.destination.length > 120 || (b.originCoordinates && !validPoint(b.originCoordinates))) throw new Error('INVALID_INPUT');
+  if (!b || !languages.includes(b.language) || typeof b.origin !== 'string' || !b.origin.trim() || b.origin.length > 120 || typeof b.destination !== 'string' || !b.destination.trim() || b.destination.length > 120 || (b.originCoordinates && !validPoint(b.originCoordinates)) || (b.destinationCoordinates && !validPoint(b.destinationCoordinates))) throw new Error('INVALID_INPUT');
+  // 좌표 출처: 출발지는 Google 장소 또는 GPS(재탐색), 목적지는 Google 장소. 출처는 계약 확인 상태 점검에 쓴다.
+  if ((b.originSource && !['google', 'gps'].includes(b.originSource)) || (b.destinationSource && b.destinationSource !== 'google')) throw new Error('INVALID_INPUT');
   if (mode === 'demo' && (b.origin !== '명동' || b.destination !== '성수')) throw new Error('DEMO_ROUTE_ONLY');
-  return { origin: b.origin.trim(), destination: b.destination.trim(), language: b.language, ...(b.originCoordinates ? { originCoordinates: b.originCoordinates } : {}) };
+  return { origin: b.origin.trim(), destination: b.destination.trim(), language: b.language, ...(b.originCoordinates ? { originCoordinates: b.originCoordinates, originSource: b.originSource || 'gps' } : {}), ...(b.destinationCoordinates ? { destinationCoordinates: b.destinationCoordinates, destinationSource: b.destinationSource || 'google' } : {}) };
 }
 function recognizeInput(b) {
   if (!b || !languages.includes(b.language)) throw new Error('INVALID_INPUT');
@@ -33,11 +35,13 @@ export const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self)');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  // Google Maps JavaScript API(지도·장소 자동완성)에 필요한 출처만 추가한다.
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://maps.googleapis.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.gstatic.com; worker-src blob:; frame-src https://*.google.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   try {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
-      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode });
+      // Google 지도 브라우저 키는 SDK 특성상 브라우저에 전달된다(HTTP 리퍼러·API 제한 필수). 다른 키는 서버에만 둔다.
+      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode, maps: process.env.GOOGLE_MAPS_API_KEY ? { key: process.env.GOOGLE_MAPS_API_KEY, mapId: process.env.GOOGLE_MAP_ID || 'DEMO_MAP_ID' } : null, routeProvider: routeProvider() ? 'ODsay' : null });
       if (req.method !== 'POST') return send(res, 405, { error: 'METHOD_NOT_ALLOWED' });
       const origin = req.headers.origin;
       if (origin) {
@@ -65,9 +69,11 @@ export const server = createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': mime[extname(path)], 'Cache-Control': 'no-cache' }); res.end(req.method === 'HEAD' ? undefined : content);
   } catch (e) {
     const code = e.code === 'ENOENT' ? 'NOT_FOUND' : e.message;
-    const allowed = ['INVALID_INPUT','INVALID_IMAGE','INVALID_ROUTE','INVALID_OBSERVATION','BODY_TOO_LARGE','DEMO_ROUTE_ONLY','SERVICE_NOT_CONFIGURED','UPSTREAM_UNAVAILABLE','INVALID_UPSTREAM_DATA','NOT_FOUND'];
+    const allowed = ['INVALID_INPUT','INVALID_IMAGE','INVALID_ROUTE','INVALID_OBSERVATION','BODY_TOO_LARGE','DEMO_ROUTE_ONLY','SERVICE_NOT_CONFIGURED','UPSTREAM_UNAVAILABLE','INVALID_UPSTREAM_DATA','NOT_FOUND','PLACE_NOT_SELECTED','NO_ROUTE','QUOTA_EXCEEDED','PROVIDER_AUTH_FAILED','COMPLIANCE_PENDING'];
     const error = allowed.includes(code) ? code : 'SERVICE_UNAVAILABLE';
-    send(res, error === 'NOT_FOUND' ? 404 : error === 'BODY_TOO_LARGE' ? 413 : error.startsWith('INVALID') || error === 'DEMO_ROUTE_ONLY' ? 400 : 503, { error });
+    const status = { NOT_FOUND: 404, BODY_TOO_LARGE: 413, PLACE_NOT_SELECTED: 400, NO_ROUTE: 422, QUOTA_EXCEEDED: 429, PROVIDER_AUTH_FAILED: 502, COMPLIANCE_PENDING: 403 }[error] ?? (error.startsWith('INVALID') || error === 'DEMO_ROUTE_ONLY' ? 400 : 503);
+    if (error === 'QUOTA_EXCEEDED' && Number.isFinite(e.retryAfter)) res.setHeader('Retry-After', String(Math.ceil(e.retryAfter)));
+    send(res, status, { error });
   }
 });
 server.listen(Number(process.env.PORT || 4173), process.env.HOST || '127.0.0.1', () => console.log(`Seoulution (${mode}) http://${process.env.HOST || '127.0.0.1'}:${server.address().port}`));

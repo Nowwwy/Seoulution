@@ -1,5 +1,10 @@
 /** Shared runtime contracts. Coordinates always use [longitude, latitude]. */
 export const languages = ['ko', 'en', 'ja', 'zh'];
+/** geometry가 없는 구간(공급자 형상 없음/대응 실패)은 null로 두고 이탈 자동 감지를 하지 않는다. */
+export const geometryStatuses = ['VERIFIED', 'UNAVAILABLE', 'UNMATCHED'];
+export function hasGeometry(step) {
+  return (step?.geometryStatus ?? 'VERIFIED') === 'VERIFIED' && Array.isArray(step.geometry) && step.geometry.length >= 2;
+}
 export function localized(value, language = 'ko') {
   return typeof value === 'string' ? value : value?.[language] || value?.ko || value?.en || '';
 }
@@ -11,7 +16,10 @@ export function validateRoute(route) {
   if (!route || typeof route.id !== 'string' || !Array.isArray(route.steps) || !route.steps.length || route.steps.length > 50) throw new Error('INVALID_ROUTE');
   const ids = new Set();
   for (const s of route.steps) {
-    if (typeof s.id !== 'string' || ids.has(s.id) || !['ride', 'transfer', 'walk', 'arrive'].includes(s.kind) || !names(s.title) || !names(s.instruction) || !names(s.from?.name) || !names(s.to?.name) || !validPoint(s.from.coordinates) || !validPoint(s.to.coordinates) || !Array.isArray(s.geometry) || s.geometry.length < 2 || s.geometry.length > 10000 || !s.geometry.every(validPoint)) throw new Error('INVALID_ROUTE');
+    if (typeof s.id !== 'string' || ids.has(s.id) || !['ride', 'transfer', 'walk', 'arrive'].includes(s.kind) || !names(s.title) || !names(s.instruction) || !names(s.from?.name) || !names(s.to?.name) || !validPoint(s.from.coordinates) || !validPoint(s.to.coordinates)) throw new Error('INVALID_ROUTE');
+    const status = s.geometryStatus ?? 'VERIFIED';
+    if (!geometryStatuses.includes(status)) throw new Error('INVALID_ROUTE');
+    if (status === 'VERIFIED' ? !Array.isArray(s.geometry) || s.geometry.length < 2 || s.geometry.length > 10000 || !s.geometry.every(validPoint) : s.geometry != null) throw new Error('INVALID_ROUTE');
     if (s.kind === 'ride' && (!Array.isArray(s.expectedNext) || !s.expectedNext.length || !s.expectedNext.every(names) || !Array.isArray(s.oppositeNext) || !s.oppositeNext.every(names))) throw new Error('INVALID_ROUTE');
     ids.add(s.id);
   }

@@ -1,3 +1,4 @@
+import { navigationMessages } from '../navigation/i18n.js';
 const ko = {
   demoOrigin: '명동', demoDestination: '성수',
   cardWrongBefore: '아직 타지 않았어요. 올바른 방향의 승강장을 알려주실 수 있나요?', recoveryTitle: '내린 역에서 경로를 다시 확인하세요', recoveryBody: '하차한 역 이름을 출발지에 입력해 경로를 다시 찾거나, 위치 확인을 켜고 현재 위치에서 경로를 조회하세요. 역 이름을 모르면 도움 카드를 보여주세요.', unknownLocation: '내린 역 확인 필요', alightAt: '{station}에서 내렸어요',
@@ -56,5 +57,6 @@ const zh = {
   helpTitle: '语言不通也没关系', helpIntro: '请向工作人员或身边的人出示此卡。', koreanCard: '出示的韩语求助卡', cardAction: '请问这趟车的方向对吗？', cardWrong: '我可能坐反了，请问应在哪里下车并返回？', cardUncertain: '我看不懂标志，请告诉我下一步该怎么做。', cardDestination: '目的地', cardLocation: '最后确认的位置', cardStatus: '乘车状态', cardNotBoarded: '尚未上车', cardBoarded: '已上车', cardArrived: '已到达目的地', cardNext: '计划路线', enlarge: '放大卡片', close: '关闭', askStaff: '向他人求助', emptyTitle: '您想去首尔的哪里？', emptyBody: '输入出发地与目的地，为您指引接下来的步骤。', completed: '您已到达目的地', restart: '开始新行程', demoTools: '演示操作', simOn: '路线内位置', simOff: '偏离路线位置', simWeak: 'GPS不确定', gpsHint: '地下可能无法接收GPS信号，不会仅凭位置判断列车方向。',
   errorGeneric: '暂时无法完成请求，请重试。', errorConfig: '此服务尚未连接，请稍后再试。', errorNetwork: '请检查网络连接后重试。', errorImage: '请选择4MB以下的JPG、PNG或WebP照片。', errorDemo: '演示支持明洞至圣水路线。', errorNoPosition: '请获取准确的当前位置后重试。', footer: '一份安心，让首尔之旅继续', photoAlt: '所选标志照片', resultLabel: '方向确认结果', startOver: '重新开始', stepCount: '步骤', noResult: '确认标志后将在此显示结果。', pending: '请确认新的标志。', arriveHint: '请确认到达，完成行程。'
 };
-export const dictionaries = { ko, en, ja, zh };
-export const t = (language, key) => dictionaries[language]?.[key] || ko[key] || key;
+// 길찾기·지도·GPS 이탈 문구는 경로 담당 모듈에서 합친다.
+export const dictionaries = { ko: { ...ko, ...navigationMessages.ko }, en: { ...en, ...navigationMessages.en }, ja: { ...ja, ...navigationMessages.ja }, zh: { ...zh, ...navigationMessages.zh } };
+export const t = (language, key) => dictionaries[language]?.[key] || dictionaries.ko[key] || key;

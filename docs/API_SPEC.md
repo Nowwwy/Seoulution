@@ -15,16 +15,19 @@
 | 서울 열린데이터 지하철키 | 실시간 도착정보 (OA-12764) | — | 미검증 | |
 | 공공데이터포털 | 버스 서비스 (승인 목록 확인 필요) | — | 미검증 | |
 
-## 앱 내부 API (구현됨)
+## 앱 내부 API (Node 서버, 팀 구조)
 
 | Method | Path | 설명 |
 |---|---|---|
-| POST | /api/routes/search | `{origin:{coordinate,source}, destination:{name,coordinate,source}}` → `{routes[≤3], selectionRule, attribution}`. source=`GOOGLE`이면 계약 확인 전 403 `COMPLIANCE_PENDING` |
-| POST | /api/routes/reroute | search 요청 + `previousRouteId`, `eventId`. 목적지 유지 |
-| POST | /api/simulation/routes/search·reroute | 가상 경로(70m 이탈 감지 시험용). 실제 경로와 분리 |
-| GET | /api/health | 키 입력 여부(true/false), ODsay 호출 수, 계약 플래그. 키 값 없음 |
+| GET | /api/config | `{mode, maps: {key, mapId} \| null, routeProvider: 'ODsay' \| null}`. Google 키는 브라우저 SDK용이라 전달됨(리퍼러 제한 필수). 다른 키는 전달하지 않음 |
+| POST | /api/routes | `{origin, destination, language, originCoordinates?, originSource?, destinationCoordinates?, destinationSource?}` → 팀 Route 규격(`docs/CONTRACTS.md`). ODsay 키가 있으면 ODsay, 없으면 `ROUTE_API_URL` |
 
-오류 형식: `{code, message, retryable, provider}` (+ `retryAfterSeconds`). 코드: `NO_ROUTE`(404), `COMPLIANCE_PENDING`(403), `QUOTA_EXCEEDED`(429), `PROVIDER_AUTH_FAILED`(502), `UPSTREAM_ERROR`(502), `UPSTREAM_UNAVAILABLE`(503), `PROVIDER_NOT_CONFIGURED`(503).
+오류 형식: `{error}`. 경로 코드: `PLACE_NOT_SELECTED`(400), `COMPLIANCE_PENDING`(403), `NO_ROUTE`(422), `QUOTA_EXCEEDED`(429, Retry-After), `PROVIDER_AUTH_FAILED`(502), `UPSTREAM_UNAVAILABLE`(503), `SERVICE_NOT_CONFIGURED`(503).
+
+## Node 이식 후 확인 (2026-12-11)
+
+- `POST /api/routes`(서비스 모드, 합성 좌표 성수 부근→명동 부근): ODsay 경로 정상, 21분·환승 1회, 단계 walk→ride→transfer→ride→walk→arrive, 모든 단계 형상 `UNAVAILABLE`(노선 형상 플래그 꺼짐). 값·원본 응답 미기록.
+- Google Places 자동완성(localhost:4173): 스크립트 로딩 정상, `AutocompletePlaces` HTTP 403 — 키의 HTTP 리퍼러 제한에 새 주소가 없어서로 추정. 콘솔에서 `http://localhost:4173/*` 추가 후 재확인 필요.
 
 ## 실제 호출 이력 메모 (2026-12-11)
 

@@ -20,6 +20,9 @@ test('demo HTTP API supports the complete route and three recognition cases', as
   assert.equal((await (await api.get('/api/config')).json()).mode, 'demo');
   assert.equal((await api.get('/')).status, 200);
   assert.equal((await api.get('/src/app.js')).status, 200);
+  const photo = await api.get('/images/gyeongbokgung.jpg');
+  assert.equal(photo.status, 200);
+  assert.equal(photo.headers.get('content-type'), 'image/jpeg');
   for (const path of ['/.env', '/server/providers/demo.mjs', '/.git/config', '/package.json']) assert.equal((await api.get(path)).status, 404);
   const route = await (await api.post('/api/routes', input)).json();
   assert.equal(route.steps.length, 4);

@@ -6,24 +6,43 @@ import { createGPS, assessPosition } from './features/navigation/gps.js';
 import { mountMap } from './features/navigation/map.js';
 import { renderApp } from './features/mobile/views.js';
 import { t } from './features/mobile/i18n.js';
+import { readLanguage, rememberLanguage } from './features/mobile/preferences.js';
+import { renderWelcome, mountWelcome } from './features/mobile/welcome.js';
 
-let language = 'ko';
-try { language = localStorage.getItem('seoulution-language') || navigator.language.slice(0,2); } catch { /* Storage may be disabled. */ }
+let savedLanguage = null;
+try { savedLanguage = readLanguage(localStorage); } catch { /* Storage may be disabled. */ }
+const language = savedLanguage || navigator.language.slice(0,2);
 const store = createStore(language), providers = createProviders(), root = document.querySelector('#app');
-let config, photo = null, mapCleanup = () => {}, deviations = 0, lastTimestamp = 0, operation = 0;
+let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, showWelcome = !savedLanguage, deviations = 0, lastTimestamp = 0, operation = 0;
 const draft = { origin: '', destination: '' };
 const errorKey = code => ({ SERVICE_NOT_CONFIGURED: 'errorConfig', UPSTREAM_UNAVAILABLE: 'errorNetwork', NETWORK_ERROR: 'errorNetwork', INVALID_IMAGE: 'errorImage', BODY_TOO_LARGE: 'errorImage', DEMO_ROUTE_ONLY: 'errorDemo' }[code] || 'errorGeneric');
 function render() {
   const focused = document.activeElement?.id, selection = focused && document.activeElement.selectionStart;
   const openDialog = root.querySelector('#help-dialog')?.open;
-  mapCleanup();
+  const menuOpen = root.querySelector('#main-menu')?.open;
+  mapCleanup(); welcomeCleanup();
   const state = store.get();
   document.documentElement.lang = state.language === 'zh' ? 'zh-Hans' : state.language;
+  document.body.classList.toggle('welcome-mode', showWelcome);
+  if (showWelcome) {
+    root.innerHTML = renderWelcome();
+    welcomeCleanup = mountWelcome(root);
+    return;
+  }
   root.innerHTML = renderApp(state, config, draft, photo);
   mapCleanup = mountMap(root.querySelector('#route-map'), state, config.mode);
   const target = focused && document.getElementById(focused);
   if (target) { target.focus({ preventScroll: true }); if (typeof selection === 'number' && target.setSelectionRange) target.setSelectionRange(selection, selection); }
   if (openDialog) root.querySelector('#help-dialog').showModal();
+  if (menuOpen) root.querySelector('#main-menu').open = true;
+}
+function chooseLanguage(language, enter = false) {
+  if (!['ko','ja','en','zh'].includes(language)) return;
+  try { rememberLanguage(localStorage, language); } catch { /* Keep usable without storage. */ }
+  if (enter) showWelcome = false;
+  store.update({ language, ...(enter ? { tab: 'journey' } : {}) });
+  const menu = root.querySelector('#main-menu'); if (menu) menu.open = false;
+  if (enter) window.scrollTo(0,0);
 }
 function acceptPosition(position) {
   const state = store.get();
@@ -66,10 +85,6 @@ function tab(value) { store.update({ tab: value, error: null }); window.scrollTo
 root.addEventListener('submit', event => { if (event.target.id === 'route-form') { event.preventDefault(); findRoute(); } });
 root.addEventListener('input', event => { if (['origin','destination'].includes(event.target.id)) draft[event.target.id] = event.target.value; });
 root.addEventListener('change', async event => {
-  if (event.target.id === 'language') {
-    try { localStorage.setItem('seoulution-language', event.target.value); } catch { /* Optional preference persistence only. */ }
-    store.update({ language: event.target.value });
-  }
   if (event.target.id === 'photo') {
     const file = event.target.files[0];
     if (!file) return;
@@ -81,12 +96,16 @@ root.addEventListener('change', async event => {
   }
 });
 root.addEventListener('click', event => {
+  const choice = event.target.closest('[data-welcome-language], [data-language]');
+  if (choice) return chooseLanguage(choice.dataset.welcomeLanguage || choice.dataset.language, Boolean(choice.dataset.welcomeLanguage));
   const target = event.target.closest('[data-action], [data-tab]');
   if (!target || target.disabled) return;
   if (target.dataset.tab) return tab(target.dataset.tab);
   const state = store.get();
   if (state.busy && !['close-dialog','dismiss'].includes(target.dataset.action)) return;
   switch (target.dataset.action) {
+    case 'photo-credits': root.querySelector('#photo-credits').showModal(); break;
+    case 'close-credits': root.querySelector('#photo-credits').close(); break;
     case 'journey': case 'scan': case 'help': tab(target.dataset.action); break;
     case 'board': if (!state.recoveryRequired) store.update({ boarded: true, direction: null }); break;
     case 'alight': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.alight(); break;

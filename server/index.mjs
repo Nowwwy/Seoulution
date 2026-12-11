@@ -9,7 +9,7 @@ const mode = process.argv.includes('--demo') && !process.argv.includes('--servic
 // Live mode never imports the fixture provider.
 const demo = mode === 'demo' ? await import('./providers/demo.mjs') : null;
 const root = fileURLToPath(new URL('../', import.meta.url));
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 function send(res, status, data) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data));
 }
@@ -58,8 +58,8 @@ export const server = createServer(async (req, res) => {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'METHOD_NOT_ALLOWED' });
     // Only application assets are public. Never serve repository files, env files or server fixtures.
-    if (url.pathname !== '/' && url.pathname !== '/index.html' && !url.pathname.startsWith('/src/')) return send(res, 404, { error: 'NOT_FOUND' });
-    const path = resolve(root, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
+    if (url.pathname !== '/' && url.pathname !== '/index.html' && !url.pathname.startsWith('/src/') && !/^\/images\/[a-z-]+\.jpg$/.test(url.pathname)) return send(res, 404, { error: 'NOT_FOUND' });
+    const path = resolve(root, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname.startsWith('/images/') ? '/public' + url.pathname : url.pathname));
     if (!path.startsWith(root + (root.endsWith(sep) ? '' : sep)) || !mime[extname(path)]) return send(res, 404, { error: 'NOT_FOUND' });
     const content = await readFile(path);
     res.writeHead(200, { 'Content-Type': mime[extname(path)], 'Cache-Control': 'no-cache' }); res.end(req.method === 'HEAD' ? undefined : content);

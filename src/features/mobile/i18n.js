@@ -1,4 +1,5 @@
 const ko = {
+  menu: '메뉴',
   demoOrigin: '명동', demoDestination: '성수',
   cardWrongBefore: '아직 타지 않았어요. 올바른 방향의 승강장을 알려주실 수 있나요?', recoveryTitle: '내린 역에서 경로를 다시 확인하세요', recoveryBody: '하차한 역 이름을 출발지에 입력해 경로를 다시 찾거나, 위치 확인을 켜고 현재 위치에서 경로를 조회하세요. 역 이름을 모르면 도움 카드를 보여주세요.', unknownLocation: '내린 역 확인 필요', alightAt: '{station}에서 내렸어요',
   tagline: '낯선 서울에도, 확신 있는 한 걸음', journey: '나의 여정', scan: '방향 확인', help: '도움 카드', language: '언어 선택',
@@ -21,6 +22,7 @@ const ko = {
   footer: '당신의 서울 여행을 이어주는 작은 확신', photoAlt: '선택한 표지 사진', resultLabel: '방향 확인 결과', startOver: '처음부터', stepCount: '단계', noResult: '표지를 확인하면 결과가 여기에 표시돼요.', pending: '새 표지를 확인해주세요.', arriveHint: '도착을 확인하고 여정을 마무리하세요.'
 };
 const en = {
+  menu: 'Menu',
   demoOrigin: 'Myeongdong', demoDestination: 'Seongsu',
   cardWrongBefore: 'I have not boarded. Could you show me the platform for the right direction?', recoveryTitle: 'Check your route from the station you got off at', recoveryBody: 'Enter that station as your starting point, or turn on location and find a route from here. Show the help card if you do not know the station name.', unknownLocation: 'Station needs confirmation', alightAt: 'I got off at {station}',
   tagline: 'A little certainty in an unfamiliar city', journey: 'My journey', scan: 'Check direction', help: 'Help card', language: 'Choose language',
@@ -36,6 +38,7 @@ const en = {
   errorGeneric: 'We could not complete the request. Please try again.', errorConfig: 'This service is not connected yet. Please try again later.', errorNetwork: 'Check your network connection and try again.', errorImage: 'Choose a JPG, PNG or WebP photo under 4 MB.', errorDemo: 'The demo supports Myeongdong to Seongsu.', errorNoPosition: 'Wait for an accurate current location, then try again.', footer: 'A little certainty to keep your Seoul journey going', photoAlt: 'Selected sign photo', resultLabel: 'Direction check result', startOver: 'Start over', stepCount: 'steps', noResult: 'Your result will appear here after checking a sign.', pending: 'Please check a new sign.', arriveHint: 'Confirm your arrival to finish your journey.'
 };
 const ja = {
+  menu: 'メニュー',
   demoOrigin: '明洞', demoDestination: '聖水',
   cardWrongBefore: 'まだ乗っていません。正しい方向のホームを教えていただけますか？', recoveryTitle: '降りた駅から経路を確認してください', recoveryBody: '降りた駅を出発地に入力するか、位置情報を使って現在地から再検索してください。駅名がわからない場合はカードを見せてください。', unknownLocation: '降りた駅の確認が必要', alightAt: '{station}で降りました',
   tagline: 'はじめてのソウルでも、確かな一歩', journey: '移動案内', scan: '方向確認', help: 'ヘルプカード', language: '言語を選択', eyebrow: 'SEOUL, ONE STEP CLOSER', heading: '今、この方向で合っていますか？', intro: '経路を探して、目の前の案内で確認しましょう。', origin: '出発地', destination: '目的地', search: '経路を検索', searching: '確認中…', demo: 'デモモード', demoNotice: '明洞 → 聖水の経路例です。実際の運行情報ではありません。',
@@ -47,6 +50,7 @@ const ja = {
   errorGeneric: '処理できませんでした。もう一度お試しください。', errorConfig: 'このサービスはまだ接続されていません。後ほどお試しください。', errorNetwork: 'ネットワーク接続を確認してください。', errorImage: '4MB以下のJPG・PNG・WebP写真を選んでください。', errorDemo: 'デモは明洞から聖水の経路に対応しています。', errorNoPosition: '正確な現在地を取得してからお試しください。', footer: 'ソウルの旅をつなぐ、小さな安心', photoAlt: '選択した案内の写真', resultLabel: '方向確認の結果', startOver: '最初から', stepCount: 'ステップ', noResult: '案内を確認すると結果が表示されます。', pending: '新しい案内を確認してください。', arriveHint: '到着を確認して移動を完了してください。'
 };
 const zh = {
+  menu: '菜单',
   demoOrigin: '明洞', demoDestination: '圣水',
   cardWrongBefore: '我还没上车，能告诉我正确方向的站台吗？', recoveryTitle: '请从下车站重新确认路线', recoveryBody: '将下车站输入为出发地，或开启定位从当前位置重新规划。不知道站名时，请出示求助卡。', unknownLocation: '需确认下车站', alightAt: '我已在{station}下车',
   tagline: '陌生的首尔，也能安心迈步', journey: '我的行程', scan: '确认方向', help: '求助卡', language: '选择语言', eyebrow: 'SEOUL, ONE STEP CLOSER', heading: '我现在走对方向了吗？', intro: '查询路线，通过眼前的标志确认方向。', origin: '出发地', destination: '目的地', search: '查询路线', searching: '确认中…', demo: '演示模式', demoNotice: '明洞 → 圣水示例路线，并非实时运营信息。',

@@ -59,7 +59,11 @@ export function mountSheet(screen, view) {
       update(!view.sheetHeight || Math.abs(view.sheetHeight-bounds(old).base) < 2 ? bounds(height).base : view.sheetHeight);
     });
   });
+  // Mount directly at the saved height; language changes must not animate from CSS defaults.
+  screen.classList.add('sheet-dragging');
   update(view.sheetHeight || bounds(height).base);
+  sheet.getBoundingClientRect();
+  screen.classList.remove('sheet-dragging');
   handle.addEventListener('pointerdown',down); handle.addEventListener('pointermove',move); handle.addEventListener('pointerup',up); handle.addEventListener('pointercancel',up); handle.addEventListener('click',click); handle.addEventListener('keydown',keydown); resize.observe(screen);
   return () => { resize.disconnect(); cancelAnimationFrame(frame); handle.removeEventListener('pointerdown',down); handle.removeEventListener('pointermove',move); handle.removeEventListener('pointerup',up); handle.removeEventListener('pointercancel',up); handle.removeEventListener('click',click); handle.removeEventListener('keydown',keydown); };
 }

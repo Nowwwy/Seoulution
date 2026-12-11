@@ -374,3 +374,17 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .route-options { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
 .route-options button { padding:6px 12px; border-radius:18px; border:1px solid #8a939d; background:white; color:#11151c; }
 .route-options button[aria-pressed=true] { background:#11151c; color:white; }
+/* Route choices and the active guidance card share a column, never a row. */
+.phone-shell .guidance-mode .guidance-body {display:flex;flex-direction:column;flex:1;width:100%;min-width:0;min-height:0;gap:5px;}
+.phone-shell .guidance-body > .active-guidance {flex:1;height:auto;min-width:0;min-height:0;}
+.route-toolbar {display:flex;align-items:center;gap:6px;flex:0 0 44px;min-width:0;position:relative;z-index:4;}
+.route-choice {display:flex;align-items:center;gap:6px;flex:1;min-width:0;height:44px;padding:0 10px;background:#11151C;color:#fff;border-radius:10px;}
+.route-choice > svg {flex-shrink:0;}
+.route-choice select {flex:1;width:0;min-width:0;height:44px;border:0;background:#11151C;color:#fff;font:inherit;font-size:13px;cursor:pointer;}
+.route-toolbar-diagram,.route-info > summary {display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;border:1px solid #DDE1E6;border-radius:10px;background:#fff;color:#11151C;cursor:pointer;}
+.route-info > summary {width:64px;gap:2px;list-style:none;font-size:9px;}
+.route-info > summary::-webkit-details-marker {display:none;}
+.route-info-popover {position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:190px;overflow:auto;background:#fff;border:1px solid #DDE1E6;border-radius:12px;box-shadow:0 6px 24px #11151C26;padding:12px;}
+.phone-shell .route-info .route-summary {margin:0;padding:0;border:0;box-shadow:none;font-size:13px;line-height:1.5;}
+.route-info .deviation-status {font-size:11px;line-height:1.5;}
+.phone-shell .guidance-body .sector-target .place-name strong {display:block;-webkit-line-clamp:unset;}

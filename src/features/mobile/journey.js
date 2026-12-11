@@ -1,4 +1,5 @@
 import { routeSummary, deviationStatus } from '../navigation/views.js';
+import { miniText } from './mini-route.js';
 import { cameraText } from './camera.js';
 import { facilityText } from './facilities.js';
 import { localized } from '../../shared/contracts.js';
@@ -7,11 +8,20 @@ import { escapeHTML as e, icon } from './html.js';
 import { renderMenu } from './menu.js';
 import { destinationCard, guidancePanel, sectorDock, placeName } from './guidance-ui.js';
 
+const routeCopy={ko:['경로 선택','경로 정보'],en:['Choose route','Route details'],ja:['経路を選択','経路情報'],zh:['选择路线','路线详情']};
+export function routeToolbar(state) {
+ const labels=routeCopy[state.language] || routeCopy.ko;
+ const options=state.routeOptions?.length?state.routeOptions:[state.route];
+ if(!state.route || !(state.route.provider==='ODsay' || options.length>1))return '';
+ return `<div class="route-toolbar"><label class="route-choice"><span class="sr-only">${e(labels[0])}</span>${icon('route',18)}<select data-route-choice aria-label="${e(labels[0])}" ${state.busy?'disabled':''}>${options.map((route,i)=>`<option value="${i}" ${route.id===state.route.id?'selected':''}>${i+1} · ${e(new Intl.NumberFormat(state.language,{style:'unit',unit:'minute',unitDisplay:'short'}).format(route.summary.totalMinutes))}</option>`).join('')}</select></label><button class="route-toolbar-diagram" data-action="route-diagram" aria-label="${e(miniText(state.language,'route'))}" title="${e(miniText(state.language,'route'))}">${icon('train',21)}</button><details class="route-info"><summary aria-label="${e(labels[1])}" title="${e(labels[1])}">${icon('chevron-down',20)}<span>ODsay</span></summary><div class="route-info-popover">${routeSummary(state)}${deviationStatus(state)}</div></details></div>`;
+}
+
 export function renderJourney(state, config, draft, ui = {}) {
   const tr = key => e(t(state.language,key)), loc = names => e(localized(names,state.language));
   const search = ui.search || { query: '', results: [], status: 'idle' };
   const fieldValue = field => draft[`${field}Place`] ? localized(draft[`${field}Place`].name,state.language) : draft[field];
   const step = state.route?.steps[state.stepIndex];
+  const toolbar = step ? routeToolbar(state) : '';
   const action = (name,label,symbol,cls='secondary') => `<button class="${cls}" data-action="${name}" ${state.busy?'disabled':''}>${symbol?icon(symbol,19):''}${tr(label)}</button>`;
   return `<main id="main-content" class="map-screen ${step?'guidance-mode':''}" aria-label="${tr('journey')}">
     <section class="map-pane" aria-label="${tr('map')}"><div id="route-map" class="route-map"></div>
@@ -25,7 +35,7 @@ export function renderJourney(state, config, draft, ui = {}) {
     <section class="route-sheet" aria-label="${tr('routePlanner')}">
       <button class="sheet-handle" role="slider" aria-label="${tr('adjustSheet')}" aria-orientation="vertical" aria-valuemin="116" aria-valuemax="680" aria-valuenow="320"><span></span></button>
       <div class="collapsed-summary"><span>${step?placeName(state.route.steps.at(-1).to,state.language):draft.destination?e(fieldValue('destination')):tr('destination')}</span><button data-action="expand-sheet" aria-label="${tr('expandSheet')}">${icon('chevron-up',20)}</button></div>
-      <div class="sheet-content">${step?guidancePanel(state,config,ui)+ (state.routeOptions?.length>1?`<div class="route-options">${state.routeOptions.map((route,i)=>`<button type="button" data-route-option="${i}" aria-pressed="${route.id===state.route.id}">${i+1} · ${e(new Intl.NumberFormat(state.language,{style:'unit',unit:'minute',unitDisplay:'short'}).format(route.summary.totalMinutes))}</button>`).join('')}</div>`:'')+ (state.route.provider==='ODsay'?routeSummary(state):'')+deviationStatus(state):`<div class="sheet-title"><h1>${tr('routePlanner')}</h1><button class="swap-button" data-action="swap-places" aria-label="${tr('swapPlaces')}">${icon('swap',20)}</button></div>
+      <div class="sheet-content">${step?`<div class="guidance-body">${toolbar}${guidancePanel(state,config,{...ui,routeToolbar:!!toolbar})}</div>`:`<div class="sheet-title"><h1>${tr('routePlanner')}</h1><button class="swap-button" data-action="swap-places" aria-label="${tr('swapPlaces')}">${icon('swap',20)}</button></div>
         <form id="route-form" class="compact-route-form"><div class="compact-fields"><label class="route-field"><span class="field-symbol origin-symbol">${icon('locate',18)}</span><span class="field-label">${tr('origin')}</span><input id="origin" name="origin" aria-label="${tr('origin')}" ${state.busy?'disabled':''} value="${e(fieldValue('origin'))}" placeholder="${tr('originPlaceholder')}" maxlength="120" required autocomplete="off"><button type="button" data-action="origin-gps" aria-label="${tr('useCurrentLocation')}">${icon('locate',18)}</button></label><label class="route-field"><span class="field-symbol">${icon('pin',18)}</span><span class="field-label">${tr('destination')}</span><input id="destination" name="destination" aria-label="${tr('destination')}" ${state.busy?'disabled':''} value="${e(fieldValue('destination'))}" placeholder="${tr('destinationPlaceholder')}" maxlength="120" required autocomplete="off"></label></div><button class="route-submit" type="submit" ${state.busy?'disabled':''}>${icon('route',20)}${tr(state.busy?'searching':'search')}</button></form>
 `}
         ${!step && state.error?`<div class="route-feedback" role="alert"><p>${icon('warning',18)}${tr(state.error)}</p>${action('dismiss','close',null,'text-button')}</div>`:''}

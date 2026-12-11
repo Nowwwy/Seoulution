@@ -309,6 +309,12 @@ root.addEventListener('input', event => {
   }
 });
 root.addEventListener('change', async event => {
+  if(event.target.matches('[data-route-choice]')) {
+    if(store.get().busy)return;
+    const state=store.get(),route=state.routeOptions?.[Number(event.target.value)];
+    if(route && route!==state.route) {resetTracking();photo=null;store.setRoute(route,state.destinationRequest,state.routeOptions);if(freshFix(state.gps))acceptPosition(state.gps.position);}
+    return;
+  }
   if (['photo','photo-gallery'].includes(event.target.id)) {
     const file = event.target.files[0];
     if (!file || store.get().busy) return;

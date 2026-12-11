@@ -8,7 +8,7 @@ export function createStore(language = 'ko') {
     get: () => state,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     update(patch) { state = { ...state, ...patch }; listeners.forEach(fn => fn(state)); },
-    setRoute(route, destinationRequest = null) { this.update({ route, journeyComplete:false,timelineFocusIndex:null,undoSector:null, destinationRequest: destinationRequest || {destination:route.steps.at(-1).to.name.ko,destinationCoordinates:route.steps.at(-1).to.coordinates}, stepIndex: 0, stopIndex:0, boarded: false, direction: null, offRoute: false, recoveryRequired: false, location: route.steps[0].from, locationEvidence:{source:'route'}, helpTarget:'current', error: null }); },
+    setRoute(route, destinationRequest = null, options = [route,...(route.alternatives || [])]) { this.update({ route, routeOptions:options, deviation:null,deviationDialog:false, journeyComplete:false,timelineFocusIndex:null,undoSector:null, destinationRequest: destinationRequest || {destination:route.steps.at(-1).to.name.ko,destinationCoordinates:route.steps.at(-1).to.coordinates}, stepIndex: 0, stopIndex:0, boarded: false, direction: null, offRoute: false, recoveryRequired: false, location: route.steps[0].from, locationEvidence:{source:'route'}, helpTarget:'current', error: null }); },
     completeSector() { const result=completeSector(state); if(result) this.update(result.patch); return result?.kind || null; },
     undoSector() { const undo=state.undoSector; if(!undo || undo.route!==state.route || state.busy) return false; this.update({...undo.before,undoSector:null,timelineFocusIndex:null}); return true; },
     recordDirection(direction,location=null) {

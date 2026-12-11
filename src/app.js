@@ -8,7 +8,10 @@ import { createProviders } from './providers/index.js';
 import { request } from './providers/http.js';
 import { chooseAdjacent, verifyPhoto, confirmedCurrentLocation, verifyBusStop } from './features/recognition/verification.js';
 import { guidanceLocations } from './shared/guidance.js';
-import { createGPS, assessPosition } from './features/navigation/gps.js';
+import { trackJourney } from './features/navigation/journey-path.js';
+import { deviationDialog } from './features/navigation/views.js';
+import { suggestPlaces, createPlaceSession, placesLibrary } from './features/navigation/google.js';
+import { createGPS } from './features/navigation/gps.js';
 import { mountMap } from './features/navigation/map.js';
 import { renderApp } from './features/mobile/views.js';
 import { t } from './features/mobile/i18n.js';
@@ -21,9 +24,17 @@ let savedLanguage = null;
 try { savedLanguage = readLanguage(localStorage); } catch { /* Storage may be disabled. */ }
 const language = savedLanguage || navigator.language.slice(0,2);
 const store = createStore(language), providers = createProviders(), root = document.querySelector('#app');
-let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, showWelcome = !savedLanguage, deviations = 0, lastTimestamp = 0, operation = 0;
+let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, showWelcome = !savedLanguage, operation = 0;
 let miniRouteCleanup=()=>{},swipeCleanup=()=>{},sectorLockUntil=0;
 const surfaceFocus=createSurfaceFocus();
+let rerouteController=null, autoTimer=null, fieldTimer=null, deviation=null, autoArmed=true;
+let placeSession=createPlaceSession();
+function cancelRecovery() { clearTimeout(autoTimer); autoTimer=null; }
+function resetTracking() { cancelRecovery(); deviation=null; autoArmed=true; }
+function freshFix(gps) {
+  return gps.status==='tracking' && gps.position && Date.now()-gps.position.timestamp<=10000;
+}
+
 let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
 const guidanceView={itineraryOpen:false,expandedLegs:null,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null,feedbackKey:null};
 let photoSelection=0, itineraryRoute=null;
@@ -33,7 +44,8 @@ const draft = { origin: '', destination: '' };
 function invalidateRoute() {
   if (store.get().route) store.update({ route: null, stepIndex: 0, boarded: false, direction: null, recoveryRequired: false, offRoute: false });
 }
-const errorKey = code => ({ SERVICE_NOT_CONFIGURED: 'errorConfig', UPSTREAM_UNAVAILABLE: 'errorNetwork', NETWORK_ERROR: 'errorNetwork', INVALID_IMAGE: 'errorImage', BODY_TOO_LARGE: 'errorImage', DEMO_ROUTE_ONLY: 'errorDemo' }[code] || 'errorGeneric');
+const errorKey = code => ({ PLACE_NOT_SELECTED:'errorPlaceNotSelected', NO_ROUTE:'errorNoRoute',
+  COMPLIANCE_PENDING:'errorCompliance', PROVIDER_AUTH_FAILED:'errorProviderAuth', QUOTA_EXCEEDED:'errorQuota', SERVICE_NOT_CONFIGURED: 'errorConfig', UPSTREAM_UNAVAILABLE: 'errorNetwork', NETWORK_ERROR: 'errorNetwork', INVALID_IMAGE: 'errorImage', BODY_TOO_LARGE: 'errorImage', DEMO_ROUTE_ONLY: 'errorDemo' }[code] || 'errorGeneric');
 function render() {
   const key=photoJourneyKey(store.get());
   if(guidanceView.cameraKey!==key) { photo=null; guidanceView.cameraResult=null; guidanceView.cameraError=null; guidanceView.cameraKey=key; photoSelection++; }
@@ -53,21 +65,23 @@ function render() {
     welcomeCleanup = mountWelcome(root);
     return;
   }
-  root.innerHTML = `<div class="phone-shell">${state.tab === 'journey' ? '' : '<div class="secondary-screen">'}${renderApp(state, config, draft, photo, { search: placeSearch, facilities:facilities.state, ...guidanceView })}${state.tab === 'journey' ? '' : '</div>'}</div>`;
+  root.innerHTML = `<div class="phone-shell">${state.tab === 'journey' ? '' : '<div class="secondary-screen">'}${renderApp(state, config, draft, photo, { search: placeSearch, facilities:facilities.state, ...guidanceView })}${deviationDialog(state)}${state.tab === 'journey' ? '' : '</div>'}</div>`;
+  const dialog=root.querySelector('#deviation-dialog');
+  if(dialog) {dialog.showModal();dialog.addEventListener('cancel',e=>{e.preventDefault();closeDeviation();});}
   miniRouteCleanup=mountRouteDiagram(root,store.get(),diagramView);
   swipeCleanup=mountSectorSwipe(root.querySelector('.sector-card'),performSector);
   sheetCleanup = mountSheet(root.querySelector('.map-screen'),panelView);
-  mapCleanup = mountMap(root.querySelector('#route-map'), state, config.mode, mapView, draft.destinationPlace);
+  mapCleanup = mountMap(root.querySelector('#route-map'), state, config, mapView, draft.destinationPlace);
   const target = focused && document.getElementById(focused);
   if (target) { target.focus({ preventScroll: true }); if (typeof selection === 'number' && target.setSelectionRange) target.setSelectionRange(selection, selection); }
 
-  if (menuOpen) root.querySelector('#main-menu').open = true;
+  if (menuOpen && root.querySelector('#main-menu')) root.querySelector('#main-menu').open = true;
 }
 function chooseLanguage(language, enter = false) {
   if (!['ko','ja','en','zh'].includes(language)) return;
   try { rememberLanguage(localStorage, language); } catch { /* Keep usable without storage. */ }
   if (enter) showWelcome = false;
-  placeOperation++; placeSearch.status='idle'; placeSearch.results=[];
+  clearTimeout(fieldTimer);placeOperation++; placeSearch.status='idle'; placeSearch.results=[];
   store.update({ language, ...(enter ? { tab: 'journey' } : {}) });
   const menu = root.querySelector('#main-menu'); if (menu) menu.open = false;
   if (enter) { history.replaceState({screen:'journey'},'',location.pathname+location.search); window.scrollTo(0,0); }
@@ -75,21 +89,42 @@ function chooseLanguage(language, enter = false) {
 function acceptPosition(position) {
   const state = store.get();
   if(state.journeyComplete) return;
-  const geometry = state.route?.steps[state.stepIndex]?.geometry;
-  if (originFromGPS && validPoint(position.coordinates) && position.accuracy <= 80 && Date.now()-position.timestamp < 30000) {
-    const name = Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,t(l,'currentLocation')]));
-    draft.origin = name.ko; draft.originPlace = { id: 'current', name, coordinates: position.coordinates }; originFromGPS = false;
-    store.update({ route: null, stepIndex: 0, boarded: false, direction: null, recoveryRequired: false, offRoute: false, gps: { status: 'tracking', position } }); return;
+  if (!validPoint(position.coordinates)) return;
+  if (originFromGPS && position.accuracy<=80 && Date.now()-position.timestamp<=10000) {
+    const name=Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,t(l,'currentLocation')]));
+    draft.origin=name.ko; draft.originPlace={id:'current',name,coordinates:position.coordinates,source:'gps'};
+    originFromGPS=false;invalidateRoute();
   }
-  if (!geometry) { store.update({ gps: { status: position.accuracy<=80?'tracking':'uncertain', position } }); return; }
-  const result = assessPosition(position, geometry);
-  if (position.timestamp > lastTimestamp) deviations = result === 'off-route' ? deviations + 1 : 0;
-  lastTimestamp = Math.max(lastTimestamp, position.timestamp);
-  const offRoute=result==='uncertain'?state.offRoute:deviations>=2;
+  if(!state.route || store.get().route!==state.route) {
+    store.update({gps:{status:position.accuracy<=80?'tracking':'uncertain',position}});return;
+  }
+  const wasOff=deviation?.phase==='OFF_ROUTE';
+  deviation=trackJourney(deviation,position,state.route);
+  const offRoute=deviation.phase==='OFF_ROUTE';
+  const status=deviation.uncertain && (position.accuracy>30 || Date.now()-position.timestamp>10000)?'uncertain':'tracking';
   const focus=state.tab==='journey'?surfaceFocus.observe({...state,offRoute},position):null;
-  store.update({ gps: { status: result === 'uncertain' ? 'uncertain' : 'tracking', position }, offRoute, ...(focus!==null?{timelineFocusIndex:focus}:{}) });
+  const shouldOpen=offRoute && !deviation.uncertain && (!wasOff || autoArmed) && !state.deviationDialog && !state.busy && !state.journeyComplete;
+  if(!offRoute) {cancelRecovery();if(!deviation.uncertain)autoArmed=true;}
+  store.update({gps:{status,position},deviation,offRoute,deviationDialog:offRoute && (shouldOpen || state.deviationDialog),
+    ...(focus!==null?{timelineFocusIndex:focus}:{})});
+  if(shouldOpen) autoArmed=false;
+  if(shouldOpen && !state.boarded && position.source!=='SIMULATION'){ const route=state.route;
+    autoTimer=setTimeout(()=>{
+      const now=store.get();
+      if(now.route===route && now.offRoute && !now.busy && !now.boarded && now.deviationDialog && freshFix(now.gps)) findRoute(true);
+    },5000);
+  }
 }
-const gps = createGPS(acceptPosition, status => { deviations = 0; if (['denied','unavailable'].includes(status)) originFromGPS=false; store.update({ gps: { ...store.get().gps, status } }); });
+function closeDeviation() {
+  rerouteController?.abort();cancelRecovery();store.update({deviationDialog:false});
+}
+const gps=createGPS(acceptPosition,status=>{
+  if(status!=='locating')cancelRecovery();
+  if(['denied','unavailable','idle'].includes(status))originFromGPS=false;
+  const idle=status==='idle';
+  if(idle) {rerouteController?.abort();resetTracking();}
+  store.update({gps:{status,position:idle?null:store.get().gps.position},...(idle?{offRoute:false,deviation:null,deviationDialog:false}:{})});
+});
 async function busy(action) {
   if (store.get().busy) return;
   const id = ++operation;
@@ -106,18 +141,33 @@ async function busy(action) {
 async function findRoute(recover = false) {
   const state = store.get();
   const position = state.gps.position;
-  if (recover && (!position || state.gps.status !== 'tracking' || Date.now() - position.timestamp > 30000)) return store.update({ error: 'errorNoPosition' });
+  cancelRecovery();
+  if (recover && !freshFix(state.gps)) return store.update({ error: 'errorNoPosition' });
   await busy(async () => {
-    const routeInput = { origin: draft.origin, destination: draft.destination, language: store.get().language, ...(recover ? { originCoordinates: position.coordinates } : draft.originPlace && (config.mode !== 'demo' || draft.originPlace.id === 'current' || draft.originPlace.id.startsWith('demo:')) ? { originCoordinates: draft.originPlace.coordinates } : {}), ...(draft.destinationPlace ? { destinationCoordinates: draft.destinationPlace.coordinates } : {}) };
-    const route = await providers.routes.find(routeInput);
-    gps.stop(); deviations = 0; lastTimestamp = 0; photo = null;
-    guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; guidanceView.photoOpen=false;
-    store.setRoute(route,{destination:routeInput.destination,...(routeInput.destinationCoordinates?{destinationCoordinates:routeInput.destinationCoordinates}:{})});
+    if(config.mode==='service' && !recover && (!draft.originPlace || !draft.destinationPlace)) throw new Error('PLACE_NOT_SELECTED');
+    const end=recover?state.destinationRequest:null;
+    const routeInput={origin:recover?t(state.language,'currentLocation'):draft.origin,destination:end?.destination ?? draft.destination,
+      language:state.language,...(recover?{originCoordinates:position.coordinates,originSource:'gps',previousRouteId:state.route.id,eventId:globalThis.crypto.randomUUID?.() || String(Date.now())}:
+      draft.originPlace && (config.mode!=='demo' || draft.originPlace.id==='current')?{originCoordinates:draft.originPlace.coordinates,originSource:draft.originPlace.source}:{}),
+      ...(end || (draft.destinationPlace?{destinationCoordinates:draft.destinationPlace.coordinates,destinationSource:draft.destinationPlace.source}:{}))};
+    const controller=new AbortController();
+    if(recover)rerouteController=controller;
+    let route;
+    try {route=await providers.routes.find(routeInput,controller.signal);}
+    catch(error) {if(controller.signal.aborted)return;throw error;}
+    finally {if(rerouteController===controller)rerouteController=null;}
+    if(recover && (store.get().route!==state.route || store.get().gps.status==='idle')) return;
+    photo=null;resetTracking();
+    if(recover)autoArmed=false;
+    guidanceView.itineraryOpen=false;guidanceView.expandedLegs=null;guidanceView.photoOpen=false;
+    store.setRoute(route,{destination:routeInput.destination,destinationCoordinates:routeInput.destinationCoordinates,destinationSource:routeInput.destinationSource});
+    if(recover) {draft.origin=routeInput.origin;draft.originPlace={id:'current',name:{ko:draft.origin},coordinates:position.coordinates,source:'gps'};}
     mapView.placeId = draft.destinationPlace?.id;
     panelView.sheetHeight = guidanceSheetBounds(root.querySelector('.phone-shell').clientHeight).base;
     history.replaceState({screen:'journey'},'',location.pathname+location.search);
-    store.update({ tab: 'journey', gps: { status: 'idle', position: null } });
+    store.update({tab:'journey'});
   });
+  if(store.get().route && freshFix(store.get().gps))acceptPosition(store.get().gps.position);
 }
 async function analyze(demoCase) {
   const state = store.get(), step = state.route?.steps[state.stepIndex];
@@ -150,7 +200,7 @@ function performSector() {
   const kind=store.completeSector();
   if(!kind) return;
   if(kind==='arrival') gps.stop();
-  surfaceFocus.reset();deviations=0;lastTimestamp=0;
+  surfaceFocus.reset();resetTracking();
   guidanceView.feedbackKey=kind==='board'?'boardDone':kind==='arrival'?'arrived':'done';
   render();celebrate(root,kind);
 }
@@ -197,7 +247,7 @@ async function departFacility(index) {
     const route=await providers.routes.find(input);
     // A response for an abandoned/replaced journey cannot overwrite a newer journey.
     if(store.get().route!==previous.route) return;
-    gps.stop(); deviations=0; lastTimestamp=0; photo=null;
+    gps.stop(); resetTracking(); photo=null;
     draft.origin=facility.name;
     draft.originPlace={id:facility.id,name:Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,facility.name])),coordinates:facility.coordinates};
     draft.destination=input.destination;
@@ -218,7 +268,13 @@ async function searchPlaces() {
   const id = ++placeOperation, language = store.get().language;
   Object.assign(placeSearch,{status:'loading',results:[]}); render();
   try {
-    const results = await providers.places.search(query,language);
+    let results;
+    try { results=await providers.places.search(query,language); }
+    catch(error) { if(!config.googlePlaces || !config.maps)throw error;results=[]; }
+    if(!results.length && config.googlePlaces && config.maps) {
+      const items=await suggestPlaces(query,language,placeSession,()=>placesLibrary(config.maps.key,language));
+      results=items.map(item=>({id:item.placeId,name:{ko:item.mainText},address:item.secondaryText || '',source:'google',resolve:item.resolve}));
+    }
     if (id !== placeOperation) return;
     Object.assign(placeSearch,{status:'done',results}); render();
   } catch (error) {
@@ -228,13 +284,19 @@ async function searchPlaces() {
 }
 root.addEventListener('submit', event => {
   if (event.target.id === 'route-form') { event.preventDefault(); findRoute(); }
-  if (event.target.id === 'place-search-form') { event.preventDefault(); searchPlaces(); }
+  if (event.target.id === 'place-search-form') { event.preventDefault(); clearTimeout(fieldTimer);placeSearch.field=null;searchPlaces(); }
   if (event.target.id === 'bus-stop-form') { event.preventDefault(); const result=verifyBusStop(store.get(),new FormData(event.target).get('stopId')); store.recordDirection(result,result.status==='correct'?store.get().route.steps[store.get().stepIndex].from:null); }
 });
 root.addEventListener('input', event => {
-  if (['origin','destination'].includes(event.target.id)) { draft[event.target.id] = event.target.value; delete draft[`${event.target.id}Place`]; invalidateRoute(); }
+  if (['origin','destination'].includes(event.target.id)) { draft[event.target.id] = event.target.value; delete draft[`${event.target.id}Place`]; invalidateRoute();
+    if(config.mode==='service') {
+      clearTimeout(fieldTimer);placeOperation++;placeSearch.field=event.target.id;placeSearch.query=event.target.value;
+      placeSearch.status='idle';placeSearch.results=[];
+      const panel=root.querySelector('.place-results');if(panel)panel.hidden=true;
+      if(placeSearch.query.trim().length>=2)fieldTimer=setTimeout(searchPlaces,400);
+    } }
   if (event.target.id === 'place-query') {
-    placeSearch.query=event.target.value; placeOperation++; placeSearch.status='idle'; placeSearch.results=[];
+    clearTimeout(fieldTimer);placeSearch.field=null;placeSearch.query=event.target.value; placeOperation++; placeSearch.status='idle'; placeSearch.results=[];
     const results=root.querySelector('.place-results'); if(results) results.hidden=true;
   }
 });
@@ -253,7 +315,7 @@ root.addEventListener('change', async event => {
     } catch {guidanceView.cameraError='invalid'; render();}
   }
 });
-root.addEventListener('click', event => {
+root.addEventListener('click', async event => {
   const facilityChoice=event.target.closest('[data-facility-category], [data-facility-depart]');
   if(facilityChoice && !store.get().busy) {
     if(facilityChoice.dataset.facilityCategory) loadFacilities(facilityChoice.dataset.facilityCategory);
@@ -267,11 +329,24 @@ root.addEventListener('click', event => {
     else store.update({boarded:targetChoice.dataset.boarded==='true',direction:store.get().direction?.status==='wrong'?store.get().direction:null});
     return;
   }
+  const option=event.target.closest('[data-route-option]');
+  if(option && !store.get().busy) {
+    const state=store.get(),route=state.routeOptions?.[Number(option.dataset.routeOption)];
+    if(route && route!==state.route) {resetTracking();photo=null;store.setRoute(route,state.destinationRequest,state.routeOptions);if(freshFix(state.gps))acceptPosition(state.gps.position);}
+    return;
+  }
   const placeChoice = event.target.closest('[data-place-index]');
   if (placeChoice && !store.get().busy) {
-    const place=placeSearch.results[Number(placeChoice.dataset.placeIndex)];
+    let place=placeSearch.results[Number(placeChoice.dataset.placeIndex)];
     if (!place) return;
-    draft.destination=localized(place.name,'ko'); draft.destinationPlace=place;
+    const field=placeChoice.dataset.field || placeSearch.field || 'destination';
+    if(place.resolve){
+      const version=++placeOperation;
+      try {const resolved=await place.resolve();if(version!==placeOperation)return;
+        place={...place,name:{ko:resolved.name},coordinates:resolved.coordinates};placeSession=createPlaceSession();
+      }catch{if(version===placeOperation){Object.assign(placeSearch,{status:'error',error:'errorPlaces'});render();}return;}
+    }
+    draft[field]=localized(place.name,'ko');draft[field+'Place']=place;placeSearch.field=null;
     placeSearch.status='idle'; placeSearch.results=[]; placeOperation++;
     panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).base;
     invalidateRoute(); render(); return;
@@ -299,15 +374,16 @@ root.addEventListener('click', event => {
       [draft.origin,draft.destination]=[draft.destination,draft.origin];
       [draft.originPlace,draft.destinationPlace]=[draft.destinationPlace,draft.originPlace]; invalidateRoute(); render(); break;
     }
-    case 'origin-gps': originFromGPS=true; mapView.followLocation=true; gps.start(); break;
+    case 'origin-gps': originFromGPS=true;mapView.followLocation=true;if(freshFix(state.gps))acceptPosition(state.gps.position);else gps.start();break;
     case 'photo-credits': root.querySelector('#photo-credits').showModal(); break;
     case 'close-credits': root.querySelector('#photo-credits').close(); break;
     case 'journey': case 'scan': case 'help': case 'facilities': case 'camera': case 'itinerary': case 'route-diagram': tab(target.dataset.action); break;
     case 'board': if (!state.recoveryRequired && state.direction?.status!=='wrong') store.update({ boarded: true, direction: null }); break;
-    case 'alight': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.alight(); break;
-    case 'advance': gps.stop(); deviations = 0; lastTimestamp = 0; photo = null; store.advance(); break;
-    case 'reset': gps.stop(); deviations = 0; photo = null; store.update({ route: null, stepIndex: 0, boarded: false, direction: null, location: null, recoveryRequired: false, offRoute: false, gps: { status: 'idle', position: null } }); break;
+    case 'alight': gps.stop(); resetTracking(); photo = null; store.alight(); break;
+    case 'advance': gps.stop(); resetTracking(); photo = null; store.advance(); break;
+    case 'reset': gps.stop(); resetTracking(); photo = null; store.update({ route: null, stepIndex: 0, boarded: false, direction: null, location: null, recoveryRequired: false, offRoute: false, gps: { status: 'idle', position: null } }); break;
     case 'gps-start': mapView.followLocation=true; gps.start(); break;
+    case 'close-deviation': closeDeviation();break;
     case 'gps-stop': gps.stop(); store.update({ offRoute: false }); break;
     case 'recover': findRoute(true); break;
     case 'analyze': analyze(); break;
@@ -321,14 +397,14 @@ root.addEventListener('click', event => {
       gps.stop();
       const point = state.route.steps[state.stepIndex].from.coordinates;
       const coordinates = target.dataset.action === 'sim-off' ? [point[0] + 0.02, point[1] + 0.02] : point;
-      const position = { coordinates, accuracy: target.dataset.action === 'sim-weak' ? 500 : 15, timestamp: Date.now() };
+      const position = { coordinates, source:'SIMULATION', accuracy: target.dataset.action === 'sim-weak' ? 500 : 15, timestamp: Date.now() };
       acceptPosition(position);
       if (target.dataset.action === 'sim-off') acceptPosition({ ...position, timestamp: position.timestamp + 1 });
       break;
     }
   }
 });
-window.addEventListener('pagehide', () => gps.stop());
+window.addEventListener('pagehide', () => {clearTimeout(fieldTimer);cancelRecovery();gps.stop();});
 try {
   config = await request('/api/config');
   if (!['demo','service'].includes(config.mode)) throw new Error('Invalid configuration');

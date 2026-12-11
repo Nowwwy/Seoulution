@@ -29,5 +29,6 @@ const rows = {
 };
 export const guidanceDictionaries=Object.fromEntries(['ko','en','ja','zh'].map((l,i)=>[l,Object.fromEntries(Object.entries(rows).map(([key,values])=>[key,values[i]]))]));
 export function guidanceText(language,key,values={}) {
+  if (key==='lineSubway' && values.line && !/^\d+$/.test(values.line)) return String(values.line);
   return (guidanceDictionaries[language]?.[key] || guidanceDictionaries.ko[key] || key).replace(/\{(\w+)\}/g,(_,k)=>values[k] ?? '');
 }

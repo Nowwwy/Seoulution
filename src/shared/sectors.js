@@ -31,7 +31,8 @@ export function createSurfaceFocus() {
   if(announced || state.busy || state.journeyComplete || state.recoveryRequired || state.offRoute || state.direction?.status==='wrong' || step?.kind!=='walk' || !state.route.steps[index+1]) {reset();return null;}
   if(!position || !Number.isFinite(position.accuracy) || position.accuracy<=0 || position.accuracy>25 || !Number.isFinite(position.timestamp) || now-position.timestamp>10000 || position.timestamp>now+2000 || !validPoint(position.coordinates)) {reset();return null;}
   const distance=distanceToRoute(position.coordinates,[step.to.coordinates,step.to.coordinates]);
-  if(distance>30 || distanceToRoute(position.coordinates,step.geometry)>40) {reset();return null;}
+  const distances=(step.geometryParts?.length ? step.geometryParts : [step.geometry]).map(path=>distanceToRoute(position.coordinates,path)).filter(Number.isFinite);
+  if(distance>30 || !distances.length || Math.min(...distances)>40) {reset();return null;}
   if(position.timestamp<=last) return null;
   if(first!==null && position.timestamp-last>10000) reset();
   first ??=position.timestamp;last=position.timestamp;

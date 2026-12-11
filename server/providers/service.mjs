@@ -1,4 +1,12 @@
 import { validateRoute, validateObservation } from '../../src/shared/contracts.js';
+import { createOdsayRouteProvider, odsaySettings } from './odsay.mjs';
+// ODsay 키가 있으면 ODsay 어댑터로 경로를 조회하고, 없으면 기존 ROUTE_API_URL 정규화 서비스를 사용한다.
+let odsay = null;
+export function routeProvider(env = process.env) {
+  if (!(env.ODSay_API_KEY || '').trim()) return null;
+  odsay ??= createOdsayRouteProvider(odsaySettings(env));
+  return odsay;
+}
 export class UpstreamError extends Error {}
 async function upstream(url, key, body) {
   if (!url) throw new UpstreamError('SERVICE_NOT_CONFIGURED');
@@ -15,6 +23,8 @@ async function upstream(url, key, body) {
 }
 export const service = {
   async route(input) {
+    const provider = routeProvider();
+    if (provider) return validateRoute(await provider.route(input));
     const route = validateRoute(await upstream(process.env.ROUTE_API_URL, process.env.ROUTE_API_KEY, input));
     if (route.source === 'demo') throw new UpstreamError('INVALID_UPSTREAM_DATA');
     return { ...route, source: 'service' };

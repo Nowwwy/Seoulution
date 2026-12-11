@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 import { languages, validPoint, validateRoute, validateObservation } from '../src/shared/contracts.js';
+import { stationPlaces, findNavigation } from './providers/navigation.mjs';
 import { checkPhoto } from './providers/photo-card.mjs';
 import { service } from './providers/service.mjs';
 import { validateFacilityQuery } from '../src/shared/facilities.js';
@@ -31,7 +32,10 @@ function routeInput(b) {
     if ((!b.originCoordinates && find(b.origin)?.id !== 'myeongdong') || !['seongsu','ddp'].includes(destination)) throw new Error('DEMO_ROUTE_ONLY');
     b = { ...b, origin: b.originCoordinates ? b.origin.trim() : '명동', destination: destination==='ddp'?'동대문디자인플라자':'성수' };
   }
-  return { origin: b.origin.trim(), destination: b.destination.trim(), language: b.language, ...(b.originCoordinates ? { originCoordinates: b.originCoordinates } : {}), ...(b.destinationCoordinates ? { destinationCoordinates: b.destinationCoordinates } : {}) };
+  const sources = ['google','kakao','gps','odsay','osm','manual'];
+  if ([b.originSource,b.destinationSource].some(value=>value!=null && !sources.includes(value))) throw new Error('INVALID_INPUT');
+  if (b.previousRouteId!=null && (![b.previousRouteId,b.eventId].every(v=>typeof v==='string' && v.length>0 && v.length<=64) || b.originSource!=='gps')) throw new Error('INVALID_INPUT');
+  return {originSource:b.originSource,destinationSource:b.destinationSource,...(b.previousRouteId?{previousRouteId:b.previousRouteId,eventId:b.eventId}:{}), origin: b.origin.trim(), destination: b.destination.trim(), language: b.language, ...(b.originCoordinates ? { originCoordinates: b.originCoordinates } : {}), ...(b.destinationCoordinates ? { destinationCoordinates: b.destinationCoordinates } : {}) };
 }
 function recognizeInput(b) {
   if (!b || !languages.includes(b.language)) throw new Error('INVALID_INPUT');
@@ -39,15 +43,23 @@ function recognizeInput(b) {
   if (b.demoCase || typeof b.image !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(b.image) || b.image.length < 100) throw new Error('INVALID_IMAGE');
   return { image: b.image, language: b.language };
 }
+async function findPlaces(query,language) {
+  if (!process.env.NAVIGATION_URL) return searchServicePlaces(query);
+  try {
+    const places=await stationPlaces(query,language);
+    if (places.length || !process.env.KAKAO_REST_API_KEY) return places;
+  } catch(error) { if (!process.env.KAKAO_REST_API_KEY) throw error; }
+  return searchServicePlaces(query);
+}
 export const server = createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self)');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://maps.googleapis.com https://*.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.gstatic.com; worker-src 'self' blob:; frame-src https://*.google.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   try {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
-      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode, photoOCR: Boolean(process.env.PHOTO_OCR_URL), ...(mode === 'demo' ? { defaultJourney: { origin: demoPlaces[0], destination: demoPlaces[1] } } : {}) });
+      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode, maps:mode==='service' && process.env.GOOGLE_MAPS_API_KEY?{key:process.env.GOOGLE_MAPS_API_KEY,mapId:process.env.GOOGLE_MAP_ID || 'DEMO_MAP_ID'}:null, googlePlaces: /^(true|1)$/i.test(process.env.ODSAY_GOOGLE_COORDINATES_CONFIRMED || ''), photoOCR: Boolean(process.env.PHOTO_OCR_URL), ...(mode === 'demo' ? { defaultJourney: { origin: demoPlaces[0], destination: demoPlaces[1] } } : {}) });
       if (req.method !== 'POST') return send(res, 405, { error: 'METHOD_NOT_ALLOWED' });
       const origin = req.headers.origin;
       if (origin) {
@@ -58,7 +70,7 @@ export const server = createServer(async (req, res) => {
       const b = await body(req);
       if (url.pathname === '/api/places') {
         if (!b || !languages.includes(b.language) || typeof b.query !== 'string' || b.query.trim().length < 1 || b.query.length > 80) return send(res,400,{ error: 'INVALID_INPUT' });
-        return send(res,200,{ places: mode === 'demo' ? searchDemoPlaces(b.query,b.language) : await searchServicePlaces(b.query) });
+        return send(res,200,{ places: mode === 'demo' ? searchDemoPlaces(b.query,b.language) : await findPlaces(b.query,b.language) });
       }
       if (url.pathname === '/api/photo-card/check') return send(res,200,await checkPhoto(b));
       if (url.pathname === '/api/facilities') {
@@ -67,7 +79,7 @@ export const server = createServer(async (req, res) => {
       }
       if (url.pathname === '/api/routes') {
         const input = routeInput(b);
-        return send(res, 200, validateRoute(demo ? demo.demoRoute(input) : await service.route(input)));
+        return send(res, 200, validateRoute(demo ? demo.demoRoute(input) : process.env.NAVIGATION_URL ? await findNavigation(input) : await service.route(input)));
       }
       if (url.pathname === '/api/recognize') {
         const input = recognizeInput(b);
@@ -84,7 +96,7 @@ export const server = createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': mime[extname(path)], 'Cache-Control': 'no-cache' }); res.end(req.method === 'HEAD' ? undefined : content);
   } catch (e) {
     const code = e.code === 'ENOENT' ? 'NOT_FOUND' : e.message;
-    const allowed = ['INVALID_INPUT','INVALID_IMAGE','INVALID_ROUTE','INVALID_OBSERVATION','BODY_TOO_LARGE','DEMO_ROUTE_ONLY','SERVICE_NOT_CONFIGURED','UPSTREAM_UNAVAILABLE','INVALID_UPSTREAM_DATA','NOT_FOUND'];
+    const allowed = ['PLACE_NOT_SELECTED','COMPLIANCE_PENDING','NO_ROUTE','QUOTA_EXCEEDED','PROVIDER_AUTH_FAILED','INVALID_INPUT','INVALID_IMAGE','INVALID_ROUTE','INVALID_OBSERVATION','BODY_TOO_LARGE','DEMO_ROUTE_ONLY','SERVICE_NOT_CONFIGURED','UPSTREAM_UNAVAILABLE','INVALID_UPSTREAM_DATA','NOT_FOUND'];
     const error = allowed.includes(code) ? code : 'SERVICE_UNAVAILABLE';
     send(res, error === 'NOT_FOUND' ? 404 : error === 'BODY_TOO_LARGE' ? 413 : error.startsWith('INVALID') || error === 'DEMO_ROUTE_ONLY' ? 400 : 503, { error });
   }

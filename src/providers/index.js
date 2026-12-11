@@ -10,7 +10,12 @@ export function createProviders() {
       return data.places;
     } },
     facilities: { async search(input) { return validateFacilities(await request('/api/facilities',input)); } },
-    routes: { async find(input) { return validateRoute(await request('/api/routes', input)); } },
+    routes: { async find(input,signal) {
+      const timeout=AbortSignal.timeout(80000);
+      const route=validateRoute(await request('/api/routes',input,signal?AbortSignal.any([signal,timeout]):timeout));
+      for(const alternative of route.alternatives || [])validateRoute(alternative);
+      return route;
+    } },
     camera: { async check(input) { return validatePhotoResult(await request('/api/photo-card/check',input,AbortSignal.timeout(95000))); } },
     signs: { async read(input) { return validateObservation(await request('/api/recognize', input)); } }
   };

@@ -14,17 +14,24 @@ function launch(command,args,env) {
 function stop(code=0) {if(stopping)return;stopping=true;for(const child of children)child.kill('SIGTERM');process.exitCode=code;}
 process.on('SIGINT',()=>stop());process.on('SIGTERM',()=>stop());
 let env={...process.env};
-if(!env.PHOTO_OCR_URL && existsSync(python)) {
+async function startPython(command,module,appDir,healthPath,childEnv) {
  const port=await new Promise((resolve,reject)=>{const socket=createServer();socket.once('error',reject);socket.listen(0,'127.0.0.1',()=>{const port=socket.address().port;socket.close(()=>resolve(port));});});
- env.PHOTO_OCR_URL=`http://127.0.0.1:${port}`;
- // The optional cloud reader stays off unless explicitly enabled for this app.
- const ocrEnv={...env,PYTHONPATH:resolve(root,'카메라기능+한국어카드'),OPENAI_API_KEY:env.PHOTO_OCR_USE_CLOUD==='1'?(env.OPENAI_API_KEY || ''):''};
- launch(python,['-m','uvicorn','seoulution_photo.api:app','--host','127.0.0.1','--port',String(port),'--no-access-log'],ocrEnv);
- let ready=false;
- for(let attempt=0;attempt<100 && !stopping;attempt++) {
-  try{const response=await fetch(env.PHOTO_OCR_URL+'/openapi.json');if(response.ok){ready=true;break;}}catch{}
+ const url='http://127.0.0.1:'+port;
+ launch(command,['-m','uvicorn',module,'--app-dir',appDir,'--host','127.0.0.1','--port',String(port),'--no-access-log'],childEnv);
+ for(let attempt=0;attempt<250 && !stopping;attempt++) {
+  try { if((await fetch(url+healthPath)).ok) return url+'/'; } catch {}
   await new Promise(resolve=>setTimeout(resolve,100));
  }
- if(!ready){console.error('OCR service could not start. Run npm run setup:ocr.');stop(1);}
-} else if(!env.PHOTO_OCR_URL) console.log('Camera recognition needs npm run setup:ocr. Route demo remains available.');
-if(!stopping) launch(process.execPath,['server/index.mjs',...process.argv.slice(2)],env);
+ throw new Error('Could not start '+module+'. Check the Python dependencies.');
+}
+try {
+ if(process.argv.includes('--service') && !env.NAVIGATION_URL && (env.ODSay_API_KEY || existsSync(resolve(root,'backend/.env')))) {
+  const executable=env.NAVIGATION_PYTHON || (existsSync(python)?python:process.platform==='win32'?'python':'python3');
+  env.NAVIGATION_URL=await startPython(executable,'app.main:app',resolve(root,'backend'),'/api/health',env);
+ }
+ if(!env.PHOTO_OCR_URL && existsSync(python)) {
+  env.PHOTO_OCR_URL=await startPython(python,'seoulution_photo.api:app',resolve(root,'카메라기능+한국어카드'),'/openapi.json',
+   {...env,OPENAI_API_KEY:env.PHOTO_OCR_USE_CLOUD==='1'?(env.OPENAI_API_KEY || ''):''});
+ } else if(!env.PHOTO_OCR_URL) console.log('Camera recognition needs npm run setup:ocr.');
+ if(!stopping) launch(process.execPath,['server/index.mjs',...process.argv.slice(2)],env);
+} catch(error) {console.error(error.message);stop(1);}

@@ -63,11 +63,9 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .facility-status .secondary { margin-top:14px; }
 .facilities-screen > .facility-error { padding:15px; margin-bottom:15px; border:1px solid #E8B88F; border-radius:12px; font-size:14px; line-height:1.8; }
 .facilities-screen > .fine-print { margin-top:20px; }
-/* Labelled camera and Korean-card actions share the existing top-right control row. */
+/* Compact icon shortcuts keep more of the map visible. */
 .phone-shell .guidance-shortcuts { left:16px; justify-content:flex-end; gap:6px; }
-.phone-shell .guidance-shortcuts .map-touch { flex:0 0 42px; width:42px; min-height:49px; height:auto; }
-.phone-shell .guidance-shortcuts .shortcut-label { flex:0 1 auto; width:auto; display:flex; align-items:center; gap:5px; padding:8px 9px; }
-.shortcut-label span { font-size:11px; font-weight:650; line-height:1.4; text-align:left; }
+.phone-shell .guidance-shortcuts .map-touch { flex:0 0 42px; width:42px; min-height:44px; height:44px; }
 .camera-context { display:flex; align-items:start; justify-content:space-between; gap:14px; margin-bottom:15px; }
 .camera-context > .place-name { font-size:21px; }
 .camera-context .location-source { max-width:110px; text-align:right; }
@@ -127,3 +125,252 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .journey-no-stops { padding:0 15px 15px; font-size:12px; line-height:1.8; color:#59636F; }
 .phone-shell .journey-leg > summary > svg:last-child { transform:none; }
 .phone-shell .journey-leg[open] > summary > svg:last-child { transform:rotate(180deg); }
+/* A stable sector card and a pinned action dock keep normal guidance free of scrolling. */
+.phone-shell .guidance-mode .sheet-handle { flex-basis:20px; height:20px; min-height:20px; }
+.phone-shell .guidance-mode .sheet-content { display:flex; padding:0 16px; overflow:hidden; }
+.phone-shell .guidance-mode .active-guidance { display:flex; flex-direction:column; gap:6px; width:100%; min-height:0; height:100%; }
+.phone-shell .guidance-mode .guidance-step { flex:0 0 auto; padding:0; border:0; min-height:28px; gap:7px; }
+.phone-shell .guidance-mode .guidance-step h1 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; line-height:1.4; letter-spacing:-.2px; }
+.phone-shell .guidance-mode .guidance-step > span:first-child { font-size:10px; padding:4px 7px; }
+.sector-progress { display:flex; gap:4px; height:3px; flex-shrink:0; }
+.sector-progress span { flex:1; border-radius:4px; background:#E5E7EB; }
+.sector-progress .is-done { background:#11151C; }.sector-progress .is-active { background:#89919C; }
+.sector-card { flex:1; min-height:0; padding:12px 14px 8px; background:#F5F6F7; border:1px solid #E5E7EB; border-radius:15px; display:flex; flex-direction:column; justify-content:center; gap:6px; touch-action:pan-y; transform:translateX(var(--sector-drag,0)); transition:transform .2s ease,background .2s ease; user-select:none; }
+.sector-card.is-swiping { transition:none; background:#E8EBEF; }
+.phone-shell .sector-card .guidance-locations { display:flex; flex-direction:column; gap:7px; margin:0; min-height:0; }
+.sector-target { display:flex; flex-direction:column; gap:4px; }
+.phone-shell .sector-target .place-name { font-size:22px; }
+.phone-shell .sector-target .place-name strong { line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.phone-shell .sector-target .place-name small { font-size:11px; line-height:1.3; }
+.sector-current { display:flex; flex-wrap:wrap; align-items:center; gap:3px 6px; color:#59636F; font-size:10px; }
+.phone-shell .sector-current .place-name { font-size:11px; }.phone-shell .sector-current .place-name small { display:block;font-size:9px;line-height:1.2; }
+.sector-current .location-source { font-size:9px; }
+.sector-swipe-hint { color:#59636F; font-size:10px; line-height:1.5; margin-top:3px; }
+.sector-swipe-hint button { min-height:24px; background:transparent; font-size:11px; color:#11151C; text-decoration:underline; padding:0; }
+.sector-preview { display:flex; align-items:center; gap:5px; color:#59636F; font-size:10px; line-height:1.5; }
+.sector-dock { flex:0 0 auto; padding:0 16px max(8px,env(safe-area-inset-bottom)); background:#fff; }
+.sector-feedback { height:32px; display:flex; align-items:center; gap:5px; color:#59636F; font-size:11px; }
+.sector-feedback > span { display:flex; align-items:center; gap:5px; flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.sector-feedback > span svg { flex-shrink:0; }.sector-feedback.warning { color:#8F4116; }
+.sector-feedback button { min-height:30px; flex-shrink:0; background:transparent; color:#11151C; font-size:11px; padding:0 2px; text-decoration:underline; }
+.phone-shell .sector-complete { height:60px; min-height:60px; margin:0; border-radius:14px; gap:10px; padding:8px 12px; font-size:16px; font-weight:700; line-height:1.4; box-shadow:0 4px 12px #11151C14; }
+.sector-complete:active { transform:scale(.98); }
+.sector-dock-bottom { display:flex; justify-content:space-between; gap:8px; align-items:center; height:38px; }
+.sector-dock-bottom > button { min-height:34px; display:flex; align-items:center; gap:6px; color:#11151C; background:transparent; font-size:12px; padding:0; }
+.sector-mode { display:flex; align-items:center; justify-content:flex-end; gap:4px; font-size:10px; line-height:1.4; color:#59636F; max-width:45%; }
+.phone-shell .guidance-mode .map-zoom { flex-direction:row; bottom:34px; }.phone-shell .guidance-mode .map-zoom .map-touch { width:39px; }
+.phone-shell .guidance-mode .map-location { bottom:34px; }
+.phone-shell .guidance-mode .guidance-shortcuts .map-touch { min-height:43px; }.phone-shell .guidance-mode .guidance-shortcuts { top:calc(max(18px,env(safe-area-inset-top)) + 75px); }
+.sector-card.is-complete { align-items:center; text-align:center; }
+.sector-card.is-complete > .place-name { font-size:22px; }
+.sector-arrival-check { display:grid; place-items:center; width:43px; height:43px; background:#11151C; color:#fff; border-radius:50%; }
+.sector-arrival-copy { font-size:13px; font-weight:600; line-height:1.6; }
+.sector-pop { animation:sector-pop .45s ease-out; }
+@keyframes sector-pop { 0% { opacity:.5; transform:scale(.97); } 55% {opacity:1;transform:scale(1);} 100% {transform:scale(1);} }
+.journey-confetti { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:20; }
+.journey-confetti i { position:absolute; width:5px; height:10px; border-radius:2px; left:var(--confetti-x); top:-15px; animation:confetti-fall 1.8s var(--confetti-delay) ease-out both; background:#DDB46D; }
+.journey-confetti .confetti-1 { background:#89919C; }.journey-confetti .confetti-2 { background:#11151C; }.journey-confetti .confetti-3 { background:#E8C995; }
+@keyframes confetti-fall { 0% { transform:translateY(-20px) rotate(0);opacity:0; } 10% {opacity:.9;} 100% { transform:translateY(750px) rotate(420deg);opacity:0; } }
+@media(min-width:681px) { .phone-shell .guidance-mode .guidance-shortcuts {top:118px;} }
+@media(max-height:620px) { .phone-shell .sector-target .place-name {font-size:18px;} .sector-card {padding:8px 12px 6px;gap:4px;} .sector-feedback{height:28px;} .phone-shell .sector-complete{height:56px;min-height:56px;font-size:14px;} .sector-dock-bottom{height:34px;} .sector-card .location-kind{font-size:10px;} .sector-swipe-hint{font-size:9px;} }
+@media(prefers-reduced-motion:reduce) { .sector-card,.route-sheet {transition:none!important;} .sector-pop,.journey-confetti i {animation:none!important;} }
+.phone-shell .guidance-mode.sheet-collapsed .sheet-content {display:none;}
+.phone-shell .guidance-mode.sheet-collapsed .collapsed-summary {flex:0 0 30px;}
+@media(max-height:620px) {
+ .phone-shell .sector-card .guidance-locations {gap:4px;}
+ .sector-card {padding-top:6px;padding-bottom:6px;gap:2px;}
+ .sector-card .sector-target {gap:2px;}
+ .sector-card .sector-swipe-hint {margin-top:0;}
+}
+/* A tiny travel buddy shows confirmed journey progress without increasing the map header. */
+.phone-shell .destination-card {padding:9px 12px;gap:1px 8px;}
+.destination-card .destination-label {display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;line-height:18px;}
+.destination-progress {display:inline-flex;align-items:center;gap:2px;flex-shrink:0;height:18px;color:#11151C;}
+.destination-progress svg {display:block;width:60px;height:18px;}
+.destination-progress b {font-size:9px;line-height:1;font-variant-numeric:tabular-nums;min-width:23px;text-align:right;}
+.phone-shell .guidance-mode .active-guidance {gap:5px;}
+.sector-card:not(.is-complete) {justify-content:space-between;padding:8px 12px 4px;gap:4px;}
+.phone-shell .sector-feedback {height:24px;}
+@media(max-height:620px) {
+ .sector-card:not(.is-complete) {padding:4px 11px 3px;gap:2px;}
+ .phone-shell .sector-feedback {height:20px;font-size:10px;}
+ .phone-shell .sector-current {font-size:9px;gap:2px 5px;}
+ .phone-shell .sector-card .guidance-locations {gap:3px;}
+ .phone-shell .sector-current .place-name {font-size:10px;gap:1px;}
+ .phone-shell .sector-current .place-name small {font-size:8px;}
+ .sector-current .location-source {font-size:8px;}
+}
+.phone-shell .destination-card {padding-top:8px;padding-bottom:8px;}
+.destination-card > .place-name {gap:0;}
+.destination-card > .place-name strong {line-height:20px;}
+.destination-card > .place-name small {font-size:10px;line-height:12px;}
+/* The route diagram has its own tab: station names never compete with the guidance card. */
+.route-diagram-launcher {display:flex;align-items:center;gap:8px;width:100%;min-height:42px;flex:0 0 42px;border:1px solid #DDE1E6;border-radius:10px;padding:9px 12px;background:#fff;color:#11151C;font-size:12px;text-align:left;}
+.route-diagram-launcher > span {flex:1;}.route-diagram-launcher:hover {background:#EDF0F3;}
+.route-view-tabs {display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px 16px;border-bottom:1px solid #E5E7EB;background:#fff;flex-shrink:0;}
+.route-view-tabs button {display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;min-height:42px;background:#F5F6F7;color:#59636F;font-size:14px;}
+.route-view-tabs button[aria-pressed="true"] {background:#11151C;color:#F9FAFB;}
+.phone-shell .secondary-screen main.route-diagram-screen {padding:18px 16px max(30px,env(safe-area-inset-bottom));scroll-behavior:auto;}
+.diagram-legend {display:flex;align-items:center;gap:17px;color:#59636F;font-size:11px;line-height:1.6;margin-bottom:16px;}
+.diagram-legend > span {display:inline-flex;align-items:center;gap:7px;}
+.diagram-legend > span::before {content:'';width:10px;height:10px;border:2px solid #11151C;border-radius:50%;background:#11151C;}
+.diagram-legend > .legend-past::before {background:#E5E7EB;border-color:#CBD0D7;}
+.route-diagram-track {position:relative;}
+.diagram-stations {list-style:none;padding:0;margin:0;}
+.diagram-station {position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:10px;min-height:76px;padding:15px 8px 15px 0;color:#11151C;}
+.station-rail {position:absolute;left:17px;top:27px;bottom:-27px;width:6px;pointer-events:none;}
+.station-rail svg {display:block;height:100%;}
+.diagram-station:last-child .station-rail {display:none;}
+.diagram-station-point {grid-column:1;justify-self:center;margin-top:5px;width:14px;height:14px;border-radius:50%;border:2px solid #89919C;background:#fff;z-index:1;}
+.diagram-station.is-transfer .diagram-station-point {box-shadow:0 0 0 3px #fff,0 0 0 4px #89919C;}
+.diagram-station-copy {grid-column:2;min-width:0;display:flex;flex-direction:column;gap:5px;}
+.phone-shell .diagram-station-copy .place-name {font-size:16px;gap:3px;}
+.phone-shell .diagram-station-copy .place-name strong {overflow-wrap:anywhere;white-space:normal;line-height:1.55;}
+.phone-shell .diagram-station-copy .place-name small {font-size:12px;line-height:1.6;}
+.phone-shell .diagram-station.is-current .place-name {font-size:21px;}
+.phone-shell .diagram-station.is-current .place-name strong {font-weight:800;}
+.diagram-station.is-current {background:#F5F6F7;border-radius:13px;}
+.diagram-station.is-past .station-rail {opacity:.25;}
+.diagram-station.is-past .diagram-station-point {background:#E5E7EB;border-color:#CED3DA;}
+.phone-shell .diagram-station.is-past .place-name strong,.phone-shell .diagram-station.is-past .place-name small {color:#6D7784;font-weight:450;}
+.diagram-station-flags {display:flex;flex-wrap:wrap;gap:6px;font-size:10px;line-height:1.5;}
+.diagram-station-flags:empty {display:none;}
+.diagram-station-flags > span {color:#59636F;}
+.diagram-station-flags > strong {background:#11151C;color:#fff;padding:3px 7px;border-radius:6px;font-weight:600;}
+.route-position-marker {position:absolute;left:0;top:0;display:grid;place-items:center;width:30px;height:30px;background:#11151C;color:#fff;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #11151C;z-index:3;pointer-events:none;transform:translate(var(--marker-x,0px),var(--marker-y,0px));transition:transform .55s cubic-bezier(.2,.75,.25,1);}
+.diagram-note {font-size:12px;color:#59636F;line-height:1.8;margin:14px 5px;}
+@media(prefers-reduced-motion:reduce) {.route-position-marker {transition:none;}.phone-shell .secondary-screen main.route-diagram-screen{scroll-behavior:auto;}}
+/* One task per screen; the diagram is a horizontally pannable rail canvas. */
+.phone-shell .secondary-screen main.route-diagram-screen {overflow:auto;touch-action:pan-x;user-select:none;cursor:grab;padding:16px 0;scroll-behavior:auto;}
+.route-diagram-track {width:max-content;padding:0 calc(50vw - 75px);min-width:100%;}
+.diagram-stations {display:flex;width:max-content;}
+.diagram-station {display:block;flex:0 0 var(--station-width,150px);width:var(--station-width,150px);height:330px;padding:0;min-height:330px;background:transparent!important;}
+.diagram-station-copy {position:absolute;left:50%;top:135px;width:160px;transform:rotate(-45deg);transform-origin:0 100%;padding:0 0 15px;}
+.phone-shell .diagram-station-copy .place-name {font-size:calc(14px * var(--diagram-zoom,1));}
+.phone-shell .diagram-station.is-current .place-name {font-size:calc(19px * var(--diagram-zoom,1));}
+.diagram-station-point {position:absolute;top:173px;left:calc(50% - 7px);margin:0;}
+.station-rail {left:50%;right:-50%;top:177px;bottom:auto;width:auto;height:6px;background:transparent;}
+.station-rail svg {width:100%;height:6px;transform:none;}
+.station-rail line {display:block;}
+.diagram-station-flags {margin-top:3px;}
+.diagram-controls {display:flex;justify-content:center;gap:10px;padding:8px;background:#fff;border-bottom:1px solid #E5E7EB;flex-shrink:0;}
+.diagram-controls button {display:grid;place-items:center;width:46px;min-height:44px;border-radius:12px;background:#11151C;color:#fff;}
+.diagram-legend,.route-diagram-screen > .diagram-note {margin:8px 16px;}
+.route-diagram-screen > .diagram-note {max-width:280px;}
+.feature-menu {display:grid;grid-template-columns:1fr!important;gap:3px;margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid #E5E7EB;}
+.phone-shell .feature-menu button {display:flex;justify-content:flex-start;gap:10px;background:#F5F6F7;color:#11151C;border:0;min-height:44px;}
+.language-menu {max-height:calc(100dvh - 110px);overflow:auto;}
+@media(min-width:681px){.route-diagram-track{padding-inline:120px;}}
+/* Keep bilingual labels entirely above the rail, even when names wrap. */
+.diagram-station-copy {top:auto;bottom:170px;}
+
+.diagram-controls output {align-self:center;min-width:42px;color:#59636F;font-size:12px;font-variant-numeric:tabular-nums;}
+.diagram-controls button:disabled {opacity:.35;}
+
+/* Wrap localized controls without squeezing their icons or clipping their labels. */
+.phone-shell button {overflow-wrap:anywhere;}
+.phone-shell button > svg {flex-shrink:0;}
+.phone-shell .dedicated-header h1 {min-width:0;overflow-wrap:anywhere;}
+.phone-shell .dedicated-header > button,.phone-shell .dedicated-header .main-menu {flex-shrink:0;}
+.phone-shell .question-location .place-name,.phone-shell .camera-context .place-name {min-width:0;}
+.phone-shell .feature-menu button {text-align:left;line-height:1.4;padding:10px;}
+.phone-shell .language-menu {max-width:calc(100vw - 32px);}
+.phone-shell .location-tabs,.phone-shell .boarding-tabs,.phone-shell .adjacent-choices,.phone-shell .camera-inputs {grid-template-columns:repeat(2,minmax(0,1fr));}
+.phone-shell .camera-fallback button,.phone-shell .direction-screen > button {white-space:normal;line-height:1.45;}
+@media(max-height:900px) {
+ .phone-shell .dedicated-header {min-height:64px;padding:8px 12px;gap:8px;}
+ .phone-shell .dedicated-header h1 {font-size:16px;line-height:1.35;}
+ .phone-shell .secondary-screen main.dedicated-main:not(.route-diagram-screen) {padding:12px 14px max(12px,env(safe-area-inset-bottom));}
+ .phone-shell .dedicated-intro {font-size:12px;line-height:1.45;margin-bottom:8px;}
+ .phone-shell .question-location {display:grid;gap:3px;margin:10px 0;}
+ .phone-shell .question-location .place-name {font-size:19px;gap:2px;}
+ .phone-shell .question-location .location-source {max-width:none;text-align:left;padding:0;font-size:9px;}
+ .phone-shell .spoken-card {padding:14px;border-radius:14px;}
+ .phone-shell .spoken-question {font-size:23px;line-height:1.45;letter-spacing:-.4px;}
+ .phone-shell .question-translation {margin-top:10px;padding-top:8px;}
+ .phone-shell .question-translation p {margin-top:4px;font-size:14px;line-height:1.45;}
+ .phone-shell .question-destination {margin:10px 0 0;padding-top:8px;}
+ .phone-shell .question-destination .place-name {font-size:13px;}
+ .phone-shell .direction-context {gap:3px;margin:0 0 8px;}
+ .phone-shell .direction-context .place-name {font-size:19px;gap:2px;}
+ .phone-shell .direction-context .place-name small {font-size:11px;}
+ .phone-shell .boarding-tabs {margin-bottom:8px;}
+ .phone-shell .boarding-tabs button,.phone-shell .location-tabs button {font-size:12px;min-height:44px;padding:8px 4px;}
+ .phone-shell .adjacent-choices {gap:8px;}
+ .phone-shell .adjacent-choices button {min-height:88px;padding:10px;gap:5px;}
+ .phone-shell .adjacent-choices .place-name {font-size:17px;}
+ .phone-shell .adjacent-choices .place-name small {font-size:11px;}
+ .phone-shell .not-listed {min-height:44px;margin:0;font-size:12px;}
+ .phone-shell .direction-screen .fallback-hint {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);}
+ .phone-shell .photo-verification {margin:0 0 8px;padding:0 10px;}
+ .phone-shell .photo-verification summary {min-height:44px;padding:8px 0;font-size:12px;line-height:1.4;}
+ .phone-shell .direction-screen > .secondary {min-height:44px;font-size:12px;}
+ .phone-shell .direction-screen.has-result > .dedicated-intro,.phone-shell .direction-screen.has-result .adjacent-choices,.phone-shell .direction-screen.has-result .not-listed {display:none;}
+ .phone-shell .direction-result {margin:0 0 8px;padding:10px;}
+ .phone-shell .direction-result > svg {display:none;}
+ .phone-shell .direction-result h2 {font-size:16px;line-height:1.4;margin:0 0 5px;}
+ .phone-shell .direction-result > p {font-size:12px;line-height:1.5;}
+ .phone-shell .direction-result > small {margin-top:5px;font-size:10px;line-height:1.4;}
+ .phone-shell .result-station {margin-top:5px;font-size:15px;}
+ .phone-shell .direction-result > button {min-height:40px;font-size:12px;margin-top:6px;}
+ .phone-shell .camera-context {margin-bottom:8px;}
+ .phone-shell .camera-context > .place-name {font-size:18px;}
+ .phone-shell .camera-preview {min-height:100px;gap:6px;}
+ .phone-shell .camera-preview img {max-height:130px;}
+ .phone-shell .camera-inputs {gap:8px;margin:8px 0;}
+ .phone-shell .camera-inputs .file-label {min-height:44px;padding:8px 6px;font-size:12px;line-height:1.4;}
+ .phone-shell .camera-submit {min-height:44px;font-size:12px;margin-bottom:8px;}
+ .phone-shell .camera-screen > .fine-print {font-size:10px;line-height:1.45;}
+ .phone-shell .camera-notice {padding:8px;margin:8px 0;font-size:11px;line-height:1.4;}
+ .phone-shell .camera-fallback {gap:8px;margin-top:8px;}
+ .phone-shell .camera-fallback button {min-height:44px;padding:8px;font-size:12px;}
+}
+
+@media(max-height:900px) {
+ .phone-shell .secondary-screen main.camera-screen {padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom));}
+ .phone-shell .camera-preview {min-height:80px;gap:3px;}
+ .phone-shell .camera-preview > svg {width:32px;height:32px;}
+ .phone-shell .camera-preview > span {font-size:11px;}
+}
+
+@media(max-height:620px) {
+ .phone-shell .question-screen .question-destination {display:none;}
+ .phone-shell .camera-preview {min-height:64px;}
+ .phone-shell .camera-screen > .fine-print {margin-top:4px;}
+}
+@media(min-height:741px) and (max-height:900px) {
+ .phone-shell .spoken-question {font-size:27px;line-height:1.55;}
+ .phone-shell .camera-preview {min-height:155px;}
+}
+.phone-shell .language-menu {width:min(336px,calc(100vw - 32px));}
+.phone-shell .feature-menu {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px;}
+.phone-shell .feature-menu button {font-size:12px;min-height:48px;gap:6px;}
+@media(max-height:900px) {
+ .phone-shell .camera-context {gap:8px;}
+ .phone-shell .camera-context > .place-name {font-size:16px;line-height:1.35;}
+ .phone-shell .camera-context .place-name strong {line-height:1.35;}
+ .phone-shell .camera-context .location-source {font-size:9px;max-width:75px;flex-shrink:0;}
+ .phone-shell .facility-tabs button {font-size:12px;min-height:44px;padding:8px 4px;}
+ .phone-shell .facility-context {margin:10px 0;padding:10px;}
+ .phone-shell .facility-context > p {font-size:11px;line-height:1.45;margin-bottom:6px;}
+ .phone-shell .facility-context > div {font-size:12px;gap:6px;}
+ .phone-shell .facility-context .location-source {margin-top:5px;font-size:9px;}
+ .phone-shell .facility-heading {font-size:15px;margin-bottom:8px;}
+ .phone-shell .facility-status {padding:14px 12px;font-size:12px;line-height:1.5;}
+ .phone-shell .facility-status .secondary {margin-top:8px;min-height:44px;}
+ .phone-shell .facilities-screen > .fine-print {font-size:10px;line-height:1.45;margin-top:10px;}
+ .phone-shell .facility-card {padding:12px;}
+ .phone-shell .facility-card h2 {font-size:16px;line-height:1.4;overflow-wrap:anywhere;}
+ .phone-shell .facility-address {font-size:12px;line-height:1.5;margin:6px 0 10px;}
+ .phone-shell .facility-actions {gap:6px;}
+ .phone-shell .facility-actions button,.phone-shell .facility-actions a {min-height:44px;font-size:12px;padding:8px;}
+}
+@media(max-height:620px) {
+ .phone-shell .camera-fallback {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .phone-shell .camera-fallback button {text-align:left;font-size:11px;gap:5px;}
+}
+
+.navigation-pin { display:block; width:17px; height:17px; border:3px solid white; border-radius:50%; box-shadow:0 1px 5px #0007; }
+.route-options { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+.route-options button { padding:6px 12px; border-radius:18px; border:1px solid #8a939d; background:white; color:#11151c; }
+.route-options button[aria-pressed=true] { background:#11151c; color:white; }

@@ -5,6 +5,7 @@ export function rideStops(step) { return step?.stops?.length >= 2 ? step.stops :
 export function guidanceLocations(state) {
   const step=currentStep(state);
   if(!step) return { current:null,next:null,currentSource:'route' };
+  if(state.journeyComplete) return {current:step.to,next:step.to,atRideEnd:step.kind==='ride',currentSource:state.locationEvidence?.source || 'route',nextSource:'route'};
   const stops=rideStops(step), index=Math.min(state.stopIndex || 0,stops.length-1);
   const current=state.recoveryRequired ? state.location : state.locationEvidence?.source==='sign' ? state.locationEvidence.location : step.kind==='ride' ? stops[index] : step.from;
   const atRideEnd=step.kind==='ride' && index>=stops.length-1;

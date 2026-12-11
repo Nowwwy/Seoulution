@@ -8,7 +8,7 @@ const setup=()=>{const store=createStore();store.setRoute(demoRoute({}));return 
 test('main guidance highlights transfer or alighting station instead of intermediate stations',()=>{
  const s=setup();assert.equal(guidanceMilestone(s.get()).place.id,'ddp');assert.equal(guidanceMilestone(s.get()).label,'nextTransfer');
  s.update({stepIndex:2});assert.equal(guidanceMilestone(s.get()).place.id,'seongsu');assert.equal(guidanceMilestone(s.get()).label,'alightPosition');
- const html=guidancePanel(s.get(),{mode:'demo'});const primary=html.slice(html.indexOf('guidance-locations'),html.indexOf('guidance-progress'));
+ const html=guidancePanel(s.get(),{mode:'demo'});const primary=html.slice(html.indexOf('guidance-locations'),html.indexOf('mini-route'));
  assert.ok(primary.includes('성수'));assert.ok(!primary.includes('신당'));
  assert.equal(s.get().stopIndex,0);assert.equal(s.get().boarded,false);
 });

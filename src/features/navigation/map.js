@@ -1,4 +1,6 @@
-import { validPoint } from '../../shared/contracts.js';
+import { pathsForStep } from './journey-path.js';
+import { mountGoogleJourney } from './google-journey.js';
+import { hasGeometry, validPoint } from '../../shared/contracts.js';
 import { escapeHTML as e, icon } from '../mobile/html.js';
 import { t } from '../mobile/i18n.js';
 
@@ -11,13 +13,18 @@ export function unproject(point, zoom) {
   return [point[0]/scale*360-180, Math.atan(Math.sinh(Math.PI*(1-2*point[1]/scale)))*180/Math.PI];
 }
 /** OSM Carto tiles are shown unfiltered. View survives screen/state renders. */
-export function mountMap(el, state, mode, view = {}, selectedPlace = null) {
+export function mountMap(el,state,config,view={},selectedPlace=null) {
+  const mode=typeof config==='string'?config:config?.mode;
+  const tiles=()=>mountTiles(el,state,mode,view,selectedPlace);
+  return el && config?.maps && mode==='service' ? mountGoogleJourney(el,state,config,view,selectedPlace,tiles) : tiles();
+}
+function mountTiles(el, state, mode, view, selectedPlace) {
   if (!el) return () => {};
-  const language = state.language, points = state.route?.steps.flatMap(s=>s.geometry) || [];
+  const language = state.language, points = state.route?.steps.flatMap(s=>[s.from.coordinates,...pathsForStep(s).flat(),s.to.coordinates]) || [];
   let width = el.clientWidth || 390, height = el.clientHeight || 480, frame;
   let zoom = view.zoom || 14, center = project(view.center || [126.995,37.563],zoom);
   const pointers = new Map(); let gesture = null;
-  el.innerHTML = `<svg class="tile-map" role="img" aria-label="${e(t(language,'map'))}"><g class="map-tiles"></g><g class="map-overlays"></g></svg><button class="map-location map-touch" data-action="gps-start" aria-label="${e(t(language,'gpsStart'))}">${icon('locate',23)}</button><div class="map-zoom"><button class="map-touch" data-map="in" aria-label="${e(t(language,'zoomIn'))}">${icon('plus',23)}</button><button class="map-touch" data-map="out" aria-label="${e(t(language,'zoomOut'))}">${icon('minus',23)}</button>${points.length ? `<button class="map-touch map-fit" data-map="fit" aria-label="${e(t(language,'recenter'))}">${icon('route',21)}</button>` : ''}</div><a class="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a><span class="tile-error" role="status" hidden>${e(t(language,'mapUnavailable'))}</span>`;
+  el.innerHTML = `<svg class="tile-map" role="img" aria-label="${e(t(language,'map'))}"><g class="map-tiles"></g><g class="map-overlays"></g></svg><button class="map-location map-touch" data-action="${['tracking','locating','uncertain'].includes(state.gps.status)?'gps-stop':'gps-start'}" aria-label="${e(t(language,['tracking','locating','uncertain'].includes(state.gps.status)?'gpsStop':'gpsStart'))}">${icon('locate',23)}</button><div class="map-zoom"><button class="map-touch" data-map="in" aria-label="${e(t(language,'zoomIn'))}">${icon('plus',23)}</button><button class="map-touch" data-map="out" aria-label="${e(t(language,'zoomOut'))}">${icon('minus',23)}</button>${points.length ? `<button class="map-touch map-fit" data-map="fit" aria-label="${e(t(language,'recenter'))}">${icon('route',21)}</button>` : ''}</div><a class="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a><span class="tile-error" role="status" hidden>${e(t(language,'mapUnavailable'))}</span>`;
   const svg = el.querySelector('svg'), tiles = el.querySelector('.map-tiles'), overlays = el.querySelector('.map-overlays');
   const tileNodes = new Map();
   const save = () => { view.center = unproject(center,zoom); view.zoom = zoom; };
@@ -50,7 +57,12 @@ export function mountMap(el, state, mode, view = {}, selectedPlace = null) {
     for (const [key,node] of tileNodes) if (!visible.has(key)) { node.remove(); tileNodes.delete(key); }
     const screen = p => { const v=project(p,zoom); return [v[0]-left,v[1]-top]; };
     const marker = (p, cls) => { const [x,y]=screen(p); return `<circle class="${cls}" cx="${x}" cy="${y}" r="8"/>`; };
-    overlays.innerHTML = (state.route?.steps || []).filter(s=>s.kind!=='arrive').map(s=>`<polyline points="${s.geometry.map(p=>screen(p).join(',')).join(' ')}" stroke="${/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#3a657d'}" stroke-width="5" fill="none" stroke-linecap="round" ${mode==='demo' ? 'stroke-dasharray="8 6"' : ''}/>`).join('') +
+    overlays.innerHTML = (state.route?.steps || []).flatMap(s=>pathsForStep(s).map(path=>{
+      const walk=s.kind!=='ride', dash=(mode==='demo' || !hasGeometry(s))?'stroke-dasharray="7 6"':'';
+      const coords=path.map(p=>screen(p).join(',')).join(' ');
+      const line=(color,width)=>`<polyline points="${coords}" stroke="${color}" stroke-width="${width}" fill="none" stroke-linecap="round" ${dash}/>`;
+      return (walk?line('#fff',9):'')+line(/^#[0-9a-f]{6}$/i.test(s.color)?s.color:walk?'#576879':'#474253',walk?6:5);
+    })).join('') +
       (points.length ? marker(points[0],'route-start-marker')+marker(points.at(-1),'route-end-marker') : '') +
       (validPoint(selectedPlace?.coordinates) ? marker(selectedPlace.coordinates,'destination-marker') : '') +
       (state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates) ? marker(state.gps.position.coordinates,'gps-marker') : '');

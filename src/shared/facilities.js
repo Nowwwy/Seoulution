@@ -1,3 +1,4 @@
+import { pathsForStep } from '../features/navigation/journey-path.js';
 import { validPoint } from './contracts.js';
 import { guidanceLocations } from './guidance.js';
 export const facilityCategories = ['tourist','police','hospital'];
@@ -5,11 +6,12 @@ export function facilityContext(state) {
   const current=guidanceLocations(state).current;
   if(!state.route || !validPoint(current?.coordinates)) return null;
   const remaining=state.route.steps.slice(state.stepIndex);
-  const first=remaining[0].geometry;
+  const first=pathsForStep(remaining[0]).flat();
   const distance=p=>Math.hypot(p[0]-current.coordinates[0],p[1]-current.coordinates[1]);
   let nearest=0;
   first.forEach((p,i)=>{if(distance(p)<distance(first[nearest])) nearest=i;});
-  let geometry=[current.coordinates,...first.slice(nearest),...remaining.slice(1).flatMap(s=>s.geometry)];
+  let geometry=[current.coordinates,...first.slice(nearest),...remaining.slice(1).flatMap(s=>pathsForStep(s).flat())];
+  if(geometry.length===1) geometry.push(current.coordinates);
   if(geometry.length>500) geometry=geometry.filter((_,i)=>i===geometry.length-1 || i%Math.ceil(geometry.length/499)===0);
   return {anchor:current.coordinates,geometry,current,destination:state.route.steps.at(-1).to,key:JSON.stringify([state.route.id,state.stepIndex,state.stopIndex,current.id,current.coordinates])};
 }

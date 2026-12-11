@@ -1,0 +1,29 @@
+/* 길찾기·지도·GPS 이탈 화면(경로 담당). mobile/styles.css의 색 변수를 사용한다. */
+.search-fields { position: relative; }
+.place-popover { position: absolute; top: calc(100% + 10px); left: 0; right: 0; z-index: 20; background: var(--white); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px #17372f26; padding: 4px; }
+.place-popover .place-list { border: 0; box-shadow: none; margin: 0; }
+.place-list { list-style: none; margin: 6px 0 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); box-shadow: 0 8px 24px #17372f1f; max-height: 280px; overflow-y: auto; }
+.place-list button { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 8px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.place-list button:hover, .place-list button:focus-visible { background: var(--soft); }
+.place-list small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.station-tag { font-size: 11px; font-weight: 700; color: var(--white); background: var(--green); border-radius: 4px; padding: 2px 6px; }
+.place-status, .place-hint, .place-attribution { font-size: 13px; color: var(--muted); margin: 6px 4px; display: flex; align-items: center; gap: 6px; }
+.place-status.error { color: #a4472b; }
+.place-attribution { justify-content: flex-end; font-size: 11px; }
+.route-summary { padding: 16px 20px; margin-bottom: 16px; }
+.route-summary p { margin: 0; }
+.route-summary .fine-print { margin-top: 6px; }
+.deviation-status { margin: 8px 0 0; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.deviation-status.phase-suspect { color: #9a5a12; font-weight: 650; }
+.deviation-status.phase-confirmed { color: #a4472b; font-weight: 700; }
+.sim-badge { background: #6b4fbb; color: var(--white); }
+.google-map { position: absolute; inset: 0; }
+.map-message { padding: 24px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.route-map .map-caption { z-index: 1; bottom: 26px; }
+.gps-dot { width: 16px; height: 16px; border-radius: 50%; background: #287be0; border: 3px solid var(--white); box-shadow: 0 0 0 2px #287be055; transform: translateY(50%); }
+.gps-dot.simulated { background: #6b4fbb; }
+.deviation-dialog { border: none; border-radius: 16px; padding: 24px; max-width: min(440px, calc(100vw - 32px)); color: var(--ink); box-shadow: 0 20px 60px #17372f40; }
+.deviation-dialog::backdrop { background: #17372f80; }
+.deviation-dialog h2 { display: flex; align-items: center; gap: 10px; color: #a4472b; font-size: 20px; margin: 12px 0 8px; }
+.deviation-dialog p { line-height: 1.6; margin: 8px 0; }
+.deviation-dialog .action-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }

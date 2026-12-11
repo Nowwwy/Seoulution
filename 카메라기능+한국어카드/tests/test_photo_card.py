@@ -30,6 +30,16 @@ def check(ctx, evidence):
 
 
 class ContractTest(unittest.TestCase):
+    def test_bilingual_labels_use_the_selected_station_order(self):
+        ctx = {'leg': {'mode':'subway','line':'4호선','board':'명동','alight':'동대문역사문화공원',
+                       'stops':['명동','충무로','동대문역사문화공원']}, 'state':'aboard','lang':'ko'}
+        for next_stop, verdict in [('충무로', 'match'), ('회현', 'reverse')]:
+            result = check(ctx, {'clear':True,'current':'명동Myeong-dong','next':next_stop,'line':'4호선'})
+            self.assertEqual(result['status'], verdict)
+            self.assertFalse(result['card']['visible'])
+        mixed = check(ctx, {'clear':True,'current':'명동Hoehyeon','next':'충무로','line':'4호선'})
+        self.assertEqual(mixed['status'], 'unknown')
+
     def test_display_next_changes_with_route(self):
         photo = {'clear': True, 'current': '충무로', 'next': '동대문역사문화공원', 'line': '4호선'}
         good = check(context(state='aboard'), photo)

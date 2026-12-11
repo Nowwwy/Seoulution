@@ -2,7 +2,7 @@ import {stationQuery,readableAddress} from './shared/search-intent.js';
 import { mountRouteDiagram } from './features/mobile/route-diagram.js';
 import { createSurfaceFocus, sectorAction } from './shared/sectors.js';
 import { mountSectorSwipe, celebrate } from './features/mobile/sector-motion.js';
-import { photoContext, photoJourneyKey, photoDirection } from './features/recognition/photo-card.js';
+import { photoContext, photoJourneyKey, photoDirection, prepareSignPhoto } from './features/recognition/photo-card.js';
 import { createFacilitySearch, facilityContext, facilityRouteInput } from './shared/facilities.js';
 import { createStore } from './shared/store.js';
 import { createProviders } from './providers/index.js';
@@ -11,8 +11,8 @@ import { chooseAdjacent, verifyPhoto, confirmedCurrentLocation, verifyBusStop } 
 import { guidanceLocations } from './shared/guidance.js';
 import { trackJourney } from './features/navigation/journey-path.js';
 import { deviationDialog } from './features/navigation/views.js';
-import { suggestPlaces, createPlaceSession, placesLibrary } from './features/navigation/google.js';
-import { createGPS } from './features/navigation/gps.js';
+import { independentEndpoint, suggestPlaces, createPlaceSession, placesLibrary } from './features/navigation/google.js';
+import { createGPS, freshFix } from './features/navigation/gps.js';
 import { mountMap } from './features/navigation/map.js';
 import { renderApp } from './features/mobile/views.js';
 import { renderPlaceResults } from './features/mobile/journey.js';
@@ -30,14 +30,9 @@ const store = createStore(language), providers = createProviders(), root = docum
 let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, showWelcome = !savedLanguage, operation = 0;
 let miniRouteCleanup=()=>{},swipeCleanup=()=>{},sectorLockUntil=0;
 const surfaceFocus=createSurfaceFocus();
-let rerouteController=null, autoTimer=null, fieldTimer=null, deviation=null, autoArmed=true;
+let rerouteController=null, fieldTimer=null, deviation=null, autoArmed=true;
 let placeSession=createPlaceSession();
-let pendingRecovery=null;
-function cancelRecovery() { clearTimeout(autoTimer); autoTimer=null; pendingRecovery=null; }
-function resetTracking() { cancelRecovery(); deviation=null; autoArmed=true; }
-function freshFix(gps, maxAge=10000) {
-  return gps.status==='tracking' && gps.position && Date.now()-gps.position.timestamp<=maxAge;
-}
+function resetTracking() { deviation=null; autoArmed=true; }
 
 let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
 const guidanceView={itineraryOpen:false,expandedLegs:null,photoOpen:false,cameraResult:null,cameraError:null,cameraKey:null,feedbackKey:null};
@@ -48,6 +43,7 @@ const draft = { mapQuery: '', origin: '', destination: '' };
 let composingInput = null, deferredRender = false;
 function invalidateRoute() {
   guidanceView.routeChoices=null;
+  if (store.get().recovery) { rerouteController?.abort(); store.update({recovery:null, offRoute:false}); }
   if (store.get().route) store.update({ route: null, routePreview:false, stepIndex: 0, boarded: false, direction: null, recoveryRequired: false, offRoute: false });
 }
 const errorKey = code => ({ PLACE_NOT_SELECTED:'errorPlaceNotSelected', NO_ROUTE:'errorNoRoute',
@@ -97,48 +93,44 @@ function chooseLanguage(language, enter = false) {
 function acceptPosition(position) {
   const state = store.get();
   if(state.journeyComplete) return;
-  if (!validPoint(position.coordinates)) return;
-  if (originFromGPS && position.accuracy<=80 && Date.now()-position.timestamp<=10000) {
+  const age = Date.now() - position.timestamp;
+  if (!validPoint(position.coordinates) || !Number.isFinite(age) || age < 0 || age > 10000
+    || !Number.isFinite(position.accuracy) || position.accuracy < 0) return;
+  if (originFromGPS && position.source === 'GPS' && position.accuracy<=80) {
     const name=Object.fromEntries(['ko','en','ja','zh'].map(l=>[l,t(l,'currentLocation')]));
     draft.origin=name.ko; draft.originPlace={id:'current',name,coordinates:position.coordinates,source:'gps'};
     originFromGPS=false;invalidateRoute();
+    const origin = root.querySelector('#origin');
+    if (origin) origin.value = name[state.language];
   }
   if(!state.route || state.routePreview || store.get().route!==state.route) {
-    store.update({gps:{status:position.accuracy<=80?'tracking':'uncertain',position}});return;
+    store.update({gps:{status:position.accuracy<=80?'tracking':'uncertain',position}});
+    if (state.recovery && state.error === 'errorNoPosition' && freshFix(store.get().gps)) recoverRoute();
+    return;
   }
-  const wasOff=deviation?.phase==='OFF_ROUTE';
   deviation=trackJourney(deviation,position,state.route);
   const offRoute=deviation.phase==='OFF_ROUTE';
   const status=deviation.uncertain && (position.accuracy>30 || Date.now()-position.timestamp>10000)?'uncertain':'tracking';
   const focus=state.tab==='journey'?surfaceFocus.observe({...state,offRoute},position):null;
-  const shouldOpen=offRoute && !deviation.uncertain && (!wasOff || autoArmed) && !state.deviationDialog && !state.busy && !state.journeyComplete;
-  if(!offRoute) {cancelRecovery();if(!deviation.uncertain)autoArmed=true;}
-  store.update({gps:{status,position},deviation,offRoute,deviationDialog:offRoute && (shouldOpen || state.deviationDialog),
+  const shouldOpen=offRoute && !deviation.uncertain && autoArmed && !state.deviationDialog && !state.busy && !state.journeyComplete;
+  if (deviation.phase === 'ON_ROUTE' && !deviation.uncertain) autoArmed = true;
+  const autoRecover = shouldOpen && position.source === 'GPS';
+  if (shouldOpen) autoArmed = false;
+  store.update({gps:{status,position},deviation,offRoute,deviationDialog:offRoute && !autoRecover && (shouldOpen || state.deviationDialog),
     ...(focus!==null?{timelineFocusIndex:focus}:{})});
-  if(shouldOpen) autoArmed=false;
-  if(shouldOpen && !state.boarded && position.source!=='SIMULATION') pendingRecovery={route:state.route,dueAt:Date.now()+5000};
-  continueRecovery();
-}
-function continueRecovery() {
-  if(!pendingRecovery || autoTimer!==null) return;
-  const state=store.get();
-  if(state.route!==pendingRecovery.route || !state.offRoute || !state.deviationDialog || state.boarded) return cancelRecovery();
-  const remaining=pendingRecovery.dueAt-Date.now();
-  if(remaining>0) {
-    autoTimer=setTimeout(()=>{autoTimer=null;continueRecovery();},remaining);
-  } else if(!state.busy && !state.deviation?.uncertain && freshFix(state.gps,20000)) {
-    findRoute(true);
-  }
+  if (autoRecover) recoverRoute();
 }
 function closeDeviation() {
-  rerouteController?.abort();cancelRecovery();store.update({deviationDialog:false});
+  store.update({deviationDialog:false});
 }
 const gps=createGPS(acceptPosition,status=>{
-  if(status==='denied')cancelRecovery();
-  if(['denied','idle'].includes(status))originFromGPS=false;
+  if (['denied','idle'].includes(status) || (status === 'unavailable' && !gps.active)) originFromGPS=false;
   const idle=status==='idle';
-  if(idle) {rerouteController?.abort();resetTracking();}
+  if(idle) resetTracking();
   store.update({gps:{status,position:idle?null:store.get().gps.position},...(idle?{offRoute:false,deviation:null,deviationDialog:false}:{})});
+}, (heading) => {
+  mapView.heading = heading;
+  mapCleanup.updateHeading?.();
 });
 async function busy(action) {
   if (store.get().busy) return;
@@ -153,42 +145,67 @@ async function busy(action) {
   }
   finally { if (id === operation) store.update({ busy: false }); }
 }
-async function findRoute(recover = false) {
+async function recoverRoute() {
   const state = store.get();
-  const position = state.gps.position;
-  cancelRecovery();
-  if (recover && !freshFix(state.gps,20000)) return store.update({ error: 'errorNoPosition' });
+  if (state.busy || (!state.route && !state.recovery)) return;
+  let context = state.recovery || {
+    previousRouteId: state.route.id,
+    destination: state.destinationRequest,
+  };
+  if (!state.recovery) {
+    guidanceView.routeChoices = null;
+    originFromGPS = false;
+    surfaceFocus.reset();
+    if (history.state?.screen !== 'journey') history.replaceState({screen:'journey'}, '', location.pathname + location.search);
+    // Drop the old itinerary and its overlays before waiting for the provider.
+    store.beginRecovery(context.previousRouteId, context.destination);
+    context = store.get().recovery;
+  }
+  if (!freshFix(state.gps, 20000)) {
+    store.update({error:'errorNoPosition'});
+    gps.start();
+    return;
+  }
+
+  const {coordinates} = state.gps.position;
+  const name = Object.fromEntries(['ko','en','ja','zh'].map(lang => [lang,t(lang,'currentLocation')]));
+  draft.origin = name[state.language];
+  draft.originPlace = {id:'current',name,coordinates,source:'gps'};
+  const input = {...context.destination, language:state.language, origin:draft.origin,
+    originCoordinates:coordinates, originSource:'gps', previousRouteId:context.previousRouteId,
+    eventId:globalThis.crypto.randomUUID?.() || String(Date.now())};
+
   await busy(async () => {
-    if(config.mode==='service' && !recover && (!draft.originPlace || !draft.destinationPlace)) throw new Error('PLACE_NOT_SELECTED');
-    const end=recover?state.destinationRequest:null;
-    const routeInput={origin:recover?t(state.language,'currentLocation'):draft.origin,destination:end?.destination ?? draft.destination,
-      language:state.language,...(recover?{originCoordinates:position.coordinates,originSource:'gps',previousRouteId:state.route.id,eventId:globalThis.crypto.randomUUID?.() || String(Date.now())}:
-      draft.originPlace && (config.mode!=='demo' || draft.originPlace.id==='current')?{originCoordinates:draft.originPlace.coordinates,originSource:draft.originPlace.source}:{}),
-      ...(end || (draft.destinationPlace?{destinationCoordinates:draft.destinationPlace.coordinates,destinationSource:draft.destinationPlace.source}:{}))};
-    const controller=new AbortController();
-    if(recover)rerouteController=controller;
-    let route;
-    try {route=await providers.routes.find(routeInput,controller.signal);}
-    catch(error) {if(controller.signal.aborted)return;throw error;}
-    finally {if(rerouteController===controller)rerouteController=null;}
-    if(recover && (store.get().route!==state.route || store.get().gps.status==='idle')) return;
-    photo=null;resetTracking();
-    if(recover)autoArmed=false;
-    guidanceView.itineraryOpen=false;guidanceView.expandedLegs=null;guidanceView.photoOpen=false;
-    const destinationRequest={destination:routeInput.destination,destinationCoordinates:routeInput.destinationCoordinates,destinationSource:routeInput.destinationSource};
-    if(!recover) {
-      guidanceView.routeChoices={options:[route,...(route.alternatives || [])],destinationRequest};
-      panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).max;
-      return;
+    const controller = new AbortController();
+    rerouteController = controller;
+    try {
+      const result = await providers.routes.find(input, controller.signal);
+      if (controller.signal.aborted || store.get().recovery !== context) return;
+      const {alternatives, ...recommended} = result;
+      photo=null; resetTracking(); surfaceFocus.reset();
+      guidanceView.itineraryOpen=false; guidanceView.expandedLegs=null; guidanceView.photoOpen=false;
+      panelView.sheetHeight=guidanceSheetBounds(root.querySelector('.phone-shell').clientHeight).base;
+      store.setRoute(recommended, context.destination, [recommended]);
+      const latest = store.get().gps;
+      if (freshFix(latest)) acceptPosition(latest.position);
+    } finally {
+      if (rerouteController === controller) rerouteController = null;
     }
-    store.setRoute(route,destinationRequest);
-    if(recover) {draft.origin=routeInput.origin;draft.originPlace={id:'current',name:{ko:draft.origin},coordinates:position.coordinates,source:'gps'};}
-    mapView.placeId = draft.destinationPlace?.id;
-    panelView.sheetHeight = guidanceSheetBounds(root.querySelector('.phone-shell').clientHeight).base;
-    history.replaceState({screen:'journey'},'',location.pathname+location.search);
-    store.update({tab:'journey'});
   });
-  if(store.get().route && freshFix(store.get().gps))acceptPosition(store.get().gps.position);
+}
+async function findRoute() {
+  const state = store.get();
+  if (state.recovery) return recoverRoute();
+  await busy(async () => {
+    if(config.mode==='service' && (!draft.originPlace || !draft.destinationPlace)) throw new Error('PLACE_NOT_SELECTED');
+    const routeInput={origin:draft.origin, destination:draft.destination, language:state.language,
+      ...(draft.originPlace && (config.mode!=='demo' || draft.originPlace.id==='current')?{originCoordinates:draft.originPlace.coordinates,originSource:draft.originPlace.source}:{}),
+      ...(draft.destinationPlace?{destinationCoordinates:draft.destinationPlace.coordinates,destinationSource:draft.destinationPlace.source}:{})};
+    const route=await providers.routes.find(routeInput);
+    const {destination, destinationCoordinates, destinationSource}=routeInput;
+    guidanceView.routeChoices={options:[route,...(route.alternatives || [])],destinationRequest:{destination,destinationCoordinates,destinationSource}};
+    panelView.sheetHeight=sheetBounds(root.querySelector('.phone-shell').clientHeight).max;
+  });
 }
 async function analyze(demoCase) {
   const state = store.get(), step = state.route?.steps[state.stepIndex];
@@ -208,8 +225,8 @@ function performSector() {
   const state=store.get();
   if(state.busy || performance.now()<sectorLockUntil) return;
   const action=sectorAction(state).action;
-  if(action==='recover') return state.gps.status==='tracking' && state.gps.position && Date.now()-state.gps.position.timestamp<30000?findRoute(true):tab('help');
-  if(action==='review' && state.offRoute && !state.boarded) return findRoute(true);
+  if(action==='recover') return state.gps.status==='tracking' && state.gps.position && Date.now()-state.gps.position.timestamp<30000?recoverRoute():tab('help');
+  if(action==='review' && state.offRoute && !state.boarded) return recoverRoute();
   if(action==='review') return tab(state.route.steps[state.stepIndex].kind==='ride'?'scan':'help');
   if(action==='safe-alight') { gps.stop();surfaceFocus.reset();store.alight();return; }
   if(action==='restart') {
@@ -312,17 +329,28 @@ async function searchPlaces() {
   const id = ++placeOperation, language = store.get().language;
   Object.assign(placeSearch,{status:'loading',results:[]}); updatePlaceResults();
   try {
-    const sources=await Promise.allSettled([
-      providers.places.search(query,language),
-      config.mode==='service' && config.maps ? suggestPlaces(query,language,placeSession,()=>placesLibrary(config.maps.key,language)).then(items=>items.map(item=>({id:item.placeId,name:{ko:item.mainText},address:item.secondaryText || '',source:'google',resolve:item.resolve}))) : Promise.resolve([])
-    ]);
-    const fulfilled=sources.filter(result=>result.status==='fulfilled');
-    if(!fulfilled.length)throw sources[0].reason;
-    const seen=new Set(),results=[];
-    // Google station predictions already include suffix-free station names and per-request language.
-    for(const place of [...(sources[1].value || []),...(sources[0].value || [])])if(!seen.has(place.id) && (stationQuery(query) || !place.station && !stationQuery(place.name.ko))){seen.add(place.id);results.push({...place,address:readableAddress(place.address)});}
-    if (id !== placeOperation) return;
-    Object.assign(placeSearch,{status:'done',results}); updatePlaceResults();
+    const groups = new Map();
+    const collect = (key, promise) => promise.then(rows => {
+      groups.set(key,rows);
+      if (id !== placeOperation) return;
+      const seen = new Set(), results = [];
+      const wantsTransit=stationQuery(query) || /정류장|bus stop|バス停|公交|^\d{5}$/iu.test(query);
+      for (const group of wantsTransit?['local','google','online']:['google','online']) for (const place of groups.get(group) || []) {
+        if (seen.has(place.id) || (!stationQuery(query) && (place.station || place.kind==='rail' || stationQuery(place.name.ko)))) continue;
+        seen.add(place.id);
+        results.push({...place,address:readableAddress(place.address)});
+      }
+      Object.assign(placeSearch,{status:'done',results});
+      updatePlaceResults();
+    });
+    const local = collect('local',providers.places.search(query,language,config.mode==='service'?'local':undefined));
+    const online = config.mode==='service' && config.onlinePlaces ? collect('online',providers.places.search(query,language,'online')) : null;
+    const google = config.mode==='service' && config.maps ? collect('google',
+      suggestPlaces(query,language,placeSession,()=>placesLibrary(config.maps.key,language))
+        .then(items=>items.map(item=>({...item,id:item.placeId,name:{ko:item.mainText},address:item.secondaryText || '',source:'google'})))) : null;
+    placeSearch.independent = Promise.allSettled([local,online].filter(Boolean)).then(()=>[...(groups.get('local') || []),...(groups.get('online') || [])]);
+    const outcomes = await Promise.allSettled([local,online,google].filter(Boolean));
+    if (outcomes.every(result=>result.status==='rejected')) throw outcomes[0].reason;
   } catch (error) {
     if (id !== placeOperation) return;
     Object.assign(placeSearch,{status:'error',results:[],error:errorKey(error.code || error.message)}); updatePlaceResults();
@@ -375,10 +403,11 @@ root.addEventListener('change', async event => {
     const file = event.target.files[0];
     if (!file || store.get().busy) return;
     guidanceView.cameraResult=null; guidanceView.cameraError=null;
+    photo=null;
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) {guidanceView.cameraError='invalid';render();return;}
     const selected=++photoSelection, key=photoJourneyKey(store.get());
     try {
-      const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+      const image=await prepareSignPhoto(file);
       if(selected!==photoSelection || key!==photoJourneyKey(store.get())) return;
       photo=image;
       store.update({ direction: null, error: null });
@@ -396,7 +425,13 @@ root.addEventListener('click', async event => {
   if(targetChoice && !store.get().busy) {
     if(targetChoice.dataset.helpTarget) store.update({helpTarget:targetChoice.dataset.helpTarget});
     else if(targetChoice.dataset.adjacent) store.recordDirection(chooseAdjacent(store.get(),targetChoice.dataset.adjacent));
-    else store.update({boarded:targetChoice.dataset.boarded==='true',direction:store.get().direction?.status==='wrong'?store.get().direction:null});
+    else {
+      if (store.get().tab==='camera') {
+        guidanceView.cameraKey=photoJourneyKey({...store.get(),boarded:targetChoice.dataset.boarded==='true'});
+        guidanceView.cameraResult=null; guidanceView.cameraError=null;
+      }
+      store.update({boarded:targetChoice.dataset.boarded==='true',direction:store.get().direction?.status==='wrong'?store.get().direction:null});
+    }
     return;
   }
   const option=event.target.closest('[data-route-option]');
@@ -414,7 +449,10 @@ root.addEventListener('click', async event => {
     if(place.resolve){
       const version=++placeOperation;
       try {const resolved=await place.resolve();if(version!==placeOperation)return;
-        place={...place,name:{ko:resolved.name},coordinates:resolved.coordinates,address:resolved.address || place.address};placeSession=createPlaceSession();
+        const endpoint=config.googleCoordinatesToOdsay ? null : independentEndpoint(place,resolved,await placeSearch.independent || []);
+        if(version!==placeOperation)return;
+        place=endpoint || {...place,name:{ko:resolved.name},coordinates:resolved.coordinates,address:resolved.address || place.address};
+        placeSession=createPlaceSession();
       }catch{if(version===placeOperation){Object.assign(placeSearch,{status:'error',error:'errorPlaces'});updatePlaceResults();}return;}
     }
     draft[field]=localized(place.name,'ko');draft[field+'Place']=place;placeSearch.field=null;
@@ -459,7 +497,7 @@ root.addEventListener('click', async event => {
     case 'gps-start': mapView.followLocation=true; gps.start(); break;
     case 'close-deviation': closeDeviation();break;
     case 'gps-stop': gps.stop(); store.update({ offRoute: false }); break;
-    case 'recover': findRoute(true); break;
+    case 'recover': recoverRoute(); break;
     case 'analyze': analyze(); break;
     case 'sample-correct': analyze('correct'); break;
     case 'sample-wrong': analyze('wrong'); break;
@@ -478,7 +516,7 @@ root.addEventListener('click', async event => {
     }
   }
 });
-window.addEventListener('pagehide', () => {clearTimeout(fieldTimer);cancelRecovery();gps.stop();});
+window.addEventListener('pagehide', () => {clearTimeout(fieldTimer);rerouteController?.abort();gps.stop();});
 try {
   config = await request('/api/config');
   if (!['demo','service'].includes(config.mode)) throw new Error('Invalid configuration');
@@ -487,6 +525,9 @@ try {
   let renderedState=store.get();
   store.subscribe(state=>{
     const previous=renderedState;renderedState=state;
+    if (previous.busy && !state.busy && state.route && state.offRoute && autoArmed && freshFix(state.gps)) {
+      queueMicrotask(() => { if (store.get()===state) acceptPosition(state.gps.position); });
+    }
     const gpsOnly=Object.keys(state).every(key=>['gps','deviation'].includes(key) || state[key]===previous[key]);
     if(gpsOnly && root.querySelector('#route-map') && !showWelcome) {
       mapCleanup.updateGPS?.(state.gps);

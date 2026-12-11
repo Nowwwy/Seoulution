@@ -70,6 +70,58 @@ def plaque_for(image, word):
     return float(((hue>=90)&(hue<=145)&(sat>=34)&(val>=24)).mean())>.52
 
 
+def platform_band(image):
+    """Find a coloured station strip that continues on both sides of a central plaque."""
+    import cv2
+    import numpy as np
+    thumb=image.copy()
+    thumb.thumbnail((480,480),Image.Resampling.BILINEAR)
+    hsv=cv2.cvtColor(np.asarray(thumb),cv2.COLOR_RGB2HSV)
+    h,w=hsv.shape[:2]
+    intervals=[]
+    for row in range(h):
+        hues,saturation,value=hsv[row].T
+        vivid=(saturation>=85)&(value>=85)
+        left=hues[w//12:w//3][vivid[w//12:w//3]]
+        right=hues[2*w//3:11*w//12][vivid[2*w//3:11*w//12]]
+        if min(left.size,right.size)<.10*w:continue
+        hue=int(np.median(left))
+        diff=np.abs(right.astype(int)-hue)
+        if np.count_nonzero(np.minimum(diff,180-diff)<=12)<.10*w:continue
+        if intervals and row==intervals[-1][1]+1:intervals[-1][1]=row
+        else:intervals.append([row,row])
+    bands=[(a*image.height/h,(b+1)*image.height/h) for a,b in intervals if .016*h<b-a<.24*h]
+    return bands
+
+
+def band_station(city,words,bands,width):
+    """Require a matching printed code, name and lateral neighbour on the same band."""
+    exact=[(city.rail_names.get(printed_name(w['t'])),w) for w in words if w['score']>=.74]
+    candidates={}
+    for code in words:
+        if code['score']<.80:continue
+        for sid in city.rail_code_ids.get(code['t'],()):
+            near={city.name(n) for n in city.neighbours.get((sid.partition('/')[0],sid),())}
+            for name,label in exact:
+                if name!=city.name(sid):continue
+                mid=label['x']+label['w']/2
+                if not .20*width<=mid<=.80*width:continue
+                for top,bottom in bands:
+                    thickness=bottom-top
+                    def on_band(box):
+                        return top-.4*thickness<=box['y']+box['h']/2<=bottom+.4*thickness
+                    if not on_band(code) or not on_band(label):continue
+                    if abs(code['x']+code['w']/2-mid)>max(label['w']*1.5,thickness*3):continue
+                    sides={}
+                    for other,box in exact:
+                        dx=box['x']+box['w']/2-mid
+                        if other in near and on_band(box) and abs(dx)>.55*(box['w']+label['w']):
+                            sides.setdefault(other,set()).add('right' if dx>0 else 'left')
+                    if sides and all(len(side)==1 for side in sides.values()):
+                        candidates[sid]=(label,{k:next(iter(v)) for k,v in sides.items()})
+    return candidates
+
+
 def printed_name(token):
     text=re.sub(r'^[←→➡⬅\s]+|[←→➡⬅\s]+$','',token)
     return term(re.sub(r'[（(][^()（）]{1,25}[)）]$','',text))
@@ -167,7 +219,7 @@ def band_arrow(image, main, neighbors, sides, adjacent_names, words):
     return next(iter(targets)) if len(targets)==1 else None
 
 
-def identify(city,image,words):
+def identify(city,image,words,bands=()):
     # All stations compete before a route can influence the result.
     codes=[w for w in words if w['score']>=.80 and re.fullmatch(r'[0-9]{3,4}',w['t'])]
     exact=[(city.rail_names[printed_name(w['t'])],w) for w in words if w['score']>=.65 and printed_name(w['t']) in city.rail_names]
@@ -177,6 +229,8 @@ def identify(city,image,words):
             if any(w['score']>=.54 and same_panel(code,w) and close_name(printed_name(w['t']),city.terms[st])
                    for w in words if re.search('[가-힣a-zA-Z]',w['t'])):
                 candidates.add(st)
+    striped=band_station(city,words,bands,image.width) if bands else {}
+    candidates.update(striped)
     # A central name panel plus a different, adjacent name in the horizontal strip.
     horizontal={}
     painted={id(w):plaque_for(image,w) for _,w in exact}
@@ -215,10 +269,14 @@ def identify(city,image,words):
         if sizes[ranked[1]] and sizes[winner]>1.5*sizes[ranked[1]] and all(
                 st in city.neighbours.get((winner.partition('/')[0],winner),()) for st in ranked[1:]):
             centers.add(winner)
-    candidates = centers or (candidates | horizontal.keys())
+    # A coloured neighbour can also look like a painted plaque. Code + name +
+    # neighbouring strip identifies which of those labels is the station itself.
+    candidates = centers or (candidates if striped else candidates | horizontal.keys())
     if len(candidates)!=1:return None
     station=next(iter(candidates))
     sides={k:next(iter(v)) for k,v in horizontal.get(station,{}).items() if len(v)==1}
+    if station in striped:
+        sides.update(striped[station][1])
     near={city.name(n) for n in city.neighbours.get((station.partition('/')[0],station),())}
     central=sorted((w for k,w in exact if k==city.name(station)), key=lambda w:w['h'],reverse=True)
     arrow=None
@@ -230,7 +288,11 @@ def identify(city,image,words):
         if station in centers:
             for k,v in adjacent:
                 sides[k]='right' if v['x']>w['x'] else 'left'
-        arrow=strip_arrow(image,w,adjacent,words)
+        if station in striped:
+            from .strip_glyph import strip_glyph
+            arrow=strip_glyph(image,bands,w,sides,near,words)
+        if not arrow:
+            arrow=strip_arrow(image,w,adjacent,words)
         if not arrow:
             arrow=band_arrow(image,w,adjacent,sides,near,words)
     # Stacked diagrams put both neighbours below the current station. Both must be
@@ -251,7 +313,7 @@ def identify(city,image,words):
                 arrow=a if side=='left' else b
             else:
                 arrow=strip_reading(image,main,pairs,words)
-    return {'id':station,'current':city.name(station),'sides':sides,'arrow':arrow}
+    return {'id':station,'current':city.name(station),'sides':sides,'arrow':arrow, 'confirmedStrip':station in striped}
 
 
 def panel_regions(image):
@@ -286,6 +348,8 @@ def panel_regions(image):
 
 
 def reading_views(image, sizes):
+    scale=min(2,900/max(image.size))
+    yield capped_words(image,max(1,round(image.width*scale)),max(1,round(image.height*scale))),False
     for width,height in sizes:
         yield detect(image,width,height),False
     for box in panel_regions(image):
@@ -325,12 +389,78 @@ def deskew(image):
     return view.rotate(angle,Image.Resampling.BICUBIC,expand=True)
 
 
+def capped_words(image,width,height):
+    """Use the already-loaded model; caller holds the OCR lock."""
+    model=engine()
+    # Keep long, thin strips from being expanded to several thousand pixels.
+    old_type,old_length=model.cfg.Det.limit_type,model.cfg.Det.limit_side_len
+    try:
+        model.cfg.Det.limit_type,model.cfg.Det.limit_side_len='max',736
+        if model.text_det is not None:
+            model.text_det.limit_type,model.text_det.limit_side_len='max',736
+        return detect(image,width,height)
+    finally:
+        model.cfg.Det.limit_type,model.cfg.Det.limit_side_len=old_type,old_length
+        if model.text_det is not None:
+            model.text_det.limit_type,model.text_det.limit_side_len=old_type,old_length
+
+
+def lacks_text_edges(image):
+    """Skip repeated OCR on an image without even one sharp local stroke at native resolution."""
+    import cv2
+    import numpy as np
+    gray=np.asarray(image.convert('L'))
+    edges=cv2.Laplacian(gray,cv2.CV_16S)
+    low,high,_min_pos,_max_pos=cv2.minMaxLoc(edges)
+    return max(-low,high)<16
+
+
+def quick_strip(image, city, bands):
+    """Read one likely name board without scaling the short edge up to 736 pixels."""
+    if not bands:
+        return None
+    # Seats and carriage walls can also form coloured bands. Try the thinnest sign-sized band once.
+    sign_bands=[(a,b) for a,b in bands if (b-a)/image.width<.15]
+    if not sign_bands:return None
+    a,b=min(sign_bands,key=lambda band:band[1]-band[0])
+    margin=max((b-a)*1.2,image.width*.045)
+    top=max(0,int(a-margin))
+    crop=image.crop((0,top,image.width,min(image.height,int(b+margin))))
+    width=850
+    with _lock:
+        words=capped_words(crop,width,max(1,int(crop.height*width/crop.width)))
+    for word in words:
+        word['y']+=top
+    if any(re.search(r'출구|환승|출입구|transfer|exit',w['t'],re.I) for w in words):
+        return None
+    board=identify(city,image,words,[(a,b)])
+    if board and board.get('arrow'):
+        return {'_sceneBoard':board,'current':board['current'],'_boardWords':words,
+                'unlabelledLines':[board['current'],*board['sides']]}
+    return None
+
+
+def warm_reader():
+    """Load the recognizer and detector before a passenger submits their first photo."""
+    from PIL import ImageDraw
+    sample=Image.new('RGB',(240,76),'white')
+    ImageDraw.Draw(sample).text((12,12),'SEOUL 123',fill='black',font_size=32)
+    with _lock:
+        engine()(sample)
+
+
 def read_scene(photo, city):
     with Image.open(BytesIO(base64.b64decode(photo.partition(',')[2]))) as src:
         if max(src.size)>4096:return {}
         image=ImageOps.exif_transpose(src).convert('RGB')
-    result=_read_image(image,city)
+    if lacks_text_edges(image):return {'_noTextEdges':True}
+    bands=platform_band(image)
+    rapid=quick_strip(image,city,bands)
+    if rapid:return rapid
+    result=_read_image(image,city,bands)
     previous=result.get('_sceneBoard')
+    if previous and previous.get('confirmedStrip'):
+        return result
     if previous and not previous.get('arrow') and max(image.size)>2000:
         # Distant text and photographed screens can become clearer when moiré is averaged.
         smaller=image.copy()
@@ -380,7 +510,8 @@ def read_scene(photo, city):
     return result
 
 
-def _read_image(image,city):
+def _read_image(image,city,bands=None):
+    if bands is None:bands=platform_band(image)
     tiny=max(image.size)<550
     factor=min(3,1150/max(image.size))
     sizes=[(max(1,round(image.width*factor)),max(1,round(image.height*factor)))]
@@ -388,6 +519,10 @@ def _read_image(image,city):
         sizes.extend([image.size,(min(1700,image.width*4),min(1400,image.height*3))])
     else:
         sizes.append((round(sizes[0][0]*.72),round(sizes[0][1]*.72)))
+    if bands:
+        scale=850/max(image.size)
+        fast=(max(1,int(image.width*scale)), max(1,int(image.height*scale)))
+        sizes=[fast,*(size for size in sizes if size!=fast)]
     words=[]
     current_labels=set()
     line_labels=set()
@@ -398,14 +533,18 @@ def _read_image(image,city):
     votes={k:set() for k in ("gate","loop","map","display","next")}
     with _lock:
         extra, tess_rows = [], []
-        if tess_words.available():
+        def supplemental_words():
+            if not tess_words.available():
+                return [], []
             try:
-                extra, tess_rows = tess_words.detect_words(image,city.rail_names)
+                return tess_words.detect_words(image,city.rail_names)
             except (OSError, RuntimeError, ImportError):
-                pass
-        for key,values in context_clues(city,extra).items():
-            votes[key].update(values)
-        for group,is_crop in reading_views(image,sizes):
+                return [], []
+        for attempt,(group,is_crop) in enumerate(reading_views(image,sizes)):
+            if attempt==1:
+                extra,tess_rows=supplemental_words()
+                for key,values in context_clues(city,extra).items():
+                    votes[key].update(values)
             observed=[w['t'].strip() for w in group if w['score']>=.72]
             entrance_marker |= any(re.search(r'지하철\s*입구|출입구|subway\s+entrance',v,re.I) for v in observed)
             station_codes.update(v for v in observed if re.fullmatch(r'\d{3,4}',v))
@@ -447,7 +586,7 @@ def _read_image(image,city):
             visual_words=group if is_crop else words
             # Never feed Tesseract's extra syllable tokens into the legacy arrow
             # mask when its independent reading already found the sign.
-            board=identify(city,image,visual_words)
+            board=identify(city,image,visual_words,bands)
             if extra and not (board and board['arrow']):
                 joined=[*visual_words,*extra]
                 enhanced=identify(city,image,joined)
@@ -469,7 +608,7 @@ def _read_image(image,city):
                            '_boardWords':list(visual_words),'current':board['current']}
                 if board_result and board_result['_sceneBoard']['id']!=board['id']:
                     return {'unlabelledLines':list(dict.fromkeys(v['t'] for v in words))}
-                if board['arrow'] and not entrance_marker:return candidate
+                if (board['arrow'] or board['confirmedStrip']) and not entrance_marker:return candidate
                 if not board_result or len(board['sides'])>=len(board_result['_sceneBoard']['sides']):
                     board_result=candidate
 

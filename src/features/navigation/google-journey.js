@@ -1,3 +1,4 @@
+import { headingCone, rotateCone } from './map-heading.js';
 import { googleAuthFailed, loadGoogleMaps } from './google.js';
 import { pathsForStep, stepProgressPaths, progressStroke, guidanceMapPlace } from './journey-path.js';
 import { hasGeometry, localized } from '../../shared/contracts.js';
@@ -13,7 +14,7 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
   const locate=document.createElement('button');
   locate.className='map-location map-touch';locate.dataset.action=['tracking','locating','uncertain'].includes(state.gps.status)?'gps-stop':'gps-start';
   locate.setAttribute('aria-label',t(state.language,['tracking','locating','uncertain'].includes(state.gps.status)?'gpsStop':'gpsStart'));locate.innerHTML=icon('locate',23);el.append(locate);
-  let active=true, overlays=[], walkLines=[], cleanup,updateFix=null;
+  let active=true, overlays=[], walkLines=[], cleanup,updateFix=null,updateBearing=null,bearingListener;
   function fallback() {
     if(!active || cleanup) return;
     view.googleFailed=true;cleanup=tiles();
@@ -66,13 +67,22 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
       pin(selected.coordinates,selected.name.ko,'#b94347');
       if(view.placeId!==selected.id){map.setCenter(latLng(selected.coordinates));map.setZoom(16);view.placeId=selected.id;}
     }
-    let positionMarker=null,accuracyCircle=null;
+    let positionMarker=null,accuracyCircle=null,cone=null;
+    updateBearing=()=>rotateCone(cone,view.heading,map.getHeading());
+    bearingListener=map.addListener('heading_changed',updateBearing);
     updateFix=gps=>{
       if(walkIndex>=0) { walkLines.forEach(line=>line.setMap(null));walkLines=[];drawLeg(walkIndex,walkLines); }
       const fix=gps.position,visible=fix && ['tracking','uncertain'].includes(gps.status);
       if(!visible){if(positionMarker)positionMarker.map=null;accuracyCircle?.setMap(null);return;}
       const center=latLng(fix.coordinates);
-      if(!positionMarker){const dot=document.createElement('span');dot.className='navigation-pin';dot.style.backgroundColor='#287be0';positionMarker=new marker.AdvancedMarkerElement({map,position:center,title:t(state.language,'mapCurrent'),content:dot});overlays.push(positionMarker);}
+      if(!positionMarker){
+        const dot=document.createElement('span');
+        dot.innerHTML=`<svg width="46" height="46" viewBox="-23 -23 46 46" aria-hidden="true">${headingCone}<circle r="6" fill="#287be0" stroke="white" stroke-width="2"/></svg>`;
+        cone=dot.querySelector('[data-bearing]');
+        positionMarker=new marker.AdvancedMarkerElement({map,position:center,title:t(state.language,'mapCurrent'),content:dot,anchorLeft:'-50%',anchorTop:'-50%',zIndex:20});
+        overlays.push(positionMarker);
+      }
+      updateBearing();
       positionMarker.map=map;positionMarker.position=center;
       if(!accuracyCircle){accuracyCircle=new maps.Circle({map,fillColor:'#287be0',fillOpacity:.1,strokeWeight:1,clickable:false});overlays.push(accuracyCircle);}
       accuracyCircle.setMap(map);accuracyCircle.setCenter(center);accuracyCircle.setRadius(fix.accuracy);
@@ -80,7 +90,8 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
     };
     updateFix(state.gps);
   })().catch(fallback);
-  const dispose=()=>{active=false;window.removeEventListener('seoulution-maps-auth-error',fallback);cleanup?.();for(const o of [...overlays,...walkLines]){if(o.setMap)o.setMap(null);else o.map=null;}};
+  const dispose=()=>{active=false;bearingListener?.remove();window.removeEventListener('seoulution-maps-auth-error',fallback);cleanup?.();for(const o of [...overlays,...walkLines]){if(o.setMap)o.setMap(null);else o.map=null;}};
   dispose.updateGPS=gps=>{state={...state,gps};if(cleanup)cleanup.updateGPS?.(gps);else updateFix?.(gps);};
+  dispose.updateHeading=()=>cleanup?cleanup.updateHeading?.():updateBearing?.();
   return dispose;
 }

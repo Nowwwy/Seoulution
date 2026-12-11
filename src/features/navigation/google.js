@@ -1,3 +1,4 @@
+import { placeTerm } from '../../shared/place-query.js';
 import {stationQuery} from '../../shared/search-intent.js';
 /**
  * Google Maps JavaScript API 로더와 신규 Places 자동완성(AutocompleteSuggestion).
@@ -97,3 +98,22 @@ export function suggestPlaces(input, language, session, load) {
 }
 
 export const placesLibrary = (key, language) => loadGoogleMaps(key, language).then(() => google.maps.importLibrary('places'));
+
+export function independentEndpoint(suggestion, resolved, places) {
+  const names = new Set([suggestion.mainText,resolved.name].filter(Boolean).map(placeTerm));
+  const [lng,lat] = resolved.coordinates;
+  const kind = suggestion.station ? 'rail' : suggestion.bus ? 'bus' : 'place';
+  const matches = [];
+  for (const place of places) {
+    if (!place.coordinates || place.source === 'google' || place.kind !== kind) continue;
+    if (!Object.values(place.name).some(label => names.has(placeTerm(label)))) continue;
+    const meters = Math.hypot((place.coordinates[0]-lng)*111320*Math.cos(lat*Math.PI/180),(place.coordinates[1]-lat)*111320);
+    if (meters < 100) matches.push({place,meters});
+  }
+  matches.sort((a,b)=>a.meters-b.meters);
+  if (!matches.length) return null;
+  // Nearby stops on opposite sides of a road and same-name businesses can be distinct endpoints.
+  const ambiguous = matches.some(({place,meters})=>place.id!==matches[0].place.id && meters-matches[0].meters < 20 &&
+    Math.hypot((place.coordinates[0]-matches[0].place.coordinates[0])*88000,(place.coordinates[1]-matches[0].place.coordinates[1])*111000)>15);
+  return ambiguous ? null : matches[0].place;
+}

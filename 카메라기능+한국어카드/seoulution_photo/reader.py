@@ -48,6 +48,8 @@ class PhotoReader:
                 scene = await asyncio.to_thread(read_scene, image, self.city)
             except (ImportError, OSError, RuntimeError, ValueError):
                 pass
+        if scene.get('_noTextEdges') and not result.get('clear'):
+            return {**literal_evidence('',kind),'reader':'scene'}
         if scene.get('_conflict'):
             return {**literal_evidence('',kind),'reader':'scene','_conflict':True}
         board = scene.get('_sceneBoard') or {}
@@ -83,6 +85,8 @@ class PhotoReader:
                     self.city.rail_names.get(term(scene[k]),term(scene[k])) !=
                     self.city.rail_names.get(term(result[k]),term(result[k])) for k in ('current','next','toward')):
                 return {**literal_evidence('',kind), 'reader':'scene', '_conflict':True}
+            return {**scene, 'reader':'scene'}
+        if board.get('confirmedStrip') and not result.get('clear'):
             return {**scene, 'reader':'scene'}
         retry_local = kind == 'subway' and not result.get('clear') and not result.get('next')
         if (not self.device_ocr and not (self.scene_ocr and kind=='subway')) or (not result.get('unavailable') and not retry_local):

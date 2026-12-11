@@ -1,0 +1,7 @@
+{
+  "chungmuro-line4-photo.jpg": {"type":"subway","stage":"platform","next":"동대문역사문화공원","clear":true},
+  "synthetic-line4-aboard-chungmuro.jpg": {"type":"subway","next":"충무로","aliases":["Chungmuro"],"clear":true},
+  "synthetic-line4-aboard-hoehyeon.jpg": {"type":"subway","next":"회현","aliases":["Hoehyeon"],"clear":true},
+  "synthetic-line4-blurry.jpg": {"type":"subway","next":null,"clear":false},
+  "synthetic-bus-507-02149.jpg": {"type":"bus","stop":"02149","clear":true}
+}

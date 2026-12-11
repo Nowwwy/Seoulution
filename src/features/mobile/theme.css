@@ -1,0 +1,95 @@
+/* Product controls only. Map tiles, geographic labels, route/line colors stay provider-owned. */
+:root { --green:#11151C; --ink:#11151C; --muted:#59636F; --line:#E5E7EB; --soft:#F5F6F7; color:#11151C; }
+body:not(.welcome-mode) { background:#F5F6F7; color:#11151C; }
+body:not(.welcome-mode) .phone-shell { background:#fff; }
+.phone-shell .secondary-screen, .phone-shell .secondary-screen main.dedicated-main { background:#fff; color:#11151C; }
+.phone-shell .primary, .phone-shell .route-submit,
+.phone-shell .floating-search button, .phone-shell .guidance-shortcuts .map-touch,
+.phone-shell .adjacent-choices button,
+.phone-shell .location-tabs button[aria-pressed="true"],
+.phone-shell .boarding-tabs button[aria-pressed="true"],
+.phone-shell .language-menu button[aria-pressed="true"],
+.phone-shell .facility-tabs button[aria-pressed="true"],
+.phone-shell .sheet-nav button[aria-current="page"] { background:#11151C; color:#F9FAFB; border-color:#11151C; }
+.phone-shell .primary:hover, .phone-shell .route-submit:hover,
+.phone-shell .floating-search button:hover, .phone-shell .guidance-shortcuts .map-touch:hover,
+.phone-shell .adjacent-choices button:hover { background:#252C36; color:#fff; border-color:#252C36; }
+.phone-shell .adjacent-choices .place-name { color:#F9FAFB; }
+.phone-shell .adjacent-choices .place-name small { color:#D1D5DB; }
+.phone-shell .secondary { background:#F5F6F7; color:#11151C; border-color:#E5E7EB; }
+.phone-shell .secondary:hover { background:#EDEFF2; color:#11151C; border-color:#CED2D8; }
+.phone-shell .location-tabs, .phone-shell .boarding-tabs, .phone-shell .facility-tabs { background:#F5F6F7; }
+.phone-shell .location-tabs button:not([aria-pressed="true"]),
+.phone-shell .boarding-tabs button:not([aria-pressed="true"]),
+.phone-shell .facility-tabs button:not([aria-pressed="true"]) { color:#59636F; background:transparent; }
+.phone-shell .spoken-card, .phone-shell .photo-verification,
+.phone-shell .bus-stop-form, .phone-shell .compact-fields { background:#F5F6F7; border-color:#E5E7EB; }
+.phone-shell .spoken-question, .phone-shell .remaining-time strong,
+.phone-shell .bus-stop-form label, .phone-shell .full-itinerary li[aria-current] { color:#11151C; }
+.phone-shell .question-translation, .phone-shell .question-destination,
+.phone-shell .guidance-step, .phone-shell .full-itinerary,
+.phone-shell .full-itinerary li, .phone-shell .dedicated-header { border-color:#E5E7EB; }
+.phone-shell .question-translation p, .phone-shell .question-translation > span,
+.phone-shell .question-destination > span:first-child, .phone-shell .dedicated-intro,
+.phone-shell .direction-context > span:first-child, .phone-shell .location-source,
+.phone-shell .location-source.sign, .phone-shell .location-kind,
+.phone-shell .place-name small, .phone-shell .fine-print, .phone-shell .muted,
+.phone-shell .fallback-hint, .phone-shell .not-listed, .phone-shell .bus-stop-form p,
+.phone-shell .bus-gps-status, .phone-shell .arrival-confirm,
+.phone-shell .destination-label, .phone-shell .remaining-time span,
+.phone-shell .photo-verification summary, .phone-shell .full-itinerary summary { color:#59636F; }
+.phone-shell .adjacent-choices .place-name small { color:#D1D5DB; }
+.phone-shell .guidance-step > span:first-child { color:#F9FAFB; background:#11151C; }
+.phone-shell .guide-direction, .phone-shell .direction-result { color:#11151C; background:#F5F6F7; border-color:#E5E7EB; }
+.phone-shell .guide-direction.wrong, .phone-shell .direction-result.wrong,
+.phone-shell .route-feedback, .phone-shell .facility-error { color:#8F4116; background:#FFF1E3; border-color:#E8B88F; }
+.phone-shell .guide-direction.uncertain, .phone-shell .direction-result.uncertain { color:#80571D; background:#FFF8EB; border-color:#E9D3A9; }
+.phone-shell .text-button { color:#11151C; }
+.facility-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:4px; border-radius:12px; }
+.facility-tabs button { padding:10px 7px; min-height:49px; border-radius:9px; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+.facility-context { margin:20px 0 23px; padding:15px; border:1px solid #E5E7EB; background:#F5F6F7; border-radius:13px; }
+.facility-context > p { font-size:12px; line-height:1.7; color:#59636F; margin-bottom:12px; }
+.facility-context > div { display:grid; grid-template-columns:minmax(0,1fr) 15px minmax(0,1fr); gap:8px; font-size:14px; align-items:start; }
+.facility-context .location-source { margin-top:11px; }
+.facility-heading { font-size:17px; margin:0 0 15px; line-height:1.6; }
+.facility-list { display:grid; gap:14px; }
+.facility-card { background:#F5F6F7; border:1px solid #E5E7EB; border-radius:16px; padding:19px 17px; }
+.facility-card h2 { font-size:19px; line-height:1.6; }
+.facility-address { font-size:14px; color:#59636F; margin:7px 0 18px; line-height:1.7; overflow-wrap:anywhere; }
+.facility-actions { display:grid; gap:9px; }
+.facility-actions button, .facility-actions a { display:flex; align-items:center; justify-content:center; gap:8px; text-align:center; text-decoration:none; border-radius:10px; min-height:48px; font-size:13px; line-height:1.6; padding:12px 10px; }
+.facility-status { padding:28px 16px; background:#F5F6F7; border:1px solid #E5E7EB; border-radius:14px; font-size:14px; line-height:1.8; }
+.facility-status .spinner { display:inline-block; margin-right:9px; vertical-align:middle; }
+.facility-status .secondary { margin-top:14px; }
+.facilities-screen > .facility-error { padding:15px; margin-bottom:15px; border:1px solid #E8B88F; border-radius:12px; font-size:14px; line-height:1.8; }
+.facilities-screen > .fine-print { margin-top:20px; }
+/* Labelled camera and Korean-card actions share the existing top-right control row. */
+.phone-shell .guidance-shortcuts { left:16px; justify-content:flex-end; gap:6px; }
+.phone-shell .guidance-shortcuts .map-touch { flex:0 0 42px; width:42px; min-height:49px; height:auto; }
+.phone-shell .guidance-shortcuts .shortcut-label { flex:0 1 auto; width:auto; display:flex; align-items:center; gap:5px; padding:8px 9px; }
+.shortcut-label span { font-size:11px; font-weight:650; line-height:1.4; text-align:left; }
+.camera-context { display:flex; align-items:start; justify-content:space-between; gap:14px; margin-bottom:15px; }
+.camera-context > .place-name { font-size:21px; }
+.camera-context .location-source { max-width:110px; text-align:right; }
+.camera-preview { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; width:100%; min-height:205px; background:#F5F6F7; color:#59636F; border:1px dashed #C9CFD6; border-radius:16px; overflow:hidden; }
+.camera-preview > span { font-size:13px; }
+.camera-preview img { display:block; width:100%; max-height:300px; object-fit:contain; }
+.camera-inputs { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0 10px; }
+.camera-inputs .file-label { display:flex; justify-content:center; align-items:center; gap:8px; margin:0; min-height:49px; border-radius:11px; padding:12px 8px; font-size:14px; position:relative; overflow:hidden; cursor:pointer; }
+.camera-inputs .file-label input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.camera-submit { gap:8px; margin:0 0 13px; min-height:49px; font-size:14px; }
+.camera-screen > .fine-print { font-size:12px; line-height:1.8; }
+.camera-notice { background:#FFF8EB; color:#80571D; border:1px solid #E9D3A9; border-radius:11px; padding:14px; margin:12px 0; font-size:13px; line-height:1.8; }
+.camera-result { background:#F5F6F7; border:1px solid #E5E7EB; border-radius:15px; padding:19px; margin-top:20px; }
+.camera-result.warning { background:#FFF1E3; color:#8F4116; border-color:#E8B88F; }
+.camera-result h2 { display:flex; align-items:center; gap:8px; font-size:17px; line-height:1.5; margin-bottom:12px; }
+.camera-result > p { font-size:16px; line-height:1.9; }
+.camera-evidence { border-top:1px solid #D8DCE1; margin-top:17px; padding-top:13px; }
+.camera-evidence span { font-size:11px; }
+.camera-evidence p { margin-top:6px; font-size:14px; line-height:1.8; overflow-wrap:anywhere; }
+.camera-question { background:#fff; color:#11151C; border-radius:11px; padding:16px; margin-top:16px; }
+.camera-question p { color:#59636F; font-size:12px; line-height:1.7; margin-bottom:8px; }
+.camera-question strong { font-size:22px; line-height:1.8; word-break:keep-all; overflow-wrap:anywhere; }
+.camera-fallback { display:grid; gap:10px; margin-top:23px; }
+.camera-fallback button { display:flex; align-items:center; justify-content:center; gap:8px; font-size:13px; }
+@media(max-width:360px) { .phone-shell .guidance-shortcuts .shortcut-label { padding:8px 6px; gap:4px; } .shortcut-label span { font-size:10px; } }

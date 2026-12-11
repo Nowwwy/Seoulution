@@ -1,4 +1,7 @@
+import { guidanceDictionaries } from './guidance-copy.js';
 const ko = {
+  placeSearch: "장소를 검색하세요", searchPlaces: "장소 검색", placeResults: "검색 결과", noPlaces: "검색 결과가 없어요. 다른 이름으로 찾아보세요.", routePlanner: "대중교통 길찾기", adjustSheet: "경로 검색 배너 높이 조절", expandSheet: "배너 펼치기", swapPlaces: "출발지와 목적지 바꾸기", originPlaceholder: "출발지를 입력하세요", destinationPlaceholder: "어디로 가시나요?", useCurrentLocation: "현위치를 출발지로", currentLocation: "현재 위치", navigation: "화면 이동", routeExample: "시연 경로",
+  menu: '메뉴',
   demoOrigin: '명동', demoDestination: '성수',
   cardWrongBefore: '아직 타지 않았어요. 올바른 방향의 승강장을 알려주실 수 있나요?', recoveryTitle: '내린 역에서 경로를 다시 확인하세요', recoveryBody: '하차한 역 이름을 출발지에 입력해 경로를 다시 찾거나, 위치 확인을 켜고 현재 위치에서 경로를 조회하세요. 역 이름을 모르면 도움 카드를 보여주세요.', unknownLocation: '내린 역 확인 필요', alightAt: '{station}에서 내렸어요',
   tagline: '낯선 서울에도, 확신 있는 한 걸음', journey: '나의 여정', scan: '방향 확인', help: '도움 카드', language: '언어 선택',
@@ -21,6 +24,8 @@ const ko = {
   footer: '당신의 서울 여행을 이어주는 작은 확신', photoAlt: '선택한 표지 사진', resultLabel: '방향 확인 결과', startOver: '처음부터', stepCount: '단계', noResult: '표지를 확인하면 결과가 여기에 표시돼요.', pending: '새 표지를 확인해주세요.', arriveHint: '도착을 확인하고 여정을 마무리하세요.'
 };
 const en = {
+  placeSearch: "Search for a place", searchPlaces: "Search places", placeResults: "Search results", noPlaces: "No places found. Try another name.", routePlanner: "Transit directions", adjustSheet: "Adjust route panel height", expandSheet: "Expand route panel", swapPlaces: "Swap start and destination", originPlaceholder: "Enter starting point", destinationPlaceholder: "Where are you going?", useCurrentLocation: "Start from my location", currentLocation: "Current location", navigation: "Navigation", routeExample: "Demo route",
+  menu: 'Menu',
   demoOrigin: 'Myeongdong', demoDestination: 'Seongsu',
   cardWrongBefore: 'I have not boarded. Could you show me the platform for the right direction?', recoveryTitle: 'Check your route from the station you got off at', recoveryBody: 'Enter that station as your starting point, or turn on location and find a route from here. Show the help card if you do not know the station name.', unknownLocation: 'Station needs confirmation', alightAt: 'I got off at {station}',
   tagline: 'A little certainty in an unfamiliar city', journey: 'My journey', scan: 'Check direction', help: 'Help card', language: 'Choose language',
@@ -36,6 +41,8 @@ const en = {
   errorGeneric: 'We could not complete the request. Please try again.', errorConfig: 'This service is not connected yet. Please try again later.', errorNetwork: 'Check your network connection and try again.', errorImage: 'Choose a JPG, PNG or WebP photo under 4 MB.', errorDemo: 'The demo supports Myeongdong to Seongsu.', errorNoPosition: 'Wait for an accurate current location, then try again.', footer: 'A little certainty to keep your Seoul journey going', photoAlt: 'Selected sign photo', resultLabel: 'Direction check result', startOver: 'Start over', stepCount: 'steps', noResult: 'Your result will appear here after checking a sign.', pending: 'Please check a new sign.', arriveHint: 'Confirm your arrival to finish your journey.'
 };
 const ja = {
+  placeSearch: "場所を検索", searchPlaces: "場所を探す", placeResults: "検索結果", noPlaces: "見つかりませんでした。別の名前で検索してください。", routePlanner: "公共交通の経路検索", adjustSheet: "経路パネルの高さを調整", expandSheet: "パネルを開く", swapPlaces: "出発地と目的地を入れ替え", originPlaceholder: "出発地を入力", destinationPlaceholder: "どこへ行きますか？", useCurrentLocation: "現在地を出発地に", currentLocation: "現在地", navigation: "画面移動", routeExample: "デモ経路",
+  menu: 'メニュー',
   demoOrigin: '明洞', demoDestination: '聖水',
   cardWrongBefore: 'まだ乗っていません。正しい方向のホームを教えていただけますか？', recoveryTitle: '降りた駅から経路を確認してください', recoveryBody: '降りた駅を出発地に入力するか、位置情報を使って現在地から再検索してください。駅名がわからない場合はカードを見せてください。', unknownLocation: '降りた駅の確認が必要', alightAt: '{station}で降りました',
   tagline: 'はじめてのソウルでも、確かな一歩', journey: '移動案内', scan: '方向確認', help: 'ヘルプカード', language: '言語を選択', eyebrow: 'SEOUL, ONE STEP CLOSER', heading: '今、この方向で合っていますか？', intro: '経路を探して、目の前の案内で確認しましょう。', origin: '出発地', destination: '目的地', search: '経路を検索', searching: '確認中…', demo: 'デモモード', demoNotice: '明洞 → 聖水の経路例です。実際の運行情報ではありません。',
@@ -47,6 +54,8 @@ const ja = {
   errorGeneric: '処理できませんでした。もう一度お試しください。', errorConfig: 'このサービスはまだ接続されていません。後ほどお試しください。', errorNetwork: 'ネットワーク接続を確認してください。', errorImage: '4MB以下のJPG・PNG・WebP写真を選んでください。', errorDemo: 'デモは明洞から聖水の経路に対応しています。', errorNoPosition: '正確な現在地を取得してからお試しください。', footer: 'ソウルの旅をつなぐ、小さな安心', photoAlt: '選択した案内の写真', resultLabel: '方向確認の結果', startOver: '最初から', stepCount: 'ステップ', noResult: '案内を確認すると結果が表示されます。', pending: '新しい案内を確認してください。', arriveHint: '到着を確認して移動を完了してください。'
 };
 const zh = {
+  placeSearch: "搜索地点", searchPlaces: "搜索地点", placeResults: "搜索结果", noPlaces: "未找到地点，请尝试其他名称。", routePlanner: "公共交通路线", adjustSheet: "调整路线面板高度", expandSheet: "展开面板", swapPlaces: "交换起点和终点", originPlaceholder: "输入出发地", destinationPlaceholder: "您要去哪里？", useCurrentLocation: "从当前位置出发", currentLocation: "当前位置", navigation: "页面导航", routeExample: "演示路线",
+  menu: '菜单',
   demoOrigin: '明洞', demoDestination: '圣水',
   cardWrongBefore: '我还没上车，能告诉我正确方向的站台吗？', recoveryTitle: '请从下车站重新确认路线', recoveryBody: '将下车站输入为出发地，或开启定位从当前位置重新规划。不知道站名时，请出示求助卡。', unknownLocation: '需确认下车站', alightAt: '我已在{station}下车',
   tagline: '陌生的首尔，也能安心迈步', journey: '我的行程', scan: '确认方向', help: '求助卡', language: '选择语言', eyebrow: 'SEOUL, ONE STEP CLOSER', heading: '我现在走对方向了吗？', intro: '查询路线，通过眼前的标志确认方向。', origin: '出发地', destination: '目的地', search: '查询路线', searching: '确认中…', demo: '演示模式', demoNotice: '明洞 → 圣水示例路线，并非实时运营信息。',
@@ -57,4 +66,4 @@ const zh = {
   errorGeneric: '暂时无法完成请求，请重试。', errorConfig: '此服务尚未连接，请稍后再试。', errorNetwork: '请检查网络连接后重试。', errorImage: '请选择4MB以下的JPG、PNG或WebP照片。', errorDemo: '演示支持明洞至圣水路线。', errorNoPosition: '请获取准确的当前位置后重试。', footer: '一份安心，让首尔之旅继续', photoAlt: '所选标志照片', resultLabel: '方向确认结果', startOver: '重新开始', stepCount: '步骤', noResult: '确认标志后将在此显示结果。', pending: '请确认新的标志。', arriveHint: '请确认到达，完成行程。'
 };
 export const dictionaries = { ko, en, ja, zh };
-export const t = (language, key) => dictionaries[language]?.[key] || ko[key] || key;
+export const t = (language, key) => dictionaries[language]?.[key] || guidanceDictionaries[language]?.[key] || ko[key] || guidanceDictionaries.ko[key] || key;

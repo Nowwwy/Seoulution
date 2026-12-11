@@ -1,59 +1,94 @@
-import { localized } from '../../shared/contracts.js';
+import { validPoint } from '../../shared/contracts.js';
 import { escapeHTML as e, icon } from '../mobile/html.js';
 import { t } from '../mobile/i18n.js';
-const project = (p, z) => {
-  const scale = 256 * 2 ** z, s = Math.sin(p[1] * Math.PI / 180);
-  return [(p[0] + 180) / 360 * scale, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * scale];
-};
-export function mountMap(el, state, mode) {
-  if (!el || !state.route) return () => {};
-  const { route, language } = state, steps = route.steps, first = steps[0].from, last = steps.at(-1).to;
-  if (mode === 'demo') {
-    el.innerHTML = `<svg class="schematic" viewBox="0 0 680 300" role="img" aria-label="${e(t(language, 'mapDemo'))}">
-      <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#cdded7"/></pattern></defs>
-      <rect width="680" height="300" fill="url(#grid)"/><path d="M-20 246C90 206 160 280 305 244S500 200 710 250" stroke="#d4e9f4" stroke-width="29" fill="none"/>
-      <path d="M82 153H230Q260 153 260 122V83" stroke="#1686c6" stroke-width="8" fill="none"/><path d="M260 83H372Q406 83 406 117V158Q406 190 443 190H590" stroke="#25a66a" stroke-width="8" fill="none"/>
-      <circle cx="82" cy="153" r="12" fill="white" stroke="#1686c6" stroke-width="5"/><circle cx="170" cy="153" r="5" fill="white"/><circle cx="260" cy="83" r="12" fill="white" stroke="#126b50" stroke-width="5"/><circle cx="590" cy="190" r="12" fill="#126b50" stroke="white" stroke-width="4"/>
-      <text x="50" y="119">${e(localized(steps.find(s => s.id === 'ride-4')?.from.name || first.name, language))}</text><text x="270" y="53">${e(localized(steps.find(s => s.id === 'transfer-2')?.from.name || first.name, language))}</text><text x="540" y="227">${e(localized(last.name, language))}</text>
-      <rect x="110" y="174" width="28" height="24" rx="8" fill="#1686c6"/><text x="124" y="192" class="line-number">4</text><rect x="455" y="143" width="28" height="24" rx="8" fill="#25a66a"/><text x="469" y="161" class="line-number">2</text>
-    </svg><span class="map-caption">${e(t(language, 'mapDemo'))}</span>`;
-    return () => {};
-  }
-  let zoom = 13, center, drag = null;
-  const points = steps.flatMap(s => s.geometry);
+
+export function project(point, zoom) {
+  const scale = 256 * 2 ** zoom, sin = Math.sin(Math.max(-85.05,Math.min(85.05,point[1])) * Math.PI / 180);
+  return [(point[0]+180)/360*scale, (.5-Math.log((1+sin)/(1-sin))/(4*Math.PI))*scale];
+}
+export function unproject(point, zoom) {
+  const scale = 256 * 2 ** zoom;
+  return [point[0]/scale*360-180, Math.atan(Math.sinh(Math.PI*(1-2*point[1]/scale)))*180/Math.PI];
+}
+/** OSM Carto tiles are shown unfiltered. View survives screen/state renders. */
+export function mountMap(el, state, mode, view = {}, selectedPlace = null) {
+  if (!el) return () => {};
+  const language = state.language, points = state.route?.steps.flatMap(s=>s.geometry) || [];
+  let width = el.clientWidth || 390, height = el.clientHeight || 480, frame;
+  let zoom = view.zoom || 14, center = project(view.center || [126.995,37.563],zoom);
+  const pointers = new Map(); let gesture = null;
+  el.innerHTML = `<svg class="tile-map" role="img" aria-label="${e(t(language,'map'))}"><g class="map-tiles"></g><g class="map-overlays"></g></svg><button class="map-location map-touch" data-action="gps-start" aria-label="${e(t(language,'gpsStart'))}">${icon('locate',23)}</button><div class="map-zoom"><button class="map-touch" data-map="in" aria-label="${e(t(language,'zoomIn'))}">${icon('plus',23)}</button><button class="map-touch" data-map="out" aria-label="${e(t(language,'zoomOut'))}">${icon('minus',23)}</button>${points.length ? `<button class="map-touch map-fit" data-map="fit" aria-label="${e(t(language,'recenter'))}">${icon('route',21)}</button>` : ''}</div><a class="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a><span class="tile-error" role="status" hidden>${e(t(language,'mapUnavailable'))}</span>`;
+  const svg = el.querySelector('svg'), tiles = el.querySelector('.map-tiles'), overlays = el.querySelector('.map-overlays');
+  const tileNodes = new Map();
+  const save = () => { view.center = unproject(center,zoom); view.zoom = zoom; };
   const fit = () => {
-    for (zoom = 16; zoom > 8; zoom--) {
-      const all = points.map(p => project(p, zoom));
-      if (Math.max(...all.map(p => p[0])) - Math.min(...all.map(p => p[0])) < (el.clientWidth || 600) - 90 && Math.max(...all.map(p => p[1])) - Math.min(...all.map(p => p[1])) < 200) break;
+    if (!points.length) return;
+    for (zoom = 16; zoom > 10; zoom--) {
+      const all = points.map(p=>project(p,zoom));
+      if (Math.max(...all.map(p=>p[0]))-Math.min(...all.map(p=>p[0])) < width-90 && Math.max(...all.map(p=>p[1]))-Math.min(...all.map(p=>p[1])) < height-150) break;
     }
-    const all = points.map(p => project(p, zoom));
-    center = [(Math.min(...all.map(p => p[0])) + Math.max(...all.map(p => p[0]))) / 2, (Math.min(...all.map(p => p[1])) + Math.max(...all.map(p => p[1]))) / 2];
+    const all = points.map(p=>project(p,zoom));
+    center = [(Math.min(...all.map(p=>p[0]))+Math.max(...all.map(p=>p[0])))/2,(Math.min(...all.map(p=>p[1]))+Math.max(...all.map(p=>p[1])))/2];
   };
   const draw = () => {
-    const width = el.clientWidth || 600, height = 300, left = center[0] - width / 2, top = center[1] - height / 2;
-    let tiles = '';
-    for (let x = Math.floor(left / 256); x <= Math.floor((left + width) / 256); x++) for (let y = Math.floor(top / 256); y <= Math.floor((top + height) / 256); y++) {
-      if (y < 0 || y >= 2 ** zoom) continue;
-      const wrappedX = ((x % 2 ** zoom) + 2 ** zoom) % 2 ** zoom;
-      tiles += `<image href="https://tile.openstreetmap.org/${zoom}/${wrappedX}/${y}.png" x="${x * 256 - left}" y="${y * 256 - top}" width="256" height="256"/>`;
+    const left = center[0]-width/2, top = center[1]-height/2, visible = new Set();
+    svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+    for (let x=Math.floor(left/256); x<=Math.floor((left+width)/256); x++) for (let y=Math.floor(top/256); y<=Math.floor((top+height)/256); y++) {
+      if (y<0 || y>=2**zoom) continue;
+      const key = `${zoom}/${x}/${y}`; visible.add(key);
+      let tile = tileNodes.get(key);
+      if (!tile) {
+        tile = document.createElementNS('http://www.w3.org/2000/svg','image');
+        tile.setAttribute('href',`https://tile.openstreetmap.org/${zoom}/${((x%2**zoom)+2**zoom)%2**zoom}/${y}.png`);
+        tile.setAttribute('width','256'); tile.setAttribute('height','256');
+        tile.addEventListener('error',()=> { el.querySelector('.tile-error').hidden=false; });
+        tile.addEventListener('load',()=> { el.querySelector('.tile-error').hidden=true; });
+        tiles.append(tile); tileNodes.set(key,tile);
+      }
+      tile.setAttribute('x',x*256-left); tile.setAttribute('y',y*256-top);
     }
-    const screen = p => { const v = project(p, zoom); return [v[0] - left, v[1] - top]; };
-    const lines = steps.filter(s => s.kind !== 'arrive').map(s => `<polyline points="${s.geometry.map(p => screen(p).join(',')).join(' ')}" stroke="${/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#126b50'}" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('');
-    const markers = [first, last].map(p => { const v = screen(p.coordinates); return `<circle cx="${v[0]}" cy="${v[1]}" r="8" fill="#126b50" stroke="white" stroke-width="3"/>`; }).join('');
-    const gps = state.gps.position && state.gps.status === 'tracking' ? screen(state.gps.position.coordinates) : null;
-    el.innerHTML = `<svg class="tile-map" viewBox="0 0 ${width} ${height}" aria-label="${e(t(language, 'map'))}" role="img"><rect width="100%" height="100%" fill="#e7efe9"/>${tiles}${lines}${markers}${gps ? `<circle cx="${gps[0]}" cy="${gps[1]}" r="9" fill="#287be0" stroke="white" stroke-width="4"/>` : ''}</svg><div class="map-controls"><button data-map="in" aria-label="${e(t(language, 'zoomIn'))}">${icon('plus')}</button><button data-map="out" aria-label="${e(t(language, 'zoomOut'))}">${icon('minus')}</button><button data-map="fit" aria-label="${e(t(language, 'recenter'))}">${icon('locate')}</button></div><a class="map-caption" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">${e(t(language, 'mapLive'))}</a><span class="tile-error" hidden>${e(t(language, 'mapUnavailable'))}</span>`;
-    el.querySelectorAll('image').forEach(im => im.addEventListener('error', () => { const msg = el.querySelector('.tile-error'); if (msg) msg.hidden = false; }, { once: true }));
+    for (const [key,node] of tileNodes) if (!visible.has(key)) { node.remove(); tileNodes.delete(key); }
+    const screen = p => { const v=project(p,zoom); return [v[0]-left,v[1]-top]; };
+    const marker = (p, cls) => { const [x,y]=screen(p); return `<circle class="${cls}" cx="${x}" cy="${y}" r="8"/>`; };
+    overlays.innerHTML = (state.route?.steps || []).filter(s=>s.kind!=='arrive').map(s=>`<polyline points="${s.geometry.map(p=>screen(p).join(',')).join(' ')}" stroke="${/^#[0-9a-f]{6}$/i.test(s.color) ? s.color : '#3a657d'}" stroke-width="5" fill="none" stroke-linecap="round" ${mode==='demo' ? 'stroke-dasharray="8 6"' : ''}/>`).join('') +
+      (points.length ? marker(points[0],'route-start-marker')+marker(points.at(-1),'route-end-marker') : '') +
+      (validPoint(selectedPlace?.coordinates) ? marker(selectedPlace.coordinates,'destination-marker') : '') +
+      (state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates) ? marker(state.gps.position.coordinates,'gps-marker') : '');
+    save();
   };
-  const onClick = event => {
-    const action = event.target.closest('[data-map]')?.dataset.map;
-    if (!action) return;
-    if (action === 'fit') fit();
-    else { const old = zoom; zoom = Math.max(8, Math.min(18, zoom + (action === 'in' ? 1 : -1))); center = center.map(x => x * 2 ** (zoom - old)); }
-    draw();
+  const changeZoom = delta => {
+    const next=Math.max(10,Math.min(18,zoom+delta)); center=center.map(v=>v*2**(next-zoom)); zoom=next; view.followLocation=false; draw();
   };
-  const down = event => { if (event.target.closest('button, a')) return; drag = { x: event.clientX, y: event.clientY, center: [...center] }; el.setPointerCapture(event.pointerId); };
-  const move = event => { if (!drag) return; center = [drag.center[0] - event.clientX + drag.x, drag.center[1] - event.clientY + drag.y]; draw(); };
-  const up = () => { drag = null; };
-  fit(); draw(); el.addEventListener('click', onClick); el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  return () => { el.removeEventListener('click', onClick); el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); };
+  const click = event => {
+    const action=event.target.closest('[data-map]')?.dataset.map;
+    if (action==='in') changeZoom(1);
+    if (action==='out') changeZoom(-1);
+    if (action==='fit') { fit(); draw(); }
+  };
+  const down = event => {
+    if (event.target.closest('button,a')) return;
+    pointers.set(event.pointerId,[event.clientX,event.clientY]); el.setPointerCapture(event.pointerId); view.followLocation=false;
+    const values=[...pointers.values()];
+    gesture=values.length===2 ? { distance:Math.hypot(values[0][0]-values[1][0],values[0][1]-values[1][1]), zoom } : { x:event.clientX,y:event.clientY,center:[...center] };
+  };
+  const move = event => {
+    if (!pointers.has(event.pointerId) || !gesture) return;
+    pointers.set(event.pointerId,[event.clientX,event.clientY]);
+    if (pointers.size===2 && gesture.distance) {
+      const [a,b]=[...pointers.values()], ratio=Math.hypot(a[0]-b[0],a[1]-b[1])/gesture.distance;
+      const next=Math.max(10,Math.min(18,gesture.zoom+Math.round(Math.log2(ratio))));
+      if (next!==zoom) changeZoom(next-zoom);
+    } else if (pointers.size===1 && gesture.center) {
+      center=[gesture.center[0]-event.clientX+gesture.x,gesture.center[1]-event.clientY+gesture.y]; draw();
+    }
+  };
+  const up = event => { pointers.delete(event.pointerId); gesture=null; if (pointers.size===1) { const [x,y]=[...pointers.values()][0]; gesture={x,y,center:[...center]}; } };
+  const wheel = event => { event.preventDefault(); if (Math.abs(event.deltaY)>10) changeZoom(event.deltaY<0?1:-1); };
+  const resize = new ResizeObserver(()=> { cancelAnimationFrame(frame); frame=requestAnimationFrame(()=> { width=el.clientWidth; height=el.clientHeight; if (width && height) draw(); }); });
+  if (state.route?.id && view.routeId!==state.route.id) { fit(); view.routeId=state.route.id; }
+  if (selectedPlace && view.placeId!==selectedPlace.id) { zoom=16; center=project(selectedPlace.coordinates,zoom); view.placeId=selectedPlace.id; }
+  if (view.followLocation && state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates)) center=project(state.gps.position.coordinates,zoom);
+  draw(); resize.observe(el);
+  el.addEventListener('click',click); el.addEventListener('pointerdown',down); el.addEventListener('pointermove',move); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('wheel',wheel,{passive:false});
+  return ()=> { save(); resize.disconnect(); cancelAnimationFrame(frame); el.removeEventListener('click',click); el.removeEventListener('pointerdown',down); el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up); el.removeEventListener('wheel',wheel); };
 }

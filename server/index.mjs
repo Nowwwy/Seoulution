@@ -3,29 +3,39 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 import { languages, validPoint, validateRoute, validateObservation } from '../src/shared/contracts.js';
+import { checkPhoto } from './providers/photo-card.mjs';
 import { service } from './providers/service.mjs';
+import { validateFacilityQuery } from '../src/shared/facilities.js';
+import { searchServiceFacilities } from './providers/facilities.mjs';
+import { demoPlaces, searchDemoPlaces, searchServicePlaces } from './providers/places.mjs';
 
 const mode = process.argv.includes('--demo') && !process.argv.includes('--service') ? 'demo' : 'service';
 // Live mode never imports the fixture provider.
 const demo = mode === 'demo' ? await import('./providers/demo.mjs') : null;
+const demoFacilities = mode === 'demo' ? await import('./providers/demo-facilities.mjs') : null;
 const root = fileURLToPath(new URL('../', import.meta.url));
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 function send(res, status, data) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data));
 }
 async function body(req) {
   let size = 0, chunks = [];
-  for await (const chunk of req) { size += chunk.length; if (size > 7_000_000) throw new Error('BODY_TOO_LARGE'); chunks.push(chunk); }
+  for await (const chunk of req) { size += chunk.length; if (size > 18_000_000) throw new Error('BODY_TOO_LARGE'); chunks.push(chunk); }
   try { return JSON.parse(Buffer.concat(chunks).toString()); } catch { throw new Error('INVALID_INPUT'); }
 }
 function routeInput(b) {
-  if (!b || !languages.includes(b.language) || typeof b.origin !== 'string' || !b.origin.trim() || b.origin.length > 120 || typeof b.destination !== 'string' || !b.destination.trim() || b.destination.length > 120 || (b.originCoordinates && !validPoint(b.originCoordinates))) throw new Error('INVALID_INPUT');
-  if (mode === 'demo' && (b.origin !== '명동' || b.destination !== '성수')) throw new Error('DEMO_ROUTE_ONLY');
-  return { origin: b.origin.trim(), destination: b.destination.trim(), language: b.language, ...(b.originCoordinates ? { originCoordinates: b.originCoordinates } : {}) };
+  if (!b || !languages.includes(b.language) || typeof b.origin !== 'string' || !b.origin.trim() || b.origin.length > 120 || typeof b.destination !== 'string' || !b.destination.trim() || b.destination.length > 120 || (b.originCoordinates && !validPoint(b.originCoordinates)) || (b.destinationCoordinates && !validPoint(b.destinationCoordinates))) throw new Error('INVALID_INPUT');
+  if (mode === 'demo') {
+    const find = value => demoPlaces.find(p => [...Object.values(p.name), ...p.aliases].some(n => n.toLowerCase() === value.trim().toLowerCase()));
+    const destination=find(b.destination)?.id;
+    if ((!b.originCoordinates && find(b.origin)?.id !== 'myeongdong') || !['seongsu','ddp'].includes(destination)) throw new Error('DEMO_ROUTE_ONLY');
+    b = { ...b, origin: b.originCoordinates ? b.origin.trim() : '명동', destination: destination==='ddp'?'동대문디자인플라자':'성수' };
+  }
+  return { origin: b.origin.trim(), destination: b.destination.trim(), language: b.language, ...(b.originCoordinates ? { originCoordinates: b.originCoordinates } : {}), ...(b.destinationCoordinates ? { destinationCoordinates: b.destinationCoordinates } : {}) };
 }
 function recognizeInput(b) {
   if (!b || !languages.includes(b.language)) throw new Error('INVALID_INPUT');
-  if (mode === 'demo') return { demoCase: b.demoCase, step: b.step };
+  if (mode === 'demo') return { demoCase: b.demoCase, step: b.step, stationId: b.stationId };
   if (b.demoCase || typeof b.image !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(b.image) || b.image.length < 100) throw new Error('INVALID_IMAGE');
   return { image: b.image, language: b.language };
 }
@@ -37,7 +47,7 @@ export const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     if (url.pathname.startsWith('/api/')) {
-      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode });
+      if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { mode, photoOCR: Boolean(process.env.PHOTO_OCR_URL), ...(mode === 'demo' ? { defaultJourney: { origin: demoPlaces[0], destination: demoPlaces[1] } } : {}) });
       if (req.method !== 'POST') return send(res, 405, { error: 'METHOD_NOT_ALLOWED' });
       const origin = req.headers.origin;
       if (origin) {
@@ -46,6 +56,15 @@ export const server = createServer(async (req, res) => {
       }
       if (!req.headers['content-type']?.startsWith('application/json')) return send(res, 415, { error: 'INVALID_INPUT' });
       const b = await body(req);
+      if (url.pathname === '/api/places') {
+        if (!b || !languages.includes(b.language) || typeof b.query !== 'string' || b.query.trim().length < 1 || b.query.length > 80) return send(res,400,{ error: 'INVALID_INPUT' });
+        return send(res,200,{ places: mode === 'demo' ? searchDemoPlaces(b.query,b.language) : await searchServicePlaces(b.query) });
+      }
+      if (url.pathname === '/api/photo-card/check') return send(res,200,await checkPhoto(b));
+      if (url.pathname === '/api/facilities') {
+        const input=validateFacilityQuery(b);
+        return send(res,200,demoFacilities ? demoFacilities.searchDemoFacilities(input) : await searchServiceFacilities(input));
+      }
       if (url.pathname === '/api/routes') {
         const input = routeInput(b);
         return send(res, 200, validateRoute(demo ? demo.demoRoute(input) : await service.route(input)));
@@ -58,8 +77,8 @@ export const server = createServer(async (req, res) => {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'METHOD_NOT_ALLOWED' });
     // Only application assets are public. Never serve repository files, env files or server fixtures.
-    if (url.pathname !== '/' && url.pathname !== '/index.html' && !url.pathname.startsWith('/src/')) return send(res, 404, { error: 'NOT_FOUND' });
-    const path = resolve(root, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname));
+    if (url.pathname !== '/' && url.pathname !== '/index.html' && !url.pathname.startsWith('/src/') && !/^\/images\/[a-z-]+\.jpg$/.test(url.pathname)) return send(res, 404, { error: 'NOT_FOUND' });
+    const path = resolve(root, '.' + decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname.startsWith('/images/') ? '/public' + url.pathname : url.pathname));
     if (!path.startsWith(root + (root.endsWith(sep) ? '' : sep)) || !mime[extname(path)]) return send(res, 404, { error: 'NOT_FOUND' });
     const content = await readFile(path);
     res.writeHead(200, { 'Content-Type': mime[extname(path)], 'Cache-Control': 'no-cache' }); res.end(req.method === 'HEAD' ? undefined : content);

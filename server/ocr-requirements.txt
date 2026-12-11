@@ -1,0 +1,10 @@
+# CPU OCR service used by the Node/mobile app (Python 3.11+).
+fastapi>=0.115,<1
+pydantic>=2.5,<3
+uvicorn>=0.32,<1
+python-multipart>=0.0.18,<1
+httpx>=0.28,<1
+Pillow>=11,<14
+rapidocr>=3,<4
+onnxruntime>=1.20,<2
+# Optional: tesserocr>=2.7,<3 adds an independent Korean text reader.

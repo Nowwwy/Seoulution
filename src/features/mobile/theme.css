@@ -388,3 +388,21 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .phone-shell .route-info .route-summary {margin:0;padding:0;border:0;box-shadow:none;font-size:13px;line-height:1.5;}
 .route-info .deviation-status {font-size:11px;line-height:1.5;}
 .phone-shell .guidance-body .sector-target .place-name strong {display:block;-webkit-line-clamp:unset;}
+.phone-shell .route-sheet .sheet-content {position:relative;}
+.phone-shell .route-sheet .field-results {position:absolute;inset:78px 14px 8px;z-index:8;display:flex;flex-direction:column;overflow:auto;max-height:none;background:#fff;border:1px solid #DDE1E6;border-radius:12px;box-shadow:0 4px 18px #11151C20;}
+.phone-shell .route-sheet .field-results[hidden] {display:none;}
+.phone-shell .field-results .place-result {flex-shrink:0;min-height:48px;}
+.route-preview {width:100%;min-width:0;display:flex;flex-direction:column;gap:8px;}
+.route-preview h1 {font-size:16px;line-height:1.4;margin:0;}
+.preview-options {display:flex;gap:6px;min-width:0;}
+.preview-options button {flex:1;min-width:0;min-height:64px;padding:8px 4px;border:1px solid #DDE1E6;border-radius:12px;background:#F5F6F7;color:#11151C;display:flex;flex-direction:column;gap:4px;justify-content:center;}
+.preview-options button[aria-pressed=true] {background:#11151C;color:#fff;}
+.preview-options strong {font-size:15px;}.preview-options span {font-size:10px;line-height:1.4;}
+.phone-shell .preview-summary .route-summary {padding:8px 0;margin:0;font-size:12px;line-height:1.5;border:0;box-shadow:none;}
+.preview-summary .fine-print {font-size:10px;line-height:1.4;}
+.preview-dock {padding:8px 16px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0;}
+.preview-dock button {min-height:48px;font-size:13px;line-height:1.4;display:flex;gap:6px;align-items:center;justify-content:center;padding:8px;border-radius:12px;}
+.preview-path {font-size:12px;line-height:1.4;overflow-wrap:anywhere;margin:0;color:#59636F;}
+.phone-shell .route-sheet .field-results[data-search-field=origin] {top:88px;}
+.phone-shell .route-sheet .field-results[data-search-field=destination] {top:138px;}
+.phone-shell .field-results .results-heading {flex-shrink:0;min-height:32px;padding-block:4px;}

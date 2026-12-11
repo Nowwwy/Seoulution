@@ -30,7 +30,7 @@ export function routeSummary(state) {
   if (!summary || !Number.isFinite(summary.totalMinutes)) return '';
   const transfers = summary.transfers ? fill(t(language, 'transfers'), { count: summary.transfers }) : t(language, 'noTransfer');
   const fare = Number.isFinite(summary.fare) ? fill(t(language, 'fare'), { fare: summary.fare.toLocaleString(language === 'zh' ? 'zh-CN' : language) }) : '—';
-  return `<section class="panel route-summary"><p><strong>${e(fill(t(language, 'routeSummary'), { minutes: summary.totalMinutes, transfers, fare }))}</strong></p><p class="fine-print">${tr(language, 'selectionRule')} · ${tr(language, 'routeSource')}</p></section>`;
+  return `<section class="panel route-summary"><p><strong>${e(fill(t(language, 'routeSummary'), { minutes: summary.totalMinutes, transfers, fare }))}</strong></p><p class="fine-print">${tr(language, 'routeSource')}</p></section>`;
 }
 
 /** 위치 패널에 붙는 이탈 판정 상태. 형상이 없는 구간은 자동 감지를 하지 않는다고 안내한다. */

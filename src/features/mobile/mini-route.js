@@ -30,7 +30,13 @@ export function routeDiagram(state) {
  if(index<0 && current) {const choices=nodes.map((n,i)=>({n,i})).filter(({n})=>n.place.id===current.id);choices.sort((a,b)=>Math.min(...a.n.refs.map(r=>Math.abs(r.stepIndex-state.stepIndex)))-Math.min(...b.n.refs.map(r=>Math.abs(r.stepIndex-state.stepIndex))));index=choices[0]?.i ?? -1;}
  return {nodes,currentIndex:index,missing};
 }
+export function renderRouteStrip(state) {
+ const {nodes,currentIndex}=routeDiagram(state);
+ if(!nodes.length)return '';
+ const x=i=>12+i*276/Math.max(1,nodes.length-1);
+ return `<svg class="route-color-strip" viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true">${nodes.slice(0,-1).map((node,i)=>`<line x1="${x(i)}" y1="14" x2="${x(i+1)}" y2="14" stroke="${node.outgoing}" stroke-width="5" stroke-linecap="round" ${nodes[i+1].gapBefore?'stroke-dasharray="3 4"':''} opacity="${currentIndex>i?.3:1}"/>`).join('')}${nodes.map((node,i)=>`<circle cx="${x(i)}" cy="14" r="${i===currentIndex?6:node.transfer?5:3}" fill="${i===currentIndex?'#11151C':'#fff'}" stroke="${node.outgoing}" stroke-width="${node.transfer?3:2}" opacity="${currentIndex>i?.35:1}"/>`).join('')}</svg>`;
+}
 export function renderMiniRoute(state) {
  if(!routeDiagram(state).nodes.length)return '';
- return `<button class="route-diagram-launcher" data-swipe-ignore data-action="route-diagram">${icon('route',19)}<span>${e(miniText(state.language,'route'))}</span>${icon('chevron-right',17)}</button>`;
+ return `<button class="route-diagram-launcher color-route-launcher" data-swipe-ignore data-action="route-diagram" aria-label="${e(miniText(state.language,'details'))}" title="${e(miniText(state.language,'route'))}">${renderRouteStrip(state)}${icon('chevron-right',15)}</button>`;
 }

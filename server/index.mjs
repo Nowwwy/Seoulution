@@ -1,4 +1,4 @@
-import { searchTransitPlaces } from './providers/transit-places.mjs';
+import { searchLocalPlaces } from './providers/transit-places.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -47,7 +47,7 @@ function recognizeInput(b) {
   return { image: b.image, language: b.language };
 }
 async function findPlaces(query, language, scope) {
-  const local = scope === 'online' ? [] : searchTransitPlaces(query,language);
+  const local = scope === 'online' ? [] : searchLocalPlaces(query,language);
   if (scope === 'local') return local;
   const lookups = [];
   if (process.env.NAVIGATION_URL && query.trim().length >= 2) lookups.push(stationPlaces(query,language));

@@ -1,4 +1,4 @@
-import {stationQuery,readableAddress} from './shared/search-intent.js';
+import {mergePlaceSuggestions} from './shared/place-query.js';
 import { mountRouteDiagram } from './features/mobile/route-diagram.js';
 import { createSurfaceFocus, sectorAction } from './shared/sectors.js';
 import { mountSectorSwipe, celebrate } from './features/mobile/sector-motion.js';
@@ -331,17 +331,13 @@ async function searchPlaces() {
   try {
     const groups = new Map();
     const collect = (key, promise) => promise.then(rows => {
-      groups.set(key,rows);
+      groups.set(key, rows);
       if (id !== placeOperation) return;
-      const seen = new Set(), results = [];
-      const wantsTransit=stationQuery(query) || /정류장|bus stop|バス停|公交|^\d{5}$/iu.test(query);
-      for (const group of wantsTransit?['local','google','online']:['google','online']) for (const place of groups.get(group) || []) {
-        if (seen.has(place.id) || (!stationQuery(query) && (place.station || place.kind==='rail' || stationQuery(place.name.ko)))) continue;
-        seen.add(place.id);
-        results.push({...place,address:readableAddress(place.address)});
+      const results = mergePlaceSuggestions(query, groups);
+      if (results.length) {
+        Object.assign(placeSearch, {status:'done', results});
+        updatePlaceResults();
       }
-      Object.assign(placeSearch,{status:'done',results});
-      updatePlaceResults();
     });
     const local = collect('local',providers.places.search(query,language,config.mode==='service'?'local':undefined));
     const online = config.mode==='service' && config.onlinePlaces ? collect('online',providers.places.search(query,language,'online')) : null;
@@ -350,7 +346,11 @@ async function searchPlaces() {
         .then(items=>items.map(item=>({...item,id:item.placeId,name:{ko:item.mainText},address:item.secondaryText || '',source:'google'})))) : null;
     placeSearch.independent = Promise.allSettled([local,online].filter(Boolean)).then(()=>[...(groups.get('local') || []),...(groups.get('online') || [])]);
     const outcomes = await Promise.allSettled([local,online,google].filter(Boolean));
-    if (outcomes.every(result=>result.status==='rejected')) throw outcomes[0].reason;
+    if (id !== placeOperation || placeSearch.results.length) return;
+    const failure = outcomes.find(result => result.status === 'rejected');
+    if (failure) throw failure.reason;
+    placeSearch.status = 'done';
+    updatePlaceResults();
   } catch (error) {
     if (id !== placeOperation) return;
     Object.assign(placeSearch,{status:'error',results:[],error:errorKey(error.code || error.message)}); updatePlaceResults();

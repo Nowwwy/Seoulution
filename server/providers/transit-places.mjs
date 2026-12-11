@@ -1,6 +1,7 @@
 // Published stop names, IDs and coordinates already bundled with the city's transit graph.
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { stationQuery } from '../../src/shared/search-intent.js';
 import { placeTerm, withoutStationSuffix } from '../../src/shared/place-query.js';
 
 const file = new URL('../../features/photo-ocr/backend/data/city-transit.json.gz', import.meta.url);
@@ -54,6 +55,14 @@ for (const [key,[ko,lat,lng,ars]] of stops) {
 }
 
 const transitPlaces = [...stations,...buses];
+const poiFile = new URL('./seoul-places.json.gz', import.meta.url);
+const poiRows = JSON.parse(gunzipSync(readFileSync(poiFile)));
+const places = poiRows.map(([id, lng, lat, names, aliases, address]) => ({
+  id: 'osm:' + id, coordinates: [lng, lat], source: 'osm', kind: 'place', address,
+  name: Object.fromEntries(languages.map((language, i) => [language, names[i] || names[0]])),
+  terms: termsOf([...names, ...aliases])
+}));
+const allPlaces = [...transitPlaces, ...places];
 
 function rank(place, query) {
   let best = Infinity;
@@ -66,16 +75,25 @@ function rank(place, query) {
 }
 
 export function searchTransitPlaces(query, language) {
+  return searchIndex(query, language, transitPlaces);
+}
+
+export function searchLocalPlaces(query, language) {
+  return searchIndex(query, language, stationQuery(query) ? transitPlaces : allPlaces);
+}
+
+function searchIndex(query, language, candidates) {
   const term = placeTerm(query);
   if (!term) return [];
   const scored = [];
-  for (const place of transitPlaces) {
+  for (const place of candidates) {
     const score = rank(place,term);
     if (Number.isFinite(score)) scored.push({place,score});
   }
   scored.sort((a,b)=>a.score-b.score || Number(b.place.kind==='rail')-Number(a.place.kind==='rail') ||
     a.place.name[language].localeCompare(b.place.name[language],language) || a.place.id.localeCompare(b.place.id));
   return scored.slice(0,20).map(({place:{terms,lines,ars,...place}}) => {
+    if (place.kind === 'place') return place;
     const address = lines ? [railLabel[language],...lines.map(l => {
       const match = /^(\d+)호선$/.exec(l);
       return match ? lineNumber[language](match[1]) : l;

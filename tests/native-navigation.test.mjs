@@ -5,7 +5,7 @@ import { demoRoute, demoBusRoute } from '../server/providers/demo.mjs';
 import { rotateCone } from '../src/features/navigation/map-heading.js';
 import { photoContext } from '../src/features/recognition/photo-card.js';
 import { normalizePath } from '../server/providers/odsay.mjs';
-import { searchTransitPlaces } from '../server/providers/transit-places.mjs';
+import { searchTransitPlaces, searchLocalPlaces } from '../server/providers/transit-places.mjs';
 
 test('rerouting clears boarded guidance and alternatives and starts the replacement at step zero', () => {
   const store=createStore(), original=demoRoute({}), replacement=demoBusRoute();
@@ -48,4 +48,12 @@ test('the camera receives the provider station order on a direct ODsay rail leg'
     {origin:'명동',destination:'충무로',originCoordinates:[126.98,37.56],destinationCoordinates:[126.99,37.56]});
   const index=route.steps.findIndex(step=>step.kind==='ride');
   assert.deepEqual(photoContext({route,stepIndex:index,stopIndex:0,language:'ko'}).leg.stops,['명동','충무로']);
+});
+
+test('local place search includes routable landmarks by common, official and English names', () => {
+  for (const [query,lang,name] of [['명동성당','ko','명동대성당'],['롯데월드타워','ko','롯데월드타워'],['Lotte World Tower','en','롯데월드타워']]) {
+    const result=searchLocalPlaces(query,lang).find(place=>place.kind==='place' && place.name.ko===name);
+    assert.equal(result?.source,'osm');
+    assert.ok(result.coordinates[0]>126 && result.coordinates[1]>37);
+  }
 });

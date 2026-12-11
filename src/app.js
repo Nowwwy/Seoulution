@@ -29,10 +29,11 @@ let miniRouteCleanup=()=>{},swipeCleanup=()=>{},sectorLockUntil=0;
 const surfaceFocus=createSurfaceFocus();
 let rerouteController=null, autoTimer=null, fieldTimer=null, deviation=null, autoArmed=true;
 let placeSession=createPlaceSession();
-function cancelRecovery() { clearTimeout(autoTimer); autoTimer=null; }
+let pendingRecovery=null;
+function cancelRecovery() { clearTimeout(autoTimer); autoTimer=null; pendingRecovery=null; }
 function resetTracking() { cancelRecovery(); deviation=null; autoArmed=true; }
-function freshFix(gps) {
-  return gps.status==='tracking' && gps.position && Date.now()-gps.position.timestamp<=10000;
+function freshFix(gps, maxAge=10000) {
+  return gps.status==='tracking' && gps.position && Date.now()-gps.position.timestamp<=maxAge;
 }
 
 let sheetCleanup = () => {}, placeOperation = 0, originFromGPS = false;
@@ -108,18 +109,25 @@ function acceptPosition(position) {
   store.update({gps:{status,position},deviation,offRoute,deviationDialog:offRoute && (shouldOpen || state.deviationDialog),
     ...(focus!==null?{timelineFocusIndex:focus}:{})});
   if(shouldOpen) autoArmed=false;
-  if(shouldOpen && !state.boarded && position.source!=='SIMULATION'){ const route=state.route;
-    autoTimer=setTimeout(()=>{
-      const now=store.get();
-      if(now.route===route && now.offRoute && !now.busy && !now.boarded && now.deviationDialog && freshFix(now.gps)) findRoute(true);
-    },5000);
+  if(shouldOpen && !state.boarded && position.source!=='SIMULATION') pendingRecovery={route:state.route,dueAt:Date.now()+5000};
+  continueRecovery();
+}
+function continueRecovery() {
+  if(!pendingRecovery || autoTimer!==null) return;
+  const state=store.get();
+  if(state.route!==pendingRecovery.route || !state.offRoute || !state.deviationDialog || state.boarded) return cancelRecovery();
+  const remaining=pendingRecovery.dueAt-Date.now();
+  if(remaining>0) {
+    autoTimer=setTimeout(()=>{autoTimer=null;continueRecovery();},remaining);
+  } else if(!state.busy && !state.deviation?.uncertain && freshFix(state.gps,20000)) {
+    findRoute(true);
   }
 }
 function closeDeviation() {
   rerouteController?.abort();cancelRecovery();store.update({deviationDialog:false});
 }
 const gps=createGPS(acceptPosition,status=>{
-  if(status!=='locating')cancelRecovery();
+  if(status==='denied')cancelRecovery();
   if(['denied','unavailable','idle'].includes(status))originFromGPS=false;
   const idle=status==='idle';
   if(idle) {rerouteController?.abort();resetTracking();}
@@ -142,7 +150,7 @@ async function findRoute(recover = false) {
   const state = store.get();
   const position = state.gps.position;
   cancelRecovery();
-  if (recover && !freshFix(state.gps)) return store.update({ error: 'errorNoPosition' });
+  if (recover && !freshFix(state.gps,20000)) return store.update({ error: 'errorNoPosition' });
   await busy(async () => {
     if(config.mode==='service' && !recover && (!draft.originPlace || !draft.destinationPlace)) throw new Error('PLACE_NOT_SELECTED');
     const end=recover?state.destinationRequest:null;

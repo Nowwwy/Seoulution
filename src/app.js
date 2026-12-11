@@ -1,3 +1,4 @@
+import {stationQuery,readableAddress} from './shared/search-intent.js';
 import { mountRouteDiagram } from './features/mobile/route-diagram.js';
 import { createSurfaceFocus, sectorAction } from './shared/sectors.js';
 import { mountSectorSwipe, celebrate } from './features/mobile/sector-motion.js';
@@ -285,7 +286,7 @@ async function searchPlaces() {
     if(!fulfilled.length)throw sources[0].reason;
     const seen=new Set(),results=[];
     // Google station predictions already include suffix-free station names and per-request language.
-    for(const place of [...(sources[1].value || []),...(sources[0].value || [])])if(!seen.has(place.id)){seen.add(place.id);results.push(place);}
+    for(const place of [...(sources[1].value || []),...(sources[0].value || [])])if(!seen.has(place.id) && (stationQuery(query) || !place.station && !stationQuery(place.name.ko))){seen.add(place.id);results.push({...place,address:readableAddress(place.address)});}
     if (id !== placeOperation) return;
     Object.assign(placeSearch,{status:'done',results}); render();
   } catch (error) {
@@ -361,7 +362,7 @@ root.addEventListener('click', async event => {
     if(place.resolve){
       const version=++placeOperation;
       try {const resolved=await place.resolve();if(version!==placeOperation)return;
-        place={...place,name:{ko:resolved.name},coordinates:resolved.coordinates};placeSession=createPlaceSession();
+        place={...place,name:{ko:resolved.name},coordinates:resolved.coordinates,address:resolved.address || place.address};placeSession=createPlaceSession();
       }catch{if(version===placeOperation){Object.assign(placeSearch,{status:'error',error:'errorPlaces'});render();}return;}
     }
     draft[field]=localized(place.name,'ko');draft[field+'Place']=place;placeSearch.field=null;

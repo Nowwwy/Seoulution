@@ -45,7 +45,10 @@ async def stations(q: str = Query(min_length=2, max_length=100), lang: Literal["
     for station in data["result"].get("station") or []:
         pt = position(station)
         if pt and station.get("stationName"):
-            places.append({"name": station["stationName"], "coordinate": {"lng": pt[0], "lat": pt[1]},
+            label = station["stationName"]
+            if lang == "ko" and "호선" in str(station.get("laneName", "")) and not label.endswith("역"):
+                label += "역"
+            places.append({"name": label, "coordinate": {"lng": pt[0], "lat": pt[1]},
                            "source": "ODSAY", "placeId": str(station.get("stationID", "")),
                            "detail": station.get("laneName") or station.get("arsID") or station.get("localStationID") or ""})
     return {"places": places}

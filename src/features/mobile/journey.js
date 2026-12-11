@@ -1,3 +1,4 @@
+import {readableAddress} from '../../shared/search-intent.js';
 import { guidanceText } from './guidance-copy.js';
 import { routeSummary } from '../navigation/views.js';
 import { cameraText } from './camera.js';
@@ -22,12 +23,13 @@ function previewDock(state) {const copy=previewCopy[state.language] || previewCo
 export function renderJourney(state, config, draft, ui = {}) {
   const tr = key => e(t(state.language,key)), loc = names => e(localized(names,state.language));
   const search = ui.search || { query: '', results: [], status: 'idle' };
+  const addressText=place=>readableAddress(place.address) || ({ko:'주소 정보 없음',en:'Address unavailable',ja:'住所情報なし',zh:'暂无地址信息'}[state.language]);
   const fieldValue = field => draft[`${field}Place`] ? localized(draft[`${field}Place`].name,state.language) : draft[field];
   const step = !state.routePreview && state.route?.steps[state.stepIndex];
   const action = (name,label,symbol,cls='secondary') => `<button class="${cls}" data-action="${name}" ${state.busy?'disabled':''}>${symbol?icon(symbol,19):''}${tr(label)}</button>`;
   const results = `<section class="place-results ${search.field?'field-results':''}" data-search-field="${e(search.field || '')}" aria-label="${tr('placeResults')}" ${step || search.status==='idle'?'hidden':''}>
         <div class="results-heading"><span aria-live="polite">${tr(search.status==='loading'?'searching':'placeResults')}</span><button data-action="close-results" aria-label="${tr('close')}">${icon('close',18)}</button></div>
-        ${search.status==='error'?`<p role="alert">${tr(search.error || 'errorNetwork')}</p>`:search.status==='done'&&!search.results.length?`<p role="status">${tr('noPlaces')}</p>`:search.results.map((place,index)=>search.field || config.mode==='demo'?`<button class="place-result" data-place-index="${index}">${icon('pin',20)}<span><strong>${loc(place.name)}</strong><small>${e(place.address)}</small></span>${icon('plus',18)}</button>`:`<div class="place-result"><span><strong>${loc(place.name)}</strong><small>${e(place.address)}</small></span>${['origin','destination'].map(field=>`<button type="button" class="secondary" data-place-index="${index}" data-field="${field}">${tr(field)}</button>`).join('')}</div>`).join('')}
+        ${search.status==='error'?`<p role="alert">${tr(search.error || 'errorNetwork')}</p>`:search.status==='done'&&!search.results.length?`<p role="status">${tr('noPlaces')}</p>`:search.results.map((place,index)=>search.field || config.mode==='demo'?`<button class="place-result" data-place-index="${index}">${icon('pin',20)}<span><strong>${loc(place.name)}</strong><small>${e(addressText(place))}</small></span>${icon('plus',18)}</button>`:`<div class="place-result"><span><strong>${loc(place.name)}</strong><small>${e(addressText(place))}</small></span>${['origin','destination'].map(field=>`<button type="button" class="secondary" data-place-index="${index}" data-field="${field}">${tr(field)}</button>`).join('')}</div>`).join('')}
         ${search.results.some(p=>p.id.startsWith('kakao:')) ? '<a class="search-attribution" href="https://map.kakao.com/" target="_blank" rel="noreferrer">Kakao</a>':''}${search.results.some(p=>p.source==='google')?'<span class="search-attribution">Google Maps</span>':''}${search.results.some(p=>p.source==='odsay')?'<span class="search-attribution">ODsay</span>':''}${search.results.some(p=>p.source==='osm')?'<span class="search-attribution">© OpenStreetMap</span>':''}
       </section>`;
   return `<main id="main-content" class="map-screen ${step || state.routePreview?'guidance-mode':''}" aria-label="${tr('journey')}">

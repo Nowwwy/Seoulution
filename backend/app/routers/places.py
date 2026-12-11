@@ -28,10 +28,11 @@ async def places(q: str = Query(min_length=2, max_length=100)):
         pt = position({'x': coords[0], 'y': coords[1]})
         if not pt:
             continue
-        address = ' '.join(str(v) for v in (props.get('street'), props.get('housenumber')) if v)
+        address = ' '.join(str(v) for v in (props.get('state'), props.get('city'), props.get('district'), props.get('street'), props.get('housenumber')) if v)
         name = props.get('name') or address
         if name:
             results.append({'name': name, 'coordinate': {'lng':pt[0], 'lat':pt[1]}, 'source':'OSM',
                             'placeId': f"osm:{props.get('osm_type')}:{props.get('osm_id')}",
+                            'station': props.get('osm_value') in ('station','halt','subway_entrance','bus_stop'),
                             'detail': address if address != name else props.get('district')})
     return {'places': results}

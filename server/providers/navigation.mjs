@@ -1,3 +1,5 @@
+import {shortAddress} from './places.mjs';
+import {stationQuery,readableAddress} from '../../src/shared/search-intent.js';
 import { addRailStations } from './rail-stations.mjs';
 // Translate the same ODsay plan used by the HY map into the mobile journey contract.
 import { legStyle } from '../../frontend/src/transitColors.ts';
@@ -25,11 +27,12 @@ export async function stationPlaces(query, language) {
   const lookup = async (path, params) => {
     const {places} = await navigationAPI(path + '?' + new URLSearchParams(params));
     return places.map(p => ({...place(p.source.toLowerCase()+':'+p.placeId,p.name,xy(p.coordinate)),
-      address:p.detail || '', source:p.source.toLowerCase()}));
+      address:readableAddress(p.detail), station:path.includes('routes/stations') || Boolean(p.station), source:p.source.toLowerCase()}));
   };
   if (query.trim().length < 2) return [];
+  if(!stationQuery(query))return (await lookup('api/places/search',{q:query})).filter(item=>!item.station && !stationQuery(item.name.ko));
   const stations = await lookup('api/routes/stations',{q:query,lang:language==='zh'?'zh-CN':language});
-  return stations.length ? stations : lookup('api/places/search',{q:query});
+  return stations.length ? Promise.all(stations.slice(0,5).map(async item=>({...item,address:await shortAddress(item.coordinates)}))) : lookup('api/places/search',{q:query});
 }
 
 export function mobileRoute(plan, input) {

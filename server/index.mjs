@@ -23,14 +23,15 @@ function routeInput(b) {
   if (!b || !languages.includes(b.language) || typeof b.origin !== 'string' || !b.origin.trim() || b.origin.length > 120 || typeof b.destination !== 'string' || !b.destination.trim() || b.destination.length > 120 || (b.originCoordinates && !validPoint(b.originCoordinates)) || (b.destinationCoordinates && !validPoint(b.destinationCoordinates))) throw new Error('INVALID_INPUT');
   if (mode === 'demo') {
     const find = value => demoPlaces.find(p => [...Object.values(p.name), ...p.aliases].some(n => n.toLowerCase() === value.trim().toLowerCase()));
-    if ((!b.originCoordinates && find(b.origin)?.id !== 'myeongdong') || find(b.destination)?.id !== 'seongsu') throw new Error('DEMO_ROUTE_ONLY');
-    b = { ...b, origin: '명동', destination: '성수' };
+    const destination=find(b.destination)?.id;
+    if ((!b.originCoordinates && find(b.origin)?.id !== 'myeongdong') || !['seongsu','ddp'].includes(destination)) throw new Error('DEMO_ROUTE_ONLY');
+    b = { ...b, origin: '명동', destination: destination==='ddp'?'동대문디자인플라자':'성수' };
   }
   return { origin: b.origin.trim(), destination: b.destination.trim(), language: b.language, ...(b.originCoordinates ? { originCoordinates: b.originCoordinates } : {}), ...(b.destinationCoordinates ? { destinationCoordinates: b.destinationCoordinates } : {}) };
 }
 function recognizeInput(b) {
   if (!b || !languages.includes(b.language)) throw new Error('INVALID_INPUT');
-  if (mode === 'demo') return { demoCase: b.demoCase, step: b.step };
+  if (mode === 'demo') return { demoCase: b.demoCase, step: b.step, stationId: b.stationId };
   if (b.demoCase || typeof b.image !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(b.image) || b.image.length < 100) throw new Error('INVALID_IMAGE');
   return { image: b.image, language: b.language };
 }

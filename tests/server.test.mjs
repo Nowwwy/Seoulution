@@ -30,6 +30,9 @@ test('demo HTTP API supports the complete route and three recognition cases', as
   const route = await (await api.post('/api/routes', input)).json();
   assert.equal(route.steps.length, 4);
   assert.equal(route.source, 'demo');
+  const bus = await (await api.post('/api/routes', { ...input, destination: 'DDP' })).json();
+  assert.equal(bus.steps[0].transport, 'bus');
+  assert.equal(bus.steps[0].stopVerification.verified, false);
   const englishRoute = await (await api.post('/api/routes', { origin: 'Myeongdong', destination: 'Seongsu', language: 'en' })).json();
   assert.equal(englishRoute.steps.length, 4);
   for (const demoCase of ['correct','wrong','uncertain']) assert.equal((await api.post('/api/recognize', { demoCase, language: 'ko' })).status, 200);

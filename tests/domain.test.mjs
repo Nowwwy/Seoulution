@@ -75,6 +75,8 @@ test('alighting after a wrong direction never pretends to have reached the plann
   store.advance(); assert.equal(store.get().stepIndex, 0);
   store.setRoute(route);
   store.update({ boarded: true }); store.alight();
+  assert.equal(store.get().stepIndex, 0);
+  store.progressRide(); store.progressRide(); store.alight();
   assert.equal(store.get().stepIndex, 1);
   assert.equal(store.get().location.id, 'ddp');
 });

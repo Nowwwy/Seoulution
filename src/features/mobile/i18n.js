@@ -1,3 +1,4 @@
+import { guidanceDictionaries } from './guidance-copy.js';
 const ko = {
   placeSearch: "장소를 검색하세요", searchPlaces: "장소 검색", placeResults: "검색 결과", noPlaces: "검색 결과가 없어요. 다른 이름으로 찾아보세요.", routePlanner: "대중교통 길찾기", adjustSheet: "경로 검색 배너 높이 조절", expandSheet: "배너 펼치기", swapPlaces: "출발지와 목적지 바꾸기", originPlaceholder: "출발지를 입력하세요", destinationPlaceholder: "어디로 가시나요?", useCurrentLocation: "현위치를 출발지로", currentLocation: "현재 위치", navigation: "화면 이동", routeExample: "시연 경로",
   menu: '메뉴',
@@ -65,4 +66,4 @@ const zh = {
   errorGeneric: '暂时无法完成请求，请重试。', errorConfig: '此服务尚未连接，请稍后再试。', errorNetwork: '请检查网络连接后重试。', errorImage: '请选择4MB以下的JPG、PNG或WebP照片。', errorDemo: '演示支持明洞至圣水路线。', errorNoPosition: '请获取准确的当前位置后重试。', footer: '一份安心，让首尔之旅继续', photoAlt: '所选标志照片', resultLabel: '方向确认结果', startOver: '重新开始', stepCount: '步骤', noResult: '确认标志后将在此显示结果。', pending: '请确认新的标志。', arriveHint: '请确认到达，完成行程。'
 };
 export const dictionaries = { ko, en, ja, zh };
-export const t = (language, key) => dictionaries[language]?.[key] || ko[key] || key;
+export const t = (language, key) => dictionaries[language]?.[key] || guidanceDictionaries[language]?.[key] || ko[key] || guidanceDictionaries.ko[key] || key;

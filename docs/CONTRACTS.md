@@ -106,3 +106,7 @@ type Route = {
 타임아웃은 서버 18초, 브라우저 25초입니다. 이미지/정밀 위치/인증 값을 서버 로그에 남기지 않습니다. 외부 공급자의 보관·처리 정책은 공급자를 연결할 때 확인해야 합니다. 현재 Node 서버는 해커톤용 단일 서비스 기반이며, 인터넷 운영 시 인증·요청 제한·공급자 비용 한도는 배포 환경에서 추가해야 합니다.
 
 참고: [MDN Geolocation](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation_API), [서울시 제공 지하철 노선도](https://english.seoul.go.kr/wp-content/uploads/2025/09/route-map.pdf).
+
+## 길안내 확장
+
+정차 순서, 양쪽 인접역의 확인 근거, 구간 소요 시간, 버스 정류장 번호와 현재 역 판독 필드는 [길안내 확장 규격](GUIDANCE.md)을 따릅니다. 누락된 정보를 추정해 채우지 않습니다. 버스 구간은 `transport: bus`이며 인접역 목록이 없으면 `expectedNext`를 빈 배열로 둘 수 있습니다.

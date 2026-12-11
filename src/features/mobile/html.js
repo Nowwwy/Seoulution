@@ -1,6 +1,11 @@
 export const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function icon(name, size = 22) {
   const paths = {
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8z"/>',
+    'question-card': '<path d="M4 3h16v14H9l-5 4V3z"/><path d="M8 8h8M8 12h6"/>',
+    'chevron-left': '<path d="m15 5-7 7 7 7"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+
     search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
     'chevron-up': '<path d="m6 15 6-6 6 6"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',

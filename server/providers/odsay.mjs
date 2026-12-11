@@ -180,11 +180,11 @@ export function normalizePath(path, input) {
     if (![1, 2, 3].includes(type)) return null;
     if (type === 3) continue;
     const subway = type === 1;
-    const stations = (Array.isArray(sub.passStopList?.stations) ? sub.passStopList.stations : []).map(s => ({ name: text(s?.stationName), coordinates: point(s?.x, s?.y) })).filter(s => s.name);
+    const stations = (Array.isArray(sub.passStopList?.stations) ? sub.passStopList.stations : []).map(s => ({ name: text(s?.stationNameKor) || text(s?.stationName), coordinates: point(s?.x, s?.y) })).filter(s => s.name);
     const start = point(sub.startX, sub.startY) || stations[0]?.coordinates;
     const end = point(sub.endX, sub.endY) || stations.at(-1)?.coordinates;
-    const startName = text(sub.startName) || stations[0]?.name;
-    const endName = text(sub.endName) || stations.at(-1)?.name;
+    const startName = text(sub.startNameKor) || text(sub.startName) || stations[0]?.name;
+    const endName = text(sub.endNameKor) || text(sub.endName) || stations.at(-1)?.name;
     const next = stations[1]?.name; // 탑승 지점 다음 역(진행 방향). 없으면 방향 확인 근거가 없으므로 안내하지 않는다.
     if (!start || !end || !startName || !endName || !next) return null;
     rides.push({ index, subway, sub, stations, start, end, startName, endName, next, line: lineName(subway, sub.lane) });
@@ -199,9 +199,10 @@ export function normalizePath(path, input) {
       const to = { id: `stop-${index}-to`, name: same(ride.endName), coordinates: ride.end };
       const lineLabel = ride.line || (ride.subway ? '지하철' : '버스');
       steps.push({
-        id: `step-${index}`, kind: 'ride', mode: ride.subway ? 'SUBWAY' : 'BUS', from, to, line: ride.line || undefined,
+        id: `step-${index}`, kind: 'ride', transport:ride.subway?'subway':'bus', mode: ride.subway ? 'SUBWAY' : 'BUS', from, to, line: ride.line || undefined,
         title: ride.subway ? TEXT.subwayTitle(lineLabel, text(sub.way)) : TEXT.busTitle(lineLabel),
         instruction: TEXT.rideInstruction(ride.subway, ride.next, ride.endName, num(sub.stationCount)),
+        orderedStopNames:ride.stations.map(station=>station.name),
         expectedNext: [same(ride.next)],
         oppositeNext: [], // 반대 방향 다음 역은 경로 응답에 없으므로 지어내지 않는다
         geometry: null, geometryStatus: 'UNAVAILABLE',

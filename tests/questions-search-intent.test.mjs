@@ -4,6 +4,7 @@ import {buildQuestion} from '../src/features/mobile/questions.js';
 import {createStore} from '../src/shared/store.js';
 import {demoRoute} from '../server/providers/demo.mjs';
 import {stationQuery,readableAddress} from '../src/shared/search-intent.js';
+import {mergePlaceSuggestions} from '../src/shared/place-query.js';
 import {createPlaceSession,suggestPlaces} from '../src/features/navigation/google.js';
 test('questions target the current ride endpoint and the next transfer line, in all languages',()=>{
  for(const language of ['ko','en','ja','zh']) {
@@ -25,4 +26,17 @@ test('a station prediction named without its suffix cannot replace the district 
  const district=await suggestPlaces('명동','ko',createPlaceSession(),async()=>library);
  assert.deepEqual(district.map(place=>place.placeId),['district']);
  const stations=await suggestPlaces('명동역','ko',createPlaceSession(),async()=>library);assert.equal(stations[0].placeId,'station');
+});
+
+test('bare, suffixed and partial searches keep local options as online results arrive',()=>{
+ const station={id:'rail',kind:'rail',name:{ko:'명동역',en:'Myeongdong Station'}};
+ const stop={id:'bus',kind:'bus',name:{ko:'명동성당 정류장'}};
+ const district={id:'district',kind:'place',name:{ko:'명동'}};
+ const groups=new Map([['local',[station,stop]]]);
+ for(const query of ['명동','명동역','Myeongdong','명']) {
+   assert.deepEqual(mergePlaceSuggestions(query,groups),[station,stop]);
+ }
+ groups.set('google',[district]);
+ groups.set('online',[district]);
+ assert.deepEqual(mergePlaceSuggestions('명동',groups),[station,district,stop]);
 });

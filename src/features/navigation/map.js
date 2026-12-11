@@ -1,3 +1,4 @@
+import { headingCone, rotateCone } from './map-heading.js';
 import { pathsForStep, stepProgressPaths, progressStroke, guidanceMapPlace } from './journey-path.js';
 import { mountGoogleJourney } from './google-journey.js';
 import { hasGeometry, validPoint, localized } from '../../shared/contracts.js';
@@ -67,7 +68,8 @@ function mountTiles(el, state, mode, view, selectedPlace) {
       (!state.route && validPoint(selectedPlace?.coordinates) ? marker(selectedPlace.coordinates,'destination-marker') : '') +
       (onFoot && !state.routePreview && !state.journeyComplete ? labeledPin(activeStep.to,'walkEnd','walk-map-target',false) : '') +
       (progressPlace ? labeledPin(progressPlace,onFoot && !state.journeyComplete?'walkFrom':'progressPin','journey-map-position',true) : '') +
-      (state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates) ? marker(state.gps.position.coordinates,'gps-marker') : '');
+      (state.gps.status==='tracking' && validPoint(state.gps.position?.coordinates) ? `<g transform="translate(${screen(state.gps.position.coordinates).join(' ')})">${headingCone}<circle class="gps-marker" r="8"/></g>` : '');
+    rotateCone(overlays.querySelector('[data-bearing]'),view.heading);
     save();
   };
   const changeZoom = delta => {
@@ -106,5 +108,6 @@ function mountTiles(el, state, mode, view, selectedPlace) {
   const cleanup=()=> { save(); resize.disconnect(); cancelAnimationFrame(frame); el.removeEventListener('click',click); el.removeEventListener('pointerdown',down); el.removeEventListener('pointermove',move); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up); el.removeEventListener('wheel',wheel); };
   cleanup.updateGPS=gps=>{state={...state,gps};if(onFoot)paths[state.stepIndex]=stepProgressPaths(state,state.stepIndex);updateCamera();draw();};
   cleanup.recenter=()=>{camera.resume();updateCamera();draw();};
+  cleanup.updateHeading=()=>rotateCone(overlays.querySelector('[data-bearing]'),view.heading);
   return cleanup;
 }

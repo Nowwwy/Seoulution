@@ -1,3 +1,4 @@
+import { headingCone, rotateCone } from './map-heading.js';
 import { googleAuthFailed, loadGoogleMaps } from './google.js';
 import { pathsForStep, stepProgressPaths, progressStroke, guidanceMapPlace } from './journey-path.js';
 import { hasGeometry, localized } from '../../shared/contracts.js';
@@ -15,6 +16,7 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
   locate.className='map-location map-touch';locate.dataset.action=['tracking','locating','uncertain'].includes(state.gps.status)?'gps-stop':'gps-start';
   locate.setAttribute('aria-label',t(state.language,['tracking','locating','uncertain'].includes(state.gps.status)?'gpsStop':'gpsStart'));locate.innerHTML=icon('locate',23);el.append(locate);
   let active=true, overlays=[], walkLines=[], cleanup,updateFix=null,stopCamera,recenter;
+  let updateBearing=null,bearingListener;
   function fallback() {
     if(!active || cleanup) return;
     view.googleFailed=true;stopCamera?.();cleanup=tiles(state);
@@ -86,22 +88,42 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
     } else if(selected) {
       pin(selected.coordinates,selected.name.ko,'#b94347');
     }
-    let positionMarker=null,accuracyCircle=null;
+    let positionMarker=null,accuracyCircle=null,cone=null;
+    updateBearing=()=>rotateCone(cone,view.heading,map.getHeading());
+    bearingListener=map.addListener('heading_changed',updateBearing);
     updateFix=gps=>{
       updateCamera();
       if(walkIndex>=0) { walkLines.forEach(line=>line.setMap(null));walkLines=[];drawLeg(walkIndex,walkLines); }
       const fix=gps.position,visible=fix && ['tracking','uncertain'].includes(gps.status);
       if(!visible){if(positionMarker)positionMarker.map=null;accuracyCircle?.setMap(null);return;}
       const center=latLng(fix.coordinates);
-      if(!positionMarker){const dot=document.createElement('span');dot.className='navigation-pin';dot.style.backgroundColor='#287be0';positionMarker=new marker.AdvancedMarkerElement({map,position:center,title:t(state.language,'mapCurrent'),content:dot});overlays.push(positionMarker);}
+      if(!positionMarker){
+        const dot=document.createElement('span');
+        dot.innerHTML=`<svg width="46" height="46" viewBox="-23 -23 46 46" aria-hidden="true">${headingCone}<circle r="6" fill="#287be0" stroke="white" stroke-width="2"/></svg>`;
+        cone=dot.querySelector('[data-bearing]');
+        positionMarker=new marker.AdvancedMarkerElement({map,position:center,title:t(state.language,'mapCurrent'),content:dot,anchorLeft:'-50%',anchorTop:'-50%',zIndex:20});
+        overlays.push(positionMarker);
+      }
+      updateBearing();
       positionMarker.map=map;positionMarker.position=center;
       if(!accuracyCircle){accuracyCircle=new maps.Circle({map,fillColor:'#287be0',fillOpacity:.1,strokeWeight:1,clickable:false});overlays.push(accuracyCircle);}
       accuracyCircle.setMap(map);accuracyCircle.setCenter(center);accuracyCircle.setRadius(fix.accuracy);
     };
     updateFix(state.gps);
   })().catch(fallback);
-  const dispose=()=>{active=false;window.removeEventListener('seoulution-maps-auth-error',fallback);stopCamera?.();cleanup?.();for(const o of [...overlays,...walkLines]){if(o.setMap)o.setMap(null);else o.map=null;}};
+  const dispose=()=>{
+    active=false;
+    window.removeEventListener('seoulution-maps-auth-error',fallback);
+    bearingListener?.remove();
+    stopCamera?.();
+    cleanup?.();
+    for(const overlay of [...overlays,...walkLines]) {
+      if(overlay.setMap) overlay.setMap(null);
+      else overlay.map=null;
+    }
+  };
   dispose.updateGPS=gps=>{state={...state,gps};if(cleanup)cleanup.updateGPS?.(gps);else updateFix?.(gps);};
   dispose.recenter=()=>{if(cleanup)cleanup.recenter?.();else recenter?.();};
+  dispose.updateHeading=()=>cleanup?cleanup.updateHeading?.():updateBearing?.();
   return dispose;
 }

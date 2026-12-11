@@ -9,7 +9,7 @@ import { TEXT, walkingGate } from './odsay.mjs';
 const names = text => Object.fromEntries(['ko','en','ja','zh'].map(lang => [lang,text]));
 const xy = coordinate => coordinate && [coordinate.lng,coordinate.lat];
 const place = (id, name, coordinates) => ({id, name:names(name), coordinates});
-const source = value => ({google:'GOOGLE', gps:'GPS', odsay:'ODSAY', osm:'OSM'}[value] ?? 'MANUAL');
+const source = value => ({google:'GOOGLE', gps:'GPS', odsay:'ODSAY', osm:'OSM',seoul:'SEOUL',kakao:'KAKAO'}[value] ?? 'MANUAL');
 
 async function navigationAPI(path, body) {
   const url = new URL(path, process.env.NAVIGATION_URL);
@@ -27,7 +27,7 @@ export async function stationPlaces(query, language) {
   const lookup = async (path, params) => {
     const {places} = await navigationAPI(path + '?' + new URLSearchParams(params));
     return places.map(p => ({...place(p.source.toLowerCase()+':'+p.placeId,p.name,xy(p.coordinate)),
-      address:readableAddress(p.detail), station:path.includes('routes/stations') || Boolean(p.station), source:p.source.toLowerCase()}));
+      address:readableAddress(p.detail), kind:p.kind || (p.station?'rail':'place'), station:path.includes('routes/stations') || Boolean(p.station), source:p.source.toLowerCase()}));
   };
   if (query.trim().length < 2) return [];
   if(!stationQuery(query))return (await lookup('api/places/search',{q:query})).filter(item=>!item.station && !stationQuery(item.name.ko));

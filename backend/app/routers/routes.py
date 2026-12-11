@@ -50,5 +50,6 @@ async def stations(q: str = Query(min_length=2, max_length=100), lang: Literal["
                 label += "역"
             places.append({"name": label, "coordinate": {"lng": pt[0], "lat": pt[1]},
                            "source": "ODSAY", "placeId": str(station.get("stationID", "")),
+                           "kind": "rail" if station.get("laneName") else "bus" if station.get("arsID") else "stop",
                            "detail": station.get("laneName") or station.get("arsID") or station.get("localStationID") or ""})
     return {"places": places}

@@ -1,0 +1,7995 @@
+{
+"source": "data.seoul.go.kr SearchSTNBySubwayLineInfo + subwayStationMaster",
+"stations": [
+{
+"line": "1호선",
+"code": "P148",
+"name": "명학",
+"en": "Myeonghak",
+"ja": "ミョンハク",
+"zh": "鸣鹤",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P150",
+"name": "군포",
+"en": "Gunpo",
+"ja": "クンポ",
+"zh": "军浦",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "151",
+"name": "부개",
+"en": "Bugae",
+"ja": "プゲ",
+"zh": "富开",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "147",
+"name": "소사",
+"en": "Sosa",
+"ja": "ソサ",
+"zh": "素砂",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "142",
+"name": "구일",
+"en": "Guil",
+"ja": "クイル",
+"zh": "九一",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "161",
+"name": "인천",
+"en": "Incheon",
+"ja": "インチョン",
+"zh": "仁川",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "160",
+"name": "동인천",
+"en": "Dongincheon",
+"ja": "トンインチョン",
+"zh": "东仁川",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "158",
+"name": "제물포",
+"en": "Jemulpo",
+"ja": "チェムルポ",
+"zh": "济物浦",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "156",
+"name": "주안",
+"en": "Juan",
+"ja": "チュアン",
+"zh": "朱安",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "154",
+"name": "동암",
+"en": "Dongam",
+"ja": "トンアム",
+"zh": "铜岩",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "153",
+"name": "백운",
+"en": "Baegun",
+"ja": "ペグン",
+"zh": "白云",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "152",
+"name": "부평",
+"en": "Bupyeong",
+"ja": "プピョン",
+"zh": "富平",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "144",
+"name": "오류동",
+"en": "Oryu-dong",
+"ja": "オリュドン",
+"zh": "梧柳洞",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "143",
+"name": "개봉",
+"en": "Gaebong",
+"ja": "ケボン",
+"zh": "开峰",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P169",
+"name": "천안",
+"en": "Cheonan",
+"ja": "チョナン",
+"zh": "天安",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P168",
+"name": "두정",
+"en": "Dujeong",
+"ja": "トゥジョン",
+"zh": "斗井",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P167",
+"name": "직산",
+"en": "Jiksan",
+"ja": "チッサン",
+"zh": "稷山",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P166",
+"name": "성환",
+"en": "Seonghwan",
+"ja": "ソンファン",
+"zh": "成欢",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P161",
+"name": "진위",
+"en": "Jinwi",
+"ja": "チヌィ",
+"zh": "振威",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P155",
+"name": "수원",
+"en": "Suwon",
+"ja": "スウォン",
+"zh": "水原",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P154",
+"name": "화서",
+"en": "Hwaseo",
+"ja": "ファソ",
+"zh": "华西",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "116",
+"name": "창동",
+"en": "Chang-dong",
+"ja": "チャンドン",
+"zh": "仓洞",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "134",
+"name": "남영",
+"en": "Namyeong",
+"ja": "ナミョン",
+"zh": "南营",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "135",
+"name": "용산",
+"en": "Yongsan",
+"ja": "ヨンサン",
+"zh": "龙山",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "136",
+"name": "노량진",
+"en": "Noryangjin",
+"ja": "ノリャンジン",
+"zh": "鹭梁津",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "137",
+"name": "대방",
+"en": "Daebang",
+"ja": "テバン",
+"zh": "大方",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "139",
+"name": "영등포",
+"en": "Yeongdeungpo",
+"ja": "ヨンドゥンポ",
+"zh": "永登浦",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "140",
+"name": "신도림",
+"en": "Sindorim",
+"ja": "シンドリム",
+"zh": "新道林",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P170",
+"name": "봉명",
+"en": "Bongmyeong",
+"ja": "ポンミョン",
+"zh": "凤鸣",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P171",
+"name": "쌍용",
+"en": "Ssangyong",
+"ja": "サンヨン",
+"zh": "双龙",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P172",
+"name": "아산",
+"en": "Asan",
+"ja": "アサン",
+"zh": "牙山",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P173",
+"name": "탕정",
+"en": "Tangjeong",
+"ja": "タンジョン",
+"zh": "汤井",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P174",
+"name": "배방",
+"en": "Baebang",
+"ja": "ペバン",
+"zh": "排芳",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "122",
+"name": "외대앞",
+"en": "Hankuk Univ. of Foreign Studies",
+"ja": "ウェデアプ",
+"zh": "韩国外国语大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "121",
+"name": "신이문",
+"en": "Sinimun",
+"ja": "シニムン",
+"zh": "新里门",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P176",
+"name": "온양온천",
+"en": "Onyang oncheon",
+"ja": "オニャンオンチョン",
+"zh": "温阳温泉",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P177",
+"name": "신창",
+"en": "Sinchang",
+"ja": "シンチャン",
+"zh": "新昌",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "127",
+"name": "동묘앞",
+"en": "Dongmyo",
+"ja": "トンミョアプ",
+"zh": "东庙",
+"lat": 37.573197,
+"lon": 127.01648
+},
+{
+"line": "1호선",
+"code": "124",
+"name": "청량리",
+"en": "Cheongnyangni",
+"ja": "チョンニャンニ",
+"zh": "清凉里",
+"lat": 37.579956,
+"lon": 127.044585
+},
+{
+"line": "1호선",
+"code": "125",
+"name": "제기동",
+"en": "Jegi-dong",
+"ja": "チェギドン",
+"zh": "祭基洞",
+"lat": 37.578103,
+"lon": 127.034893
+},
+{
+"line": "1호선",
+"code": "126",
+"name": "신설동",
+"en": "Sinseol-dong",
+"ja": "シンソルトン",
+"zh": "新设洞",
+"lat": 37.576048,
+"lon": 127.024634
+},
+{
+"line": "1호선",
+"code": "128",
+"name": "동대문",
+"en": "Dongdaemun",
+"ja": "トンデムン",
+"zh": "东大门",
+"lat": 37.571687,
+"lon": 127.01093
+},
+{
+"line": "1호선",
+"code": "129",
+"name": "종로5가",
+"en": "Jongno 5(o)-ga",
+"ja": "チョンノオガ",
+"zh": "钟路五街",
+"lat": 37.570926,
+"lon": 127.001849
+},
+{
+"line": "1호선",
+"code": "130",
+"name": "종로3가",
+"en": "Jongno 3(sam)-ga",
+"ja": "チョンノサムガ",
+"zh": "钟路三街",
+"lat": 37.570406,
+"lon": 126.991847
+},
+{
+"line": "1호선",
+"code": "131",
+"name": "종각",
+"en": "Jonggak",
+"ja": "チョンガク",
+"zh": "钟阁",
+"lat": 37.570161,
+"lon": 126.982923
+},
+{
+"line": "1호선",
+"code": "132",
+"name": "시청",
+"en": "City Hall",
+"ja": "シチョン",
+"zh": "市厅",
+"lat": 37.565715,
+"lon": 126.977088
+},
+{
+"line": "1호선",
+"code": "133",
+"name": "서울역",
+"en": "Seoul Station",
+"ja": "ソウル",
+"zh": "首尔",
+"lat": 37.556228,
+"lon": 126.972135
+},
+{
+"line": "1호선",
+"code": "104",
+"name": "지행",
+"en": "Jihaeng",
+"ja": "チヘン",
+"zh": "纸杏",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "150",
+"name": "송내",
+"en": "Songnae",
+"ja": "ソンネ",
+"zh": "松内",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "148",
+"name": "부천",
+"en": "Bucheon",
+"ja": "プチョン",
+"zh": "富川",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "146",
+"name": "역곡",
+"en": "Yeokgok",
+"ja": "ヨッコク",
+"zh": "驿谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "112",
+"name": "망월사",
+"en": "Mangwolsa",
+"ja": "マンウォルサ",
+"zh": "望月寺",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "120",
+"name": "석계",
+"en": "Seokgye",
+"ja": "ソッケ",
+"zh": "石溪",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "119",
+"name": "광운대",
+"en": "Kwangwoon Univ.",
+"ja": "光云大",
+"zh": "光云大",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "113",
+"name": "도봉산",
+"en": "Dobongsan",
+"ja": "トボンサン",
+"zh": "道峰山",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "118",
+"name": "월계",
+"en": "Wolgye",
+"ja": "ウォルゲ",
+"zh": "月溪",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "114",
+"name": "도봉",
+"en": "Dobong",
+"ja": "トボン",
+"zh": "道峰",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "115",
+"name": "방학",
+"en": "Banghak",
+"ja": "パンハク",
+"zh": "放鹤",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P144-1",
+"name": "광명",
+"en": "Gwangmyeong",
+"ja": "クァンミョン",
+"zh": "光明",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P157-1",
+"name": "서동탄",
+"en": "Seodongtan",
+"ja": "ソドンタン",
+"zh": "西东滩",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P142",
+"name": "가산디지털단지",
+"en": "Gasan Digital Complex",
+"ja": "カサン・デジタルダンジ",
+"zh": "加山数码园区",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P144",
+"name": "금천구청",
+"en": "Geumcheon-Gu Office",
+"ja": "クムチョングチョン",
+"zh": "衿川区厅",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P151",
+"name": "당정",
+"en": "Dangjeong",
+"ja": "タンジョン",
+"zh": "堂井",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "117",
+"name": "녹천",
+"en": "Nokcheon",
+"ja": "ノクチョン",
+"zh": "鹿川",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P145",
+"name": "석수",
+"en": "Seoksu",
+"ja": "ソッス",
+"zh": "石水",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P146",
+"name": "관악",
+"en": "Gwanak",
+"ja": "クァナク",
+"zh": "冠岳",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P165",
+"name": "평택",
+"en": "Pyeongtaek",
+"ja": "ピョンテク",
+"zh": "平泽",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P164",
+"name": "평택지제",
+"en": "PyeongtaekJije",
+"ja": "ピョンテクチジェ",
+"zh": "平泽芝制",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P163",
+"name": "서정리",
+"en": "Seojeong-ri",
+"ja": "ソジョンニ",
+"zh": "西井里",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "141",
+"name": "구로",
+"en": "Guro",
+"ja": "クロ",
+"zh": "九老",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "103",
+"name": "동두천중앙",
+"en": "Dongducheonjungang",
+"ja": "トンドゥチョン・チュンアン",
+"zh": "东豆川中央",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "101",
+"name": "동두천",
+"en": "Dongducheon",
+"ja": "トンドゥチョン",
+"zh": "东豆川",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "100",
+"name": "소요산",
+"en": "Soyosan",
+"ja": "ソヨサン",
+"zh": "逍遥山",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "100-1",
+"name": "청산",
+"en": "Cheongsan",
+"ja": "チョンサン",
+"zh": "青山",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "100-2",
+"name": "전곡",
+"en": "Jeongok",
+"ja": "チョンゴク",
+"zh": "全谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P153",
+"name": "성균관대",
+"en": "Sungkyunkwan Univ.",
+"ja": "ソンギュングァンデ",
+"zh": "成均馆大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P152",
+"name": "의왕",
+"en": "Uiwang",
+"ja": "ウィワン",
+"zh": "儀王",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P162",
+"name": "송탄",
+"en": "Songtan",
+"ja": "ソンタン",
+"zh": "松炭",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P160",
+"name": "오산",
+"en": "Osan",
+"ja": "オサン",
+"zh": "乌山",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P159",
+"name": "오산대",
+"en": "Osan College",
+"ja": "オサンデ",
+"zh": "乌山大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P158",
+"name": "세마",
+"en": "Sema",
+"ja": "セマ",
+"zh": "洗马",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P157",
+"name": "병점",
+"en": "Byeongjeom",
+"ja": "ピョンチョム",
+"zh": "饼店",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P156",
+"name": "세류",
+"en": "Seryu",
+"ja": "セリュ",
+"zh": "细柳",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P143",
+"name": "독산",
+"en": "Doksan",
+"ja": "トッサン",
+"zh": "秃山",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P147",
+"name": "안양",
+"en": "Anyang",
+"ja": "アニヤン",
+"zh": "安养",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "100-3",
+"name": "연천",
+"en": "Yeoncheon",
+"ja": "ヨンチョン",
+"zh": "涟川",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "111",
+"name": "회룡",
+"en": "Hoeryong",
+"ja": "フェリョン",
+"zh": "回龙",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "110",
+"name": "의정부",
+"en": "Uijeongbu",
+"ja": "ウィジョンブ",
+"zh": "议政府",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "109",
+"name": "가능",
+"en": "Ganeung",
+"ja": "カヌン",
+"zh": "佳陵",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "108",
+"name": "녹양",
+"en": "Nogyang",
+"ja": "ノギャン",
+"zh": "绿杨",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "107",
+"name": "양주",
+"en": "Yangju",
+"ja": "ヤンジュ",
+"zh": "杨州",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "106",
+"name": "덕계",
+"en": "Deokgye",
+"ja": "トッケ",
+"zh": "德溪",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "105",
+"name": "덕정",
+"en": "Deokjeong",
+"ja": "トクチョン",
+"zh": "德亭",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "102",
+"name": "보산",
+"en": "Bosan",
+"ja": "ポサン",
+"zh": "保山",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "123",
+"name": "회기",
+"en": "Hoegi",
+"ja": "フェギ",
+"zh": "回基",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "P149",
+"name": "금정",
+"en": "Geumjeong",
+"ja": "クムジョン",
+"zh": "衿井",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "138",
+"name": "신길",
+"en": "Singil",
+"ja": "シンギル",
+"zh": "新吉",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "157",
+"name": "도화",
+"en": "Dohwa",
+"ja": "トファ",
+"zh": "道禾",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "149",
+"name": "중동",
+"en": "Jung-dong",
+"ja": "チュンドン",
+"zh": "中洞",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "145",
+"name": "온수",
+"en": "Onsu",
+"ja": "オンス",
+"zh": "温水",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "159",
+"name": "도원",
+"en": "Dowon",
+"ja": "トウォン",
+"zh": "桃源",
+"lat": null,
+"lon": null
+},
+{
+"line": "1호선",
+"code": "155",
+"name": "간석",
+"en": "Ganseok",
+"ja": "カンソク",
+"zh": "间石",
+"lat": null,
+"lon": null
+},
+{
+"line": "2호선",
+"code": "214",
+"name": "강변",
+"en": "Gangbyeon",
+"ja": "カンビョン",
+"zh": "江边(东首尔客运站)",
+"lat": 37.535095,
+"lon": 127.094681
+},
+{
+"line": "2호선",
+"code": "207",
+"name": "상왕십리",
+"en": "Sangwangsimni",
+"ja": "サンワンシムニ",
+"zh": "上往十里",
+"lat": 37.564354,
+"lon": 127.029354
+},
+{
+"line": "2호선",
+"code": "221",
+"name": "역삼",
+"en": "Yeoksam",
+"ja": "ヨッサム",
+"zh": "驿三",
+"lat": 37.500622,
+"lon": 127.036456
+},
+{
+"line": "2호선",
+"code": "224",
+"name": "서초",
+"en": "Seocho",
+"ja": "ソチョ",
+"zh": "瑞草",
+"lat": 37.491897,
+"lon": 127.007917
+},
+{
+"line": "2호선",
+"code": "211",
+"name": "성수",
+"en": "Seongsu",
+"ja": "ソンス",
+"zh": "圣水",
+"lat": 37.544581,
+"lon": 127.055961
+},
+{
+"line": "2호선",
+"code": "211-3",
+"name": "용두",
+"en": "Yongdu",
+"ja": "ヨンドゥ",
+"zh": "龙头(东大门区厅)",
+"lat": 37.574028,
+"lon": 127.038091
+},
+{
+"line": "2호선",
+"code": "234-3",
+"name": "신정네거리",
+"en": "Sinjeongnegeori",
+"ja": "シンジョンネゴリ",
+"zh": "新亭十字路口",
+"lat": 37.520074,
+"lon": 126.852912
+},
+{
+"line": "2호선",
+"code": "234-2",
+"name": "양천구청",
+"en": "Yangcheon-gu Office",
+"ja": "ヤンチョングチョン",
+"zh": "阳川区厅",
+"lat": 37.512398,
+"lon": 126.865819
+},
+{
+"line": "2호선",
+"code": "234-1",
+"name": "도림천",
+"en": "Dorimcheon",
+"ja": "トリムチョン",
+"zh": "道林川",
+"lat": 37.514287,
+"lon": 126.882768
+},
+{
+"line": "2호선",
+"code": "211-4",
+"name": "신설동",
+"en": "Sinseol-dong",
+"ja": "シンソルトン",
+"zh": "新設洞",
+"lat": 37.574747,
+"lon": 127.024932
+},
+{
+"line": "2호선",
+"code": "211-2",
+"name": "신답",
+"en": "Sindap",
+"ja": "シンダプ",
+"zh": "新踏",
+"lat": 37.57004,
+"lon": 127.046481
+},
+{
+"line": "2호선",
+"code": "211-1",
+"name": "용답",
+"en": "Yongdap",
+"ja": "ヨンダプ",
+"zh": "龙踏",
+"lat": 37.561904,
+"lon": 127.050899
+},
+{
+"line": "2호선",
+"code": "205",
+"name": "동대문역사문화공원",
+"en": "Dongdaemun History  Culture Park",
+"ja": "トンデムンヨクサムンファゴンウォン(DDP)",
+"zh": "东大门历史文化公园(DDP)",
+"lat": 37.565613,
+"lon": 127.009054
+},
+{
+"line": "2호선",
+"code": "202",
+"name": "을지로입구",
+"en": "Euljiro 1(il)-ga",
+"ja": "ウルチロイック",
+"zh": "乙支路入口",
+"lat": 37.566014,
+"lon": 126.982618
+},
+{
+"line": "2호선",
+"code": "223",
+"name": "교대",
+"en": "Seoul Nat`l Univ. of Education",
+"ja": "キョデ",
+"zh": "首尔教育大学",
+"lat": 37.493961,
+"lon": 127.014667
+},
+{
+"line": "2호선",
+"code": "201",
+"name": "시청",
+"en": "City Hall",
+"ja": "シチョン",
+"zh": "市廳",
+"lat": 37.563588,
+"lon": 126.975411
+},
+{
+"line": "2호선",
+"code": "243",
+"name": "충정로",
+"en": "Chungjeongno",
+"ja": "チュンジョンノ",
+"zh": "忠正路(京畿大学)",
+"lat": 37.559704,
+"lon": 126.964378
+},
+{
+"line": "2호선",
+"code": "242",
+"name": "아현",
+"en": "Ahyeon",
+"ja": "アヒョン",
+"zh": "阿岘",
+"lat": 37.557345,
+"lon": 126.956141
+},
+{
+"line": "2호선",
+"code": "241",
+"name": "이대",
+"en": "Ewha Womans Univ.",
+"ja": "イデ",
+"zh": "梨花女子大学",
+"lat": 37.556733,
+"lon": 126.946013
+},
+{
+"line": "2호선",
+"code": "240",
+"name": "신촌",
+"en": "Sinchon",
+"ja": "シンチョン(新村)",
+"zh": "新村",
+"lat": 37.555131,
+"lon": 126.936926
+},
+{
+"line": "2호선",
+"code": "239",
+"name": "홍대입구",
+"en": "Hongik Univ.",
+"ja": "ホンデイック",
+"zh": "弘益大学",
+"lat": 37.55679,
+"lon": 126.923708
+},
+{
+"line": "2호선",
+"code": "208",
+"name": "왕십리",
+"en": "Wangsimni",
+"ja": "ワンシムニ",
+"zh": "往十里",
+"lat": 37.561238,
+"lon": 127.036954
+},
+{
+"line": "2호선",
+"code": "209",
+"name": "한양대",
+"en": "Hanyang Univ.",
+"ja": "ハニャンデ",
+"zh": "汉阳大学",
+"lat": 37.555273,
+"lon": 127.043655
+},
+{
+"line": "2호선",
+"code": "210",
+"name": "뚝섬",
+"en": "Ttukseom",
+"ja": "トゥッソム",
+"zh": "纛岛",
+"lat": 37.547184,
+"lon": 127.047367
+},
+{
+"line": "2호선",
+"code": "230",
+"name": "신림",
+"en": "Sillim",
+"ja": "シンリム",
+"zh": "新林",
+"lat": 37.484201,
+"lon": 126.929715
+},
+{
+"line": "2호선",
+"code": "215",
+"name": "잠실나루",
+"en": "Jamsillaru",
+"ja": "チャムシルナル",
+"zh": "蚕室渡口",
+"lat": 37.520733,
+"lon": 127.10379
+},
+{
+"line": "2호선",
+"code": "206",
+"name": "신당",
+"en": "Sindang",
+"ja": "シンダン",
+"zh": "新堂",
+"lat": 37.56564,
+"lon": 127.019614
+},
+{
+"line": "2호선",
+"code": "238",
+"name": "합정",
+"en": "Hapjeong",
+"ja": "ハプチョン",
+"zh": "合井",
+"lat": 37.549457,
+"lon": 126.913808
+},
+{
+"line": "2호선",
+"code": "237",
+"name": "당산",
+"en": "Dangsan",
+"ja": "タンサン",
+"zh": "堂山",
+"lat": 37.534946,
+"lon": 126.902767
+},
+{
+"line": "2호선",
+"code": "204",
+"name": "을지로4가",
+"en": "Euljiro 4(sa)-ga",
+"ja": "ウルチロサガ",
+"zh": "乙支路四街",
+"lat": 37.566595,
+"lon": 126.997817
+},
+{
+"line": "2호선",
+"code": "216",
+"name": "잠실",
+"en": "Jamsil",
+"ja": "チャムシル",
+"zh": "蚕室(松坡区厅)",
+"lat": 37.513262,
+"lon": 127.100159
+},
+{
+"line": "2호선",
+"code": "217",
+"name": "잠실새내",
+"en": "Jamsilsaenae",
+"ja": "チャムシルセネ",
+"zh": "蚕室新川",
+"lat": 37.511687,
+"lon": 127.086162
+},
+{
+"line": "2호선",
+"code": "222",
+"name": "강남",
+"en": "Gangnam",
+"ja": "カンナム",
+"zh": "江南",
+"lat": 37.49799,
+"lon": 127.027912
+},
+{
+"line": "2호선",
+"code": "234-4",
+"name": "까치산",
+"en": "Kkachisan",
+"ja": "カチサン",
+"zh": "喜鹊山",
+"lat": null,
+"lon": null
+},
+{
+"line": "2호선",
+"code": "236",
+"name": "영등포구청",
+"en": "Yeongdeungpo-gu Office",
+"ja": "ヨンドゥンポグチョン",
+"zh": "永登浦区厅",
+"lat": 37.525706,
+"lon": 126.89661
+},
+{
+"line": "2호선",
+"code": "235",
+"name": "문래",
+"en": "Mullae",
+"ja": "ムンレ",
+"zh": "文來",
+"lat": 37.517933,
+"lon": 126.89476
+},
+{
+"line": "2호선",
+"code": "234",
+"name": "신도림",
+"en": "Sindorim",
+"ja": "シンドリム",
+"zh": "新道林",
+"lat": 37.508961,
+"lon": 126.891084
+},
+{
+"line": "2호선",
+"code": "233",
+"name": "대림",
+"en": "Daerim",
+"ja": "テリム",
+"zh": "大林(九老区厅)",
+"lat": 37.493243,
+"lon": 126.894932
+},
+{
+"line": "2호선",
+"code": "227",
+"name": "낙성대",
+"en": "Nakseongdae",
+"ja": "ナクソンデ",
+"zh": "落星垈",
+"lat": 37.47693,
+"lon": 126.963693
+},
+{
+"line": "2호선",
+"code": "232",
+"name": "구로디지털단지",
+"en": "Guro Digital Complex",
+"ja": "クロ・デジタルダンジ",
+"zh": "九老数码园区",
+"lat": 37.485266,
+"lon": 126.901401
+},
+{
+"line": "2호선",
+"code": "226",
+"name": "사당",
+"en": "Sadang",
+"ja": "サダン",
+"zh": "舍堂",
+"lat": 37.476538,
+"lon": 126.981544
+},
+{
+"line": "2호선",
+"code": "229",
+"name": "봉천",
+"en": "Bongcheon",
+"ja": "ポンチョン",
+"zh": "奉天",
+"lat": 37.482362,
+"lon": 126.941892
+},
+{
+"line": "2호선",
+"code": "228",
+"name": "서울대입구",
+"en": "Seoul Nat`l Univ.",
+"ja": "ソウルデイック",
+"zh": "首尔大学(冠岳区厅)",
+"lat": 37.481247,
+"lon": 126.952739
+},
+{
+"line": "2호선",
+"code": "212",
+"name": "건대입구",
+"en": "Konkuk Univ.",
+"ja": "コンデイック",
+"zh": "建国大学",
+"lat": 37.540373,
+"lon": 127.069191
+},
+{
+"line": "2호선",
+"code": "225",
+"name": "방배",
+"en": "Bangbae",
+"ja": "パンベ",
+"zh": "方背",
+"lat": 37.481426,
+"lon": 126.997596
+},
+{
+"line": "2호선",
+"code": "218",
+"name": "종합운동장",
+"en": "Sports Complex",
+"ja": "チョンハブンドンジャン",
+"zh": "综合运动场",
+"lat": 37.511022,
+"lon": 127.073704
+},
+{
+"line": "2호선",
+"code": "219",
+"name": "삼성",
+"en": "Samseong",
+"ja": "サムソン(三成)",
+"zh": "三成(会展中心)",
+"lat": 37.508844,
+"lon": 127.06316
+},
+{
+"line": "2호선",
+"code": "220",
+"name": "선릉",
+"en": "Seolleung",
+"ja": "ソンルン",
+"zh": "宣陵",
+"lat": 37.504286,
+"lon": 127.048203
+},
+{
+"line": "2호선",
+"code": "203",
+"name": "을지로3가",
+"en": "Euljiro 3(sam)-ga",
+"ja": "ウルチロサムガ",
+"zh": "乙支路三街",
+"lat": 37.566306,
+"lon": 126.991696
+},
+{
+"line": "2호선",
+"code": "231",
+"name": "신대방",
+"en": "Sindaebang",
+"ja": "シンデバン",
+"zh": "新大方",
+"lat": 37.487462,
+"lon": 126.913149
+},
+{
+"line": "2호선",
+"code": "213",
+"name": "구의",
+"en": "Guui",
+"ja": "クイ",
+"zh": "九宜",
+"lat": 37.537077,
+"lon": 127.085916
+},
+{
+"line": "3호선",
+"code": "311",
+"name": "정발산",
+"en": "Jeongbalsan",
+"ja": "鼎鉢山",
+"zh": "鼎鉢山",
+"lat": null,
+"lon": null
+},
+{
+"line": "3호선",
+"code": "315",
+"name": "화정",
+"en": "Hwajeong",
+"ja": "花井",
+"zh": "花井",
+"lat": null,
+"lon": null
+},
+{
+"line": "3호선",
+"code": "345",
+"name": "대치",
+"en": "Daechi",
+"ja": "テチ",
+"zh": "大峙",
+"lat": 37.494612,
+"lon": 127.063642
+},
+{
+"line": "3호선",
+"code": "309",
+"name": "대화",
+"en": "Daehwa",
+"ja": "大化",
+"zh": "大化",
+"lat": null,
+"lon": null
+},
+{
+"line": "3호선",
+"code": "310",
+"name": "주엽",
+"en": "Juyeop",
+"ja": "注葉",
+"zh": "注葉",
+"lat": null,
+"lon": null
+},
+{
+"line": "3호선",
+"code": "350",
+"name": "가락시장",
+"en": "Garak Market",
+"ja": "カラク・シジャン",
+"zh": "可乐市场",
+"lat": 37.492245,
+"lon": 127.117757
+},
+{
+"line": "3호선",
+"code": "337",
+"name": "신사",
+"en": "Sinsa",
+"ja": "シンサ",
+"zh": "新沙",
+"lat": 37.516334,
+"lon": 127.020114
+},
+{
+"line": "3호선",
+"code": "336",
+"name": "압구정",
+"en": "Apgujeong",
+"ja": "アックジョン",
+"zh": "狎鸥亭",
+"lat": 37.527072,
+"lon": 127.028461
+},
+{
+"line": "3호선",
+"code": "318",
+"name": "삼송",
+"en": "Samsong",
+"ja": "三松",
+"zh": "三松",
+"lat": null,
+"lon": null
+},
+{
+"line": "3호선",
+"code": "333",
+"name": "약수",
+"en": "Yaksu",
+"ja": "ヤクス",
+"zh": "药水",
+"lat": 37.554867,
+"lon": 127.010541
+},
+{
+"line": "3호선",
+"code": "334",
+"name": "금호",
+"en": "Geumho",
+"ja": "クムホ",
+"zh": "金湖",
+"lat": 37.548034,
+"lon": 127.015872
+},
+{
+"line": "3호선",
+"code": "339",
+"name": "고속터미널",
+"en": "Express Bus Terminal",
+"ja": "コソクターミナル",
+"zh": "高速巴士客运站",
+"lat": 37.504891,
+"lon": 127.004916
+},
+{
+"line": "3호선",
+"code": "330",
+"name": "을지로3가",
+"en": "Euljiro 3(sam)-ga",
+"ja": "ウルチロサムガ",
+"zh": "乙支路三街",
+"lat": 37.566672,
+"lon": 126.992548
+},
+{
+"line": "3호선",
+"code": "344",
+"name": "도곡",
+"en": "Dogok",
+"ja": "トゴク",
+"zh": "道谷",
+"lat": 37.490922,
+"lon": 127.055452
+},
+{
+"line": "3호선",
+"code": "343",
+"name": "매봉",
+"en": "Maebong",
+"ja": "メボン",
+"zh": "梅峰",
+"lat": 37.486947,
+"lon": 127.046769
+},
+{
+"line": "3호선",
+"code": "342",
+"name": "양재",
+"en": "Yangjae",
+"ja": "ヤンジェ",
+"zh": "良才(瑞草区厅)",
+"lat": 37.484477,
+"lon": 127.033902
+},
+{
+"line": "3호선",
+"code": "329",
+"name": "종로3가",
+"en": "Jongno 3(sam)-ga",
+"ja": "チョンノサムガ",
+"zh": "钟路三街",
+"lat": 37.571605,
+"lon": 126.991791
+},
+{
+"line": "3호선",
+"code": "349",
+"name": "수서",
+"en": "Suseo",
+"ja": "スソ",
+"zh": "水西",
+"lat": 37.487378,
+"lon": 127.101907
+},
+{
+"line": "3호선",
+"code": "348",
+"name": "일원",
+"en": "Irwon",
+"ja": "イルォン",
+"zh": "逸院",
+"lat": 37.483681,
+"lon": 127.08439
+},
+{
+"line": "3호선",
+"code": "316",
+"name": "원당",
+"en": "Wondang",
+"ja": "元堂",
+"zh": "元堂",
+"lat": null,
+"lon": null
+},
+{
+"line": "3호선",
+"code": "347",
+"name": "대청",
+"en": "Daecheong",
+"ja": "テチョン",
+"zh": "大厅",
+"lat": 37.493514,
+"lon": 127.079532
+},
+{
+"line": "3호선",
+"code": "335",
+"name": "옥수",
+"en": "Oksu",
+"ja": "オクス",
+"zh": "玉水",
+"lat": 37.541684,
+"lon": 127.017269
+},
+{
+"line": "3호선",
+"code": "346",
+"name": "학여울",
+"en": "Hangnyeoul",
+"ja": "ハンニョウル",
+"zh": "鹤滩",
+"lat": 37.496663,
+"lon": 127.070594
+},
+{
+"line": "3호선",
+"code": "317",
+"name": "원흥",
+"en": "Wonheung",
+"ja": "ウォンフン",
+"zh": "元興",
+"lat": null,
+"lon": null
+},
+{
+"line": "3호선",
+"code": "341",
+"name": "남부터미널",
+"en": "Nambu Bus Terminal",
+"ja": "ナンブターミナル",
+"zh": "南部客运站",
+"lat": 37.485013,
+"lon": 127.016189
+},
+{
+"line": "3호선",
+"code": "340",
+"name": "교대",
+"en": "Seoul Nat`l Univ. of Education",
+"ja": "キョデ",
+"zh": "首尔教育大学",
+"lat": 37.493025,
+"lon": 127.013786
+},
+{
+"line": "3호선",
+"code": "328",
+"name": "안국",
+"en": "Anguk",
+"ja": "アングク",
+"zh": "安国",
+"lat": 37.576477,
+"lon": 126.985443
+},
+{
+"line": "3호선",
+"code": "326",
+"name": "독립문",
+"en": "Dongnimmun",
+"ja": "トンニンムン",
+"zh": "独立门",
+"lat": 37.574571,
+"lon": 126.957748
+},
+{
+"line": "3호선",
+"code": "325",
+"name": "무악재",
+"en": "Muakjae",
+"ja": "ムアクチェ",
+"zh": "毋岳岭",
+"lat": 37.582299,
+"lon": 126.950291
+},
+{
+"line": "3호선",
+"code": "324",
+"name": "홍제",
+"en": "Hongje",
+"ja": "ホンジェ",
+"zh": "弘济",
+"lat": 37.589066,
+"lon": 126.943736
+},
+{
+"line": "3호선",
+"code": "352",
+"name": "오금",
+"en": "Ogeum",
+"ja": "オグム",
+"zh": "梧琴",
+"lat": 37.502129,
+"lon": 127.128319
+},
+{
+"line": "3호선",
+"code": "321",
+"name": "연신내",
+"en": "Yeonsinnae",
+"ja": "ヨンシンネ",
+"zh": "延新川",
+"lat": 37.619229,
+"lon": 126.921038
+},
+{
+"line": "3호선",
+"code": "320",
+"name": "구파발",
+"en": "Gupabal",
+"ja": "クパバル",
+"zh": "旧把拨",
+"lat": 37.636763,
+"lon": 126.918821
+},
+{
+"line": "3호선",
+"code": "319",
+"name": "지축",
+"en": "Jichuk",
+"ja": "チチュク",
+"zh": "纸杻",
+"lat": 37.648033,
+"lon": 126.913917
+},
+{
+"line": "3호선",
+"code": "332",
+"name": "동대입구",
+"en": "Dongguk Univ.",
+"ja": "トンデイック",
+"zh": "东国大学",
+"lat": 37.559052,
+"lon": 127.005602
+},
+{
+"line": "3호선",
+"code": "331",
+"name": "충무로",
+"en": "Chungmuro",
+"ja": "チュンムロ",
+"zh": "忠武路",
+"lat": 37.56143,
+"lon": 126.994072
+},
+{
+"line": "3호선",
+"code": "338",
+"name": "잠원",
+"en": "Jamwon",
+"ja": "チャムォン",
+"zh": "蚕院",
+"lat": 37.512759,
+"lon": 127.01122
+},
+{
+"line": "3호선",
+"code": "312",
+"name": "마두",
+"en": "Madu",
+"ja": "馬頭",
+"zh": "馬頭",
+"lat": null,
+"lon": null
+},
+{
+"line": "3호선",
+"code": "323",
+"name": "녹번",
+"en": "Nokbeon",
+"ja": "ノッポン",
+"zh": "碌磻",
+"lat": 37.600927,
+"lon": 126.935756
+},
+{
+"line": "3호선",
+"code": "322",
+"name": "불광",
+"en": "Bulgwang",
+"ja": "プルグァン",
+"zh": "佛光",
+"lat": 37.610553,
+"lon": 126.92982
+},
+{
+"line": "3호선",
+"code": "327",
+"name": "경복궁",
+"en": "Gyeongbokgung",
+"ja": "キョンボックン",
+"zh": "景福宫(政府首尔厅舍)",
+"lat": 37.575762,
+"lon": 126.97353
+},
+{
+"line": "3호선",
+"code": "313",
+"name": "백석",
+"en": "Baekseok",
+"ja": "白石",
+"zh": "白石",
+"lat": null,
+"lon": null
+},
+{
+"line": "3호선",
+"code": "314",
+"name": "대곡",
+"en": "Daegok",
+"ja": "大谷",
+"zh": "大谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "3호선",
+"code": "351",
+"name": "경찰병원",
+"en": "National Police Hospital",
+"ja": "キョンチャル・ピョンウォン",
+"zh": "警察医院",
+"lat": 37.495918,
+"lon": 127.12454
+},
+{
+"line": "4호선",
+"code": "425",
+"name": "회현",
+"en": "Hoehyeon",
+"ja": "フェヒョン",
+"zh": "会贤(南大门市场)",
+"lat": 37.558514,
+"lon": 126.978246
+},
+{
+"line": "4호선",
+"code": "456",
+"name": "오이도",
+"en": "Oido",
+"ja": "オイド",
+"zh": "乌耳岛",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "455",
+"name": "정왕",
+"en": "Jeongwang",
+"ja": "チョンワン",
+"zh": "正往",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "433",
+"name": "사당",
+"en": "Sadang",
+"ja": "サダン",
+"zh": "舍堂",
+"lat": 37.476955,
+"lon": 126.981651
+},
+{
+"line": "4호선",
+"code": "434",
+"name": "남태령",
+"en": "Namtaeryeong",
+"ja": "ナムテリョン",
+"zh": "南泰岭",
+"lat": 37.463873,
+"lon": 126.989134
+},
+{
+"line": "4호선",
+"code": "443",
+"name": "금정",
+"en": "Geumjeong",
+"ja": "クムジョン",
+"zh": "衿井",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "442",
+"name": "범계",
+"en": "Beomgye",
+"ja": "ポムゲ",
+"zh": "凡溪",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "441",
+"name": "평촌",
+"en": "Pyeongchon",
+"ja": "ピョンチョン",
+"zh": "坪村",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "440",
+"name": "인덕원",
+"en": "Indeogwon",
+"ja": "インドグォン",
+"zh": "仁德院",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "432",
+"name": "총신대입구",
+"en": "Chongshin Univ.",
+"ja": "チョンシンデイック",
+"zh": "总神大学",
+"lat": 37.486263,
+"lon": 126.981989
+},
+{
+"line": "4호선",
+"code": "431",
+"name": "동작",
+"en": "Dongjak",
+"ja": "トンジャク",
+"zh": "铜雀(显忠院)",
+"lat": 37.502852,
+"lon": 126.980347
+},
+{
+"line": "4호선",
+"code": "430",
+"name": "이촌",
+"en": "Ichon",
+"ja": "イチョン",
+"zh": "二村",
+"lat": 37.522295,
+"lon": 126.974733
+},
+{
+"line": "4호선",
+"code": "429",
+"name": "신용산",
+"en": "Sinyongsan",
+"ja": "シニョンサン",
+"zh": "新龙山",
+"lat": 37.52917,
+"lon": 126.967894
+},
+{
+"line": "4호선",
+"code": "405",
+"name": "진접",
+"en": "Jinjeop",
+"ja": "チンジョプ",
+"zh": "榛接",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "406",
+"name": "오남",
+"en": "Onam",
+"ja": "オナム",
+"zh": "梧南",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "408",
+"name": "별내별가람",
+"en": "Byeollae Byeolgaram",
+"ja": "ピョルネビョルガラム",
+"zh": "別內星江",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "409",
+"name": "불암산",
+"en": "Buramsan",
+"ja": "プラムサン",
+"zh": "佛岩山",
+"lat": 37.670272,
+"lon": 127.079066
+},
+{
+"line": "4호선",
+"code": "435",
+"name": "선바위",
+"en": "Seonbawi",
+"ja": "ソンバウィ",
+"zh": "立岩",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "436",
+"name": "경마공원",
+"en": "Seoul Racecourse Park",
+"ja": "キョンマゴンウォン",
+"zh": "赛马公园",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "437",
+"name": "대공원",
+"en": "Seoul Grand Park",
+"ja": "テゴンウォン",
+"zh": "首尔大公园",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "438",
+"name": "과천",
+"en": "Gwacheon",
+"ja": "クァチョン",
+"zh": "果川",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "450",
+"name": "중앙",
+"en": "Jungang",
+"ja": "チュンアン",
+"zh": "中央",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "449",
+"name": "한대앞",
+"en": "Hanyang Univ. at Ansan",
+"ja": "ハンデアプ",
+"zh": "汉阳大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "448",
+"name": "상록수",
+"en": "Sangnoksu",
+"ja": "サンロッス",
+"zh": "常绿树",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "447",
+"name": "반월",
+"en": "Banwol",
+"ja": "パヌォル",
+"zh": "半月",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "410",
+"name": "상계",
+"en": "Sanggye",
+"ja": "サンゲ",
+"zh": "上溪",
+"lat": 37.660878,
+"lon": 127.073572
+},
+{
+"line": "4호선",
+"code": "446",
+"name": "대야미",
+"en": "Daeyami",
+"ja": "テヤミ",
+"zh": "大夜味",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "439",
+"name": "정부과천청사",
+"en": "Government Complex Gwacheon",
+"ja": "チョンブ・クァチョンチョンサ",
+"zh": "政府果川厅舍",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "444",
+"name": "산본",
+"en": "Sanbon",
+"ja": "サンボン",
+"zh": "山本",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "411",
+"name": "노원",
+"en": "Nowon",
+"ja": "ノウォン",
+"zh": "芦原",
+"lat": 37.65627,
+"lon": 127.063276
+},
+{
+"line": "4호선",
+"code": "412",
+"name": "창동",
+"en": "Chang-dong",
+"ja": "チャンドン",
+"zh": "仓洞",
+"lat": 37.653088,
+"lon": 127.047274
+},
+{
+"line": "4호선",
+"code": "413",
+"name": "쌍문",
+"en": "Ssangmun",
+"ja": "サンムン",
+"zh": "双门",
+"lat": 37.648627,
+"lon": 127.034709
+},
+{
+"line": "4호선",
+"code": "414",
+"name": "수유",
+"en": "Suyu",
+"ja": "スユ",
+"zh": "水逾(江北区厅)",
+"lat": 37.638052,
+"lon": 127.025732
+},
+{
+"line": "4호선",
+"code": "415",
+"name": "미아",
+"en": "Mia",
+"ja": "ミア",
+"zh": "弥阿(首尔网络大学)",
+"lat": 37.62667,
+"lon": 127.025983
+},
+{
+"line": "4호선",
+"code": "416",
+"name": "미아사거리",
+"en": "Miasageori",
+"ja": "ミアサゴリ",
+"zh": "弥阿十字路口",
+"lat": 37.613292,
+"lon": 127.030053
+},
+{
+"line": "4호선",
+"code": "417",
+"name": "길음",
+"en": "Gireum",
+"ja": "キルム",
+"zh": "吉音",
+"lat": 37.603407,
+"lon": 127.025053
+},
+{
+"line": "4호선",
+"code": "454",
+"name": "신길온천",
+"en": "Neunggil",
+"ja": "シンギル・オンチョン",
+"zh": "新吉温泉",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "445",
+"name": "수리산",
+"en": "Surisan",
+"ja": "スリサン",
+"zh": "修理山",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "453",
+"name": "안산",
+"en": "Ansan",
+"ja": "アンサン",
+"zh": "安山",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "452",
+"name": "초지",
+"en": "Choji",
+"ja": "チョジ",
+"zh": "草芝",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "451",
+"name": "고잔",
+"en": "Gojan",
+"ja": "コジャン",
+"zh": "古栈",
+"lat": null,
+"lon": null
+},
+{
+"line": "4호선",
+"code": "428",
+"name": "삼각지",
+"en": "Samgakji",
+"ja": "サムガクチ",
+"zh": "三角地",
+"lat": 37.534075,
+"lon": 126.9726
+},
+{
+"line": "4호선",
+"code": "418",
+"name": "성신여대입구",
+"en": "Sungshin Women`s Univ.",
+"ja": "ソンシンヨデイック",
+"zh": "诚信女子大学(敦岩)",
+"lat": 37.592612,
+"lon": 127.016441
+},
+{
+"line": "4호선",
+"code": "419",
+"name": "한성대입구",
+"en": "Hansung Univ.",
+"ja": "ハンソンデイック",
+"zh": "汉城大学",
+"lat": 37.588458,
+"lon": 127.006221
+},
+{
+"line": "4호선",
+"code": "420",
+"name": "혜화",
+"en": "Hyehwa",
+"ja": "ヘファ",
+"zh": "惠化",
+"lat": 37.582336,
+"lon": 127.001844
+},
+{
+"line": "4호선",
+"code": "421",
+"name": "동대문",
+"en": "Dongdaemun",
+"ja": "トンデムン",
+"zh": "东大门",
+"lat": 37.57093,
+"lon": 127.009287
+},
+{
+"line": "4호선",
+"code": "422",
+"name": "동대문역사문화공원",
+"en": "Dongdaemun History  Culture Park",
+"ja": "トンデムンヨクサムンファゴンウォン",
+"zh": "东大门历史文化公园",
+"lat": 37.565133,
+"lon": 127.007885
+},
+{
+"line": "4호선",
+"code": "423",
+"name": "충무로",
+"en": "Chungmuro",
+"ja": "チュンムロ",
+"zh": "忠武路",
+"lat": 37.561207,
+"lon": 126.99408
+},
+{
+"line": "4호선",
+"code": "424",
+"name": "명동",
+"en": "Myeong-dong",
+"ja": "ミョンドン",
+"zh": "明洞",
+"lat": 37.560989,
+"lon": 126.986325
+},
+{
+"line": "4호선",
+"code": "426",
+"name": "서울역",
+"en": "Seoul Station",
+"ja": "ソウルヨク",
+"zh": "首尔站",
+"lat": 37.55281,
+"lon": 126.972556
+},
+{
+"line": "4호선",
+"code": "427",
+"name": "숙대입구",
+"en": "Sookmyung Women`s Univ.",
+"ja": "スクテイック",
+"zh": "淑明女子大学(葛月)",
+"lat": 37.54456,
+"lon": 126.972106
+},
+{
+"line": "5호선",
+"code": "P550",
+"name": "올림픽공원",
+"en": "Olympic Park",
+"ja": "オリンピックゴンウォン",
+"zh": "奥林匹克公园",
+"lat": 37.516201,
+"lon": 127.130923
+},
+{
+"line": "5호선",
+"code": "511",
+"name": "개화산",
+"en": "Gaehwasan",
+"ja": "ケファサン",
+"zh": "开花山",
+"lat": 37.572399,
+"lon": 126.806171
+},
+{
+"line": "5호선",
+"code": "P549",
+"name": "둔촌동",
+"en": "Dunchon-dong",
+"ja": "トゥンチョンドン",
+"zh": "遁村洞",
+"lat": 37.527788,
+"lon": 127.136248
+},
+{
+"line": "5호선",
+"code": "544",
+"name": "군자",
+"en": "Gunja",
+"ja": "クンジャ",
+"zh": "君子",
+"lat": 37.557088,
+"lon": 127.079577
+},
+{
+"line": "5호선",
+"code": "545",
+"name": "아차산",
+"en": "Achasan",
+"ja": "アチャサン",
+"zh": "峨嵯山",
+"lat": 37.551691,
+"lon": 127.089761
+},
+{
+"line": "5호선",
+"code": "522",
+"name": "양평",
+"en": "Yangpyeong",
+"ja": "ヤンピョン",
+"zh": "杨坪",
+"lat": 37.525569,
+"lon": 126.886129
+},
+{
+"line": "5호선",
+"code": "521",
+"name": "오목교",
+"en": "Omokgyo",
+"ja": "オモッキョ",
+"zh": "梧木桥",
+"lat": 37.524496,
+"lon": 126.875181
+},
+{
+"line": "5호선",
+"code": "520",
+"name": "목동",
+"en": "Mok-dong",
+"ja": "モクトン",
+"zh": "木洞",
+"lat": 37.526065,
+"lon": 126.864931
+},
+{
+"line": "5호선",
+"code": "540",
+"name": "왕십리",
+"en": "Wangsimni",
+"ja": "ワンシムニ",
+"zh": "往十里",
+"lat": 37.56184,
+"lon": 127.037059
+},
+{
+"line": "5호선",
+"code": "P554",
+"name": "거여",
+"en": "Geoyeo",
+"ja": "コヨ",
+"zh": "巨余",
+"lat": 37.493105,
+"lon": 127.14415
+},
+{
+"line": "5호선",
+"code": "512",
+"name": "김포공항",
+"en": "Gimpo Intl. Airport",
+"ja": "キンポゴンハン",
+"zh": "金浦机场",
+"lat": 37.562384,
+"lon": 126.801292
+},
+{
+"line": "5호선",
+"code": "513",
+"name": "송정",
+"en": "Songjeong",
+"ja": "ソンジョン",
+"zh": "松亭",
+"lat": 37.561184,
+"lon": 126.811973
+},
+{
+"line": "5호선",
+"code": "550",
+"name": "굽은다리",
+"en": "Gubeundari",
+"ja": "クブンダリ",
+"zh": "曲桥",
+"lat": 37.545477,
+"lon": 127.142853
+},
+{
+"line": "5호선",
+"code": "551",
+"name": "명일",
+"en": "Myeongil",
+"ja": "ミョンイル",
+"zh": "明逸",
+"lat": 37.55137,
+"lon": 127.143999
+},
+{
+"line": "5호선",
+"code": "552",
+"name": "고덕",
+"en": "Godeok",
+"ja": "コドク",
+"zh": "高德",
+"lat": 37.555004,
+"lon": 127.154151
+},
+{
+"line": "5호선",
+"code": "549",
+"name": "길동",
+"en": "Gil-dong",
+"ja": "キルトン",
+"zh": "吉洞",
+"lat": 37.537801,
+"lon": 127.140004
+},
+{
+"line": "5호선",
+"code": "547",
+"name": "천호",
+"en": "Cheonho",
+"ja": "チョンホ",
+"zh": "千戶",
+"lat": 37.53864,
+"lon": 127.123308
+},
+{
+"line": "5호선",
+"code": "542",
+"name": "답십리",
+"en": "Dapsimni",
+"ja": "タプシムニ",
+"zh": "踏十里",
+"lat": 37.566747,
+"lon": 127.052704
+},
+{
+"line": "5호선",
+"code": "546",
+"name": "광나루",
+"en": "Gwangnaru",
+"ja": "クァンナル",
+"zh": "广渡口",
+"lat": 37.545303,
+"lon": 127.10357
+},
+{
+"line": "5호선",
+"code": "553",
+"name": "상일동",
+"en": "Sangil-dong",
+"ja": "サンイルトン",
+"zh": "上一洞",
+"lat": 37.556712,
+"lon": 127.166417
+},
+{
+"line": "5호선",
+"code": "541",
+"name": "마장",
+"en": "Majang",
+"ja": "マジャン",
+"zh": "马场",
+"lat": 37.5661,
+"lon": 127.042973
+},
+{
+"line": "5호선",
+"code": "538",
+"name": "신금호",
+"en": "Singeumho",
+"ja": "シングムホ",
+"zh": "新金湖",
+"lat": 37.554548,
+"lon": 127.020331
+},
+{
+"line": "5호선",
+"code": "P555",
+"name": "마천",
+"en": "Macheon",
+"ja": "マチョン",
+"zh": "马川",
+"lat": 37.49499,
+"lon": 127.152781
+},
+{
+"line": "5호선",
+"code": "554",
+"name": "강일",
+"en": "Gangil",
+"ja": "カンイル",
+"zh": "江一",
+"lat": 37.55749,
+"lon": 127.17593
+},
+{
+"line": "5호선",
+"code": "558",
+"name": "하남검단산",
+"en": "Hanam Geomdansan",
+"ja": "ハナムゴムダンサン",
+"zh": "河南黔丹山",
+"lat": 37.53972,
+"lon": 127.22345
+},
+{
+"line": "5호선",
+"code": "514",
+"name": "마곡",
+"en": "Magok",
+"ja": "マゴク",
+"zh": "麻谷",
+"lat": 37.560183,
+"lon": 126.825448
+},
+{
+"line": "5호선",
+"code": "515",
+"name": "발산",
+"en": "Balsan",
+"ja": "パルサン",
+"zh": "钵山",
+"lat": 37.558598,
+"lon": 126.837668
+},
+{
+"line": "5호선",
+"code": "516",
+"name": "우장산",
+"en": "Ujangsan",
+"ja": "ウジャンサン",
+"zh": "雨装山",
+"lat": 37.548768,
+"lon": 126.836318
+},
+{
+"line": "5호선",
+"code": "518",
+"name": "까치산",
+"en": "Kkachisan",
+"ja": "カチサン",
+"zh": "喜鹊山",
+"lat": 37.531768,
+"lon": 126.846683
+},
+{
+"line": "5호선",
+"code": "519",
+"name": "신정",
+"en": "Sinjeong",
+"ja": "シンジョン",
+"zh": "新亭",
+"lat": 37.524997,
+"lon": 126.856191
+},
+{
+"line": "5호선",
+"code": "525",
+"name": "신길",
+"en": "Singil",
+"ja": "シンギル",
+"zh": "新吉",
+"lat": 37.517623,
+"lon": 126.914839
+},
+{
+"line": "5호선",
+"code": "535",
+"name": "을지로4가",
+"en": "Euljiro 4(sa)-ga",
+"ja": "ウルチロサガ",
+"zh": "乙支路四街",
+"lat": 37.567352,
+"lon": 126.998032
+},
+{
+"line": "5호선",
+"code": "537",
+"name": "청구",
+"en": "Cheonggu",
+"ja": "チョング",
+"zh": "青丘",
+"lat": 37.560276,
+"lon": 127.013639
+},
+{
+"line": "5호선",
+"code": "536",
+"name": "동대문역사문화공원",
+"en": "Dongdaemun History  Culture Park",
+"ja": "トンデムンヨクサムンファゴンウォン",
+"zh": "东大门历史文化公园",
+"lat": 37.564665,
+"lon": 127.005353
+},
+{
+"line": "5호선",
+"code": "533",
+"name": "광화문",
+"en": "Gwanghwamun",
+"ja": "クァンファムン",
+"zh": "光化门",
+"lat": 37.571525,
+"lon": 126.97717
+},
+{
+"line": "5호선",
+"code": "532",
+"name": "서대문",
+"en": "Seodaemun",
+"ja": "ソデムン",
+"zh": "西大门",
+"lat": 37.565773,
+"lon": 126.966641
+},
+{
+"line": "5호선",
+"code": "531",
+"name": "충정로",
+"en": "Chungjeongno",
+"ja": "チュンジョンノ",
+"zh": "忠正路",
+"lat": 37.560236,
+"lon": 126.9629
+},
+{
+"line": "5호선",
+"code": "530",
+"name": "애오개",
+"en": "Aeogae",
+"ja": "エオゲ",
+"zh": "儿岭",
+"lat": 37.553736,
+"lon": 126.95682
+},
+{
+"line": "5호선",
+"code": "529",
+"name": "공덕",
+"en": "Gongdeok",
+"ja": "コンドク",
+"zh": "孔德",
+"lat": 37.544431,
+"lon": 126.951372
+},
+{
+"line": "5호선",
+"code": "548",
+"name": "강동",
+"en": "Gangdong",
+"ja": "カンドン",
+"zh": "江东",
+"lat": 37.535804,
+"lon": 127.132481
+},
+{
+"line": "5호선",
+"code": "534",
+"name": "종로3가",
+"en": "Jongno 3(sam)-ga",
+"ja": "チョンノサムガ",
+"zh": "钟路三街",
+"lat": 37.57254,
+"lon": 126.990305
+},
+{
+"line": "5호선",
+"code": "528",
+"name": "마포",
+"en": "Mapo",
+"ja": "マポ",
+"zh": "麻浦",
+"lat": 37.539574,
+"lon": 126.945932
+},
+{
+"line": "5호선",
+"code": "526",
+"name": "여의도",
+"en": "Yeouido",
+"ja": "ヨイド",
+"zh": "汝矣岛",
+"lat": 37.521747,
+"lon": 126.924357
+},
+{
+"line": "5호선",
+"code": "524",
+"name": "영등포시장",
+"en": "Yeongdeungpo Market",
+"ja": "ヨンドゥンポシジャン",
+"zh": "永登浦市场",
+"lat": 37.522669,
+"lon": 126.905139
+},
+{
+"line": "5호선",
+"code": "523",
+"name": "영등포구청",
+"en": "Yeongdeungpo-gu Office",
+"ja": "ヨンドゥンポグチョン",
+"zh": "永登浦区厅",
+"lat": 37.5242,
+"lon": 126.89503
+},
+{
+"line": "5호선",
+"code": "510",
+"name": "방화",
+"en": "Banghwa",
+"ja": "パンファ",
+"zh": "傍花",
+"lat": 37.577446,
+"lon": 126.812741
+},
+{
+"line": "5호선",
+"code": "543",
+"name": "장한평",
+"en": "Janghanpyeong",
+"ja": "チャンハンピョン",
+"zh": "长汉坪",
+"lat": 37.56144,
+"lon": 127.064623
+},
+{
+"line": "5호선",
+"code": "517",
+"name": "화곡",
+"en": "Hwagok",
+"ja": "ファゴク",
+"zh": "禾谷",
+"lat": 37.541513,
+"lon": 126.840461
+},
+{
+"line": "5호선",
+"code": "539",
+"name": "행당",
+"en": "Haengdang",
+"ja": "ヘンダン",
+"zh": "杏堂",
+"lat": 37.557322,
+"lon": 127.029476
+},
+{
+"line": "5호선",
+"code": "P553",
+"name": "개롱",
+"en": "Gaerong",
+"ja": "ケロン",
+"zh": "开笼",
+"lat": 37.498079,
+"lon": 127.13482
+},
+{
+"line": "5호선",
+"code": "P552",
+"name": "오금",
+"en": "Ogeum",
+"ja": "オグム",
+"zh": "梧琴",
+"lat": 37.502057,
+"lon": 127.127938
+},
+{
+"line": "5호선",
+"code": "527",
+"name": "여의나루",
+"en": "Yeouinaru",
+"ja": "ヨイナル",
+"zh": "汝矣渡口",
+"lat": 37.527098,
+"lon": 126.932901
+},
+{
+"line": "5호선",
+"code": "557",
+"name": "하남시청",
+"en": "Hanam City Hall",
+"ja": "ハナムシチョン",
+"zh": "河南市厅",
+"lat": 37.54205,
+"lon": 127.20612
+},
+{
+"line": "5호선",
+"code": "556",
+"name": "하남풍산",
+"en": "Hanam Pungsan",
+"ja": "ハナンプンサン",
+"zh": "河南丰山",
+"lat": 37.552034,
+"lon": 127.203864
+},
+{
+"line": "5호선",
+"code": "555",
+"name": "미사",
+"en": "Misa",
+"ja": "ミサ",
+"zh": "渼沙",
+"lat": 37.560927,
+"lon": 127.193877
+},
+{
+"line": "5호선",
+"code": "P551",
+"name": "방이",
+"en": "Bangi",
+"ja": "パンイ",
+"zh": "芳荑",
+"lat": 37.508857,
+"lon": 127.126133
+},
+{
+"line": "6호선",
+"code": "619",
+"name": "월드컵경기장",
+"en": "World Cup Stadium",
+"ja": "ワールドカップ・キョンギジャン",
+"zh": "世界杯体育场",
+"lat": 37.569532,
+"lon": 126.899298
+},
+{
+"line": "6호선",
+"code": "610",
+"name": "응암",
+"en": "Eungam",
+"ja": "ウンアム",
+"zh": "鹰岩",
+"lat": 37.598605,
+"lon": 126.915577
+},
+{
+"line": "6호선",
+"code": "622",
+"name": "합정",
+"en": "Hapjeong",
+"ja": "ハプチョン",
+"zh": "合井",
+"lat": 37.549209,
+"lon": 126.913366
+},
+{
+"line": "6호선",
+"code": "612",
+"name": "불광",
+"en": "Bulgwang",
+"ja": "プルグァン",
+"zh": "佛光",
+"lat": 37.610873,
+"lon": 126.92939
+},
+{
+"line": "6호선",
+"code": "613",
+"name": "독바위",
+"en": "Dokbawi",
+"ja": "トッパウィ",
+"zh": "瓮岩",
+"lat": 37.618456,
+"lon": 126.933031
+},
+{
+"line": "6호선",
+"code": "616",
+"name": "새절",
+"en": "Saejeol",
+"ja": "セジョル",
+"zh": "赛折",
+"lat": 37.591148,
+"lon": 126.913629
+},
+{
+"line": "6호선",
+"code": "617",
+"name": "증산",
+"en": "Jeungsan",
+"ja": "チュンサン",
+"zh": "缯山",
+"lat": 37.583876,
+"lon": 126.909645
+},
+{
+"line": "6호선",
+"code": "618",
+"name": "디지털미디어시티",
+"en": "Digital Media City",
+"ja": "デジタルメディアシティ",
+"zh": "数码媒体城",
+"lat": 37.576108,
+"lon": 126.901391
+},
+{
+"line": "6호선",
+"code": "621",
+"name": "망원",
+"en": "Mangwon",
+"ja": "マンウォン",
+"zh": "望远",
+"lat": 37.556094,
+"lon": 126.910052
+},
+{
+"line": "6호선",
+"code": "623",
+"name": "상수",
+"en": "Sangsu",
+"ja": "サンス",
+"zh": "上水",
+"lat": 37.547716,
+"lon": 126.922852
+},
+{
+"line": "6호선",
+"code": "624",
+"name": "광흥창",
+"en": "Gwangheungchang",
+"ja": "クァンフンチャン",
+"zh": "广兴仓",
+"lat": 37.547456,
+"lon": 126.931993
+},
+{
+"line": "6호선",
+"code": "627",
+"name": "효창공원앞",
+"en": "Hyochang park",
+"ja": "ヒョチャンゴンウォンアプ",
+"zh": "孝昌公园",
+"lat": 37.539233,
+"lon": 126.961384
+},
+{
+"line": "6호선",
+"code": "628",
+"name": "삼각지",
+"en": "Samgakji",
+"ja": "サムガクチ",
+"zh": "三角地",
+"lat": 37.535534,
+"lon": 126.974032
+},
+{
+"line": "6호선",
+"code": "629",
+"name": "녹사평",
+"en": "Noksapyeong",
+"ja": "ノッサピョン",
+"zh": "绿莎坪",
+"lat": 37.534675,
+"lon": 126.986695
+},
+{
+"line": "6호선",
+"code": "630",
+"name": "이태원",
+"en": "Itaewon",
+"ja": "イテウォン",
+"zh": "梨泰院",
+"lat": 37.534488,
+"lon": 126.994302
+},
+{
+"line": "6호선",
+"code": "631",
+"name": "한강진",
+"en": "Hangangjin",
+"ja": "ハンガンジン",
+"zh": "汉江镇",
+"lat": 37.539631,
+"lon": 127.001725
+},
+{
+"line": "6호선",
+"code": "632",
+"name": "버티고개",
+"en": "Beotigogae",
+"ja": "ポティゴゲ",
+"zh": "波堤岭",
+"lat": 37.548013,
+"lon": 127.007055
+},
+{
+"line": "6호선",
+"code": "644",
+"name": "석계",
+"en": "Seokgye",
+"ja": "ソッケ",
+"zh": "石溪",
+"lat": 37.614872,
+"lon": 127.065595
+},
+{
+"line": "6호선",
+"code": "645",
+"name": "태릉입구",
+"en": "Taereung",
+"ja": "テルンイック",
+"zh": "泰陵",
+"lat": 37.617338,
+"lon": 127.074735
+},
+{
+"line": "6호선",
+"code": "648",
+"name": "신내",
+"en": "Sinnae",
+"ja": "シンネ",
+"zh": "新內",
+"lat": 37.613174,
+"lon": 127.102231
+},
+{
+"line": "6호선",
+"code": "640",
+"name": "고려대",
+"en": "Korea Univ.",
+"ja": "コリョデ",
+"zh": "高丽大学",
+"lat": 37.590508,
+"lon": 127.036296
+},
+{
+"line": "6호선",
+"code": "641",
+"name": "월곡",
+"en": "Wolgok",
+"ja": "ウォルゴク",
+"zh": "月谷",
+"lat": 37.601948,
+"lon": 127.041518
+},
+{
+"line": "6호선",
+"code": "646",
+"name": "화랑대",
+"en": "Hwarangdae",
+"ja": "ファランデ",
+"zh": "花郞台",
+"lat": 37.620064,
+"lon": 127.084689
+},
+{
+"line": "6호선",
+"code": "647",
+"name": "봉화산",
+"en": "Bonghwasan",
+"ja": "ポンファサン",
+"zh": "烽火山",
+"lat": 37.617283,
+"lon": 127.091401
+},
+{
+"line": "6호선",
+"code": "614",
+"name": "연신내",
+"en": "Yeonsinnae",
+"ja": "ヨンシンネ",
+"zh": "延新川",
+"lat": 37.618636,
+"lon": 126.920625
+},
+{
+"line": "6호선",
+"code": "615",
+"name": "구산",
+"en": "Gusan",
+"ja": "クサン",
+"zh": "龟山",
+"lat": 37.611377,
+"lon": 126.91727
+},
+{
+"line": "6호선",
+"code": "633",
+"name": "약수",
+"en": "Yaksu",
+"ja": "ヤッス",
+"zh": "药水",
+"lat": 37.554263,
+"lon": 127.010358
+},
+{
+"line": "6호선",
+"code": "634",
+"name": "청구",
+"en": "Cheonggu",
+"ja": "チョング",
+"zh": "青丘",
+"lat": 37.560608,
+"lon": 127.013986
+},
+{
+"line": "6호선",
+"code": "635",
+"name": "신당",
+"en": "Sindang",
+"ja": "シンダン",
+"zh": "新堂",
+"lat": 37.566154,
+"lon": 127.016146
+},
+{
+"line": "6호선",
+"code": "636",
+"name": "동묘앞",
+"en": "Dongmyo",
+"ja": "トンミョアプ",
+"zh": "东庙",
+"lat": 37.572279,
+"lon": 127.015653
+},
+{
+"line": "6호선",
+"code": "637",
+"name": "창신",
+"en": "Changsin",
+"ja": "チャンシン",
+"zh": "昌信",
+"lat": 37.579661,
+"lon": 127.015241
+},
+{
+"line": "6호선",
+"code": "638",
+"name": "보문",
+"en": "Bomun",
+"ja": "ポムン",
+"zh": "普门",
+"lat": 37.585274,
+"lon": 127.019351
+},
+{
+"line": "6호선",
+"code": "639",
+"name": "안암",
+"en": "Anam",
+"ja": "アナム",
+"zh": "安岩",
+"lat": 37.586272,
+"lon": 127.029005
+},
+{
+"line": "6호선",
+"code": "642",
+"name": "상월곡",
+"en": "Sangwolgok",
+"ja": "サンウォルゴク",
+"zh": "上月谷",
+"lat": 37.606377,
+"lon": 127.048491
+},
+{
+"line": "6호선",
+"code": "643",
+"name": "돌곶이",
+"en": "Dolgoji",
+"ja": "トルゴジ",
+"zh": "石串",
+"lat": 37.610537,
+"lon": 127.056431
+},
+{
+"line": "6호선",
+"code": "620",
+"name": "마포구청",
+"en": "Mapo-gu Office",
+"ja": "マポグチョン",
+"zh": "麻浦区厅",
+"lat": 37.563515,
+"lon": 126.903343
+},
+{
+"line": "6호선",
+"code": "625",
+"name": "대흥",
+"en": "Daeheung",
+"ja": "テフン",
+"zh": "大兴",
+"lat": 37.547771,
+"lon": 126.942069
+},
+{
+"line": "6호선",
+"code": "626",
+"name": "공덕",
+"en": "Gongdeok",
+"ja": "コンドク",
+"zh": "孔德",
+"lat": 37.543555,
+"lon": 126.951678
+},
+{
+"line": "6호선",
+"code": "611",
+"name": "역촌",
+"en": "Yeokchon",
+"ja": "ヨクチョン",
+"zh": "驿村",
+"lat": 37.606021,
+"lon": 126.922744
+},
+{
+"line": "7호선",
+"code": "710",
+"name": "도봉산",
+"en": "Dobongsan",
+"ja": "トボンサン",
+"zh": "道峰山",
+"lat": 37.689241,
+"lon": 127.046509
+},
+{
+"line": "7호선",
+"code": "721",
+"name": "면목",
+"en": "Myeonmok",
+"ja": "ミョンモク",
+"zh": "面牧",
+"lat": 37.588579,
+"lon": 127.087503
+},
+{
+"line": "7호선",
+"code": "722",
+"name": "사가정",
+"en": "Sagajeong",
+"ja": "サガジョン",
+"zh": "四佳亭",
+"lat": 37.580894,
+"lon": 127.088478
+},
+{
+"line": "7호선",
+"code": "723",
+"name": "용마산",
+"en": "Yongmasan",
+"ja": "ヨンマサン",
+"zh": "龙马山",
+"lat": 37.573647,
+"lon": 127.086727
+},
+{
+"line": "7호선",
+"code": "724",
+"name": "중곡",
+"en": "Junggok",
+"ja": "チュンゴク",
+"zh": "中谷",
+"lat": 37.565923,
+"lon": 127.08432
+},
+{
+"line": "7호선",
+"code": "726",
+"name": "어린이대공원",
+"en": "Children's Grand Park",
+"ja": "オリニ・テゴンウォン",
+"zh": "儿童大公园",
+"lat": 37.548014,
+"lon": 127.074658
+},
+{
+"line": "7호선",
+"code": "752",
+"name": "부천종합운동장",
+"en": "Bucheon Stadium",
+"ja": "プチョンジョンハブンドンジャン",
+"zh": "富川综合运动场",
+"lat": 37.50538,
+"lon": 126.797337
+},
+{
+"line": "7호선",
+"code": "740",
+"name": "장승배기",
+"en": "Jangseungbaegi",
+"ja": "チャンスンベギ",
+"zh": "长丞拜基",
+"lat": 37.504898,
+"lon": 126.93915
+},
+{
+"line": "7호선",
+"code": "733",
+"name": "반포",
+"en": "Banpo",
+"ja": "パンポ",
+"zh": "盘浦",
+"lat": 37.508178,
+"lon": 127.011727
+},
+{
+"line": "7호선",
+"code": "745",
+"name": "남구로",
+"en": "Namguro",
+"ja": "ナムグロ",
+"zh": "南九老",
+"lat": 37.486056,
+"lon": 126.887249
+},
+{
+"line": "7호선",
+"code": "709",
+"name": "장암",
+"en": "Jangam",
+"ja": "チャンアム",
+"zh": "长岩",
+"lat": 37.700109,
+"lon": 127.053196
+},
+{
+"line": "7호선",
+"code": "739",
+"name": "상도",
+"en": "Sangdo",
+"ja": "サンド",
+"zh": "上道",
+"lat": 37.502834,
+"lon": 126.94791
+},
+{
+"line": "7호선",
+"code": "738",
+"name": "숭실대입구",
+"en": "Soongsil Univ.",
+"ja": "スンシルデイック",
+"zh": "崇实大学(赛毗岭)",
+"lat": 37.496029,
+"lon": 126.953822
+},
+{
+"line": "7호선",
+"code": "720",
+"name": "상봉",
+"en": "Sangbong",
+"ja": "サンボン",
+"zh": "上凤(市外巴士客运站)",
+"lat": 37.595577,
+"lon": 127.085716
+},
+{
+"line": "7호선",
+"code": "719",
+"name": "중화",
+"en": "Junghwa",
+"ja": "チュンファ",
+"zh": "中和",
+"lat": 37.602545,
+"lon": 127.079264
+},
+{
+"line": "7호선",
+"code": "718",
+"name": "먹골",
+"en": "Meokgol",
+"ja": "モッコル",
+"zh": "墨谷",
+"lat": 37.610637,
+"lon": 127.077725
+},
+{
+"line": "7호선",
+"code": "717",
+"name": "태릉입구",
+"en": "Taereung",
+"ja": "テルンイック",
+"zh": "泰陵",
+"lat": 37.618294,
+"lon": 127.075397
+},
+{
+"line": "7호선",
+"code": "716",
+"name": "공릉",
+"en": "Gongneung",
+"ja": "コンヌン",
+"zh": "孔陵",
+"lat": 37.625742,
+"lon": 127.072896
+},
+{
+"line": "7호선",
+"code": "715",
+"name": "하계",
+"en": "Hagye",
+"ja": "ハゲ",
+"zh": "下溪",
+"lat": 37.636352,
+"lon": 127.06799
+},
+{
+"line": "7호선",
+"code": "712",
+"name": "마들",
+"en": "Madeul",
+"ja": "マドゥル",
+"zh": "马得",
+"lat": 37.66494,
+"lon": 127.057675
+},
+{
+"line": "7호선",
+"code": "759",
+"name": "부평구청",
+"en": "Bupyeong-gu Office",
+"ja": "プピョングチョン",
+"zh": "富平区厅",
+"lat": 37.507394,
+"lon": 126.721599
+},
+{
+"line": "7호선",
+"code": "750",
+"name": "온수",
+"en": "Onsu",
+"ja": "オンス",
+"zh": "温水",
+"lat": 37.492092,
+"lon": 126.823023
+},
+{
+"line": "7호선",
+"code": "725",
+"name": "군자",
+"en": "Gunja",
+"ja": "クンジャ",
+"zh": "君子",
+"lat": 37.556897,
+"lon": 127.079338
+},
+{
+"line": "7호선",
+"code": "747",
+"name": "철산",
+"en": "Cheolsan",
+"ja": "チョルサン",
+"zh": "铁山",
+"lat": 37.47605,
+"lon": 126.867911
+},
+{
+"line": "7호선",
+"code": "746",
+"name": "가산디지털단지",
+"en": "Gasan Digital Complex",
+"ja": "カサン・デジタルダンジ",
+"zh": "加山数码园区",
+"lat": 37.480338,
+"lon": 126.882656
+},
+{
+"line": "7호선",
+"code": "711",
+"name": "수락산",
+"en": "Suraksan",
+"ja": "スラッサン",
+"zh": "水落山",
+"lat": 37.67785,
+"lon": 127.055315
+},
+{
+"line": "7호선",
+"code": "734",
+"name": "고속터미널",
+"en": "Express Bus Terminal",
+"ja": "コソクターミナル",
+"zh": "高速巴士客运站",
+"lat": 37.503367,
+"lon": 127.005068
+},
+{
+"line": "7호선",
+"code": "735",
+"name": "내방",
+"en": "Naebang",
+"ja": "ネバン",
+"zh": "內方",
+"lat": 37.487618,
+"lon": 126.993513
+},
+{
+"line": "7호선",
+"code": "736",
+"name": "이수",
+"en": "Isu",
+"ja": "イス",
+"zh": "梨水",
+"lat": 37.485196,
+"lon": 126.981605
+},
+{
+"line": "7호선",
+"code": "741",
+"name": "신대방삼거리",
+"en": "Sindaebangsamgeori",
+"ja": "シンデバンサムゴリ",
+"zh": "新大方丁字路口",
+"lat": 37.499701,
+"lon": 126.928276
+},
+{
+"line": "7호선",
+"code": "749",
+"name": "천왕",
+"en": "Cheonwang",
+"ja": "チョヌァン",
+"zh": "天旺",
+"lat": 37.486637,
+"lon": 126.838713
+},
+{
+"line": "7호선",
+"code": "748",
+"name": "광명사거리",
+"en": "Gwangmyeongsageori",
+"ja": "クァンミョンサゴリ",
+"zh": "光明十字路口",
+"lat": 37.479252,
+"lon": 126.854876
+},
+{
+"line": "7호선",
+"code": "737",
+"name": "남성",
+"en": "Namseong",
+"ja": "ナムソン",
+"zh": "南城",
+"lat": 37.484596,
+"lon": 126.971251
+},
+{
+"line": "7호선",
+"code": "742",
+"name": "보라매",
+"en": "Boramae",
+"ja": "ポラメ",
+"zh": "波拉美",
+"lat": 37.499872,
+"lon": 126.920428
+},
+{
+"line": "7호선",
+"code": "754",
+"name": "신중동",
+"en": "Sinjung-dong",
+"ja": "シンジュンドン",
+"zh": "新中洞",
+"lat": 37.503048,
+"lon": 126.77596
+},
+{
+"line": "7호선",
+"code": "714",
+"name": "중계",
+"en": "Junggye",
+"ja": "チュンゲ",
+"zh": "中溪",
+"lat": 37.644583,
+"lon": 127.064303
+},
+{
+"line": "7호선",
+"code": "713",
+"name": "노원",
+"en": "Nowon",
+"ja": "ノウォン",
+"zh": "芦原",
+"lat": 37.654836,
+"lon": 127.060462
+},
+{
+"line": "7호선",
+"code": "732",
+"name": "논현",
+"en": "Nonhyeon",
+"ja": "ノンヒョン",
+"zh": "论岘",
+"lat": 37.511093,
+"lon": 127.021415
+},
+{
+"line": "7호선",
+"code": "731",
+"name": "학동",
+"en": "Hak-dong",
+"ja": "ハクトン",
+"zh": "鹤洞",
+"lat": 37.514229,
+"lon": 127.031656
+},
+{
+"line": "7호선",
+"code": "730",
+"name": "강남구청",
+"en": "Gangnam-gu Office",
+"ja": "カンナムグチョン",
+"zh": "江南区厅",
+"lat": 37.517179,
+"lon": 127.041255
+},
+{
+"line": "7호선",
+"code": "729",
+"name": "청담",
+"en": "Cheongdam",
+"ja": "チョンダム",
+"zh": "清潭",
+"lat": 37.519365,
+"lon": 127.05335
+},
+{
+"line": "7호선",
+"code": "728",
+"name": "자양",
+"en": "Jayang",
+"ja": "チャヤン",
+"zh": "紫阳",
+"lat": null,
+"lon": null
+},
+{
+"line": "7호선",
+"code": "727",
+"name": "건대입구",
+"en": "Konkuk Univ.",
+"ja": "コンデイック",
+"zh": "建国大学",
+"lat": 37.540786,
+"lon": 127.071011
+},
+{
+"line": "7호선",
+"code": "743",
+"name": "신풍",
+"en": "Sinpung",
+"ja": "シンプン",
+"zh": "新丰",
+"lat": 37.50008,
+"lon": 126.90993
+},
+{
+"line": "7호선",
+"code": "744",
+"name": "대림",
+"en": "Daerim",
+"ja": "テリム",
+"zh": "大林",
+"lat": 37.493013,
+"lon": 126.897075
+},
+{
+"line": "7호선",
+"code": "761",
+"name": "석남",
+"en": "Seongnam",
+"ja": "石南",
+"zh": "石南",
+"lat": 37.5062285,
+"lon": 126.6762813
+},
+{
+"line": "7호선",
+"code": "760",
+"name": "산곡",
+"en": "Sangok",
+"ja": "サンゴク",
+"zh": "山谷",
+"lat": 37.5086,
+"lon": 126.7035277
+},
+{
+"line": "7호선",
+"code": "758",
+"name": "굴포천",
+"en": "Gulpocheon",
+"ja": "クルポチョン",
+"zh": "掘浦川",
+"lat": 37.506997,
+"lon": 126.73128
+},
+{
+"line": "7호선",
+"code": "757",
+"name": "삼산체육관",
+"en": "Samsan Gymnasium",
+"ja": "サムサン・チェユックァン",
+"zh": "三山体育馆",
+"lat": 37.506411,
+"lon": 126.742153
+},
+{
+"line": "7호선",
+"code": "756",
+"name": "상동",
+"en": "Sang-dong",
+"ja": "サンドン",
+"zh": "上洞",
+"lat": 37.505781,
+"lon": 126.753083
+},
+{
+"line": "7호선",
+"code": "751",
+"name": "까치울",
+"en": "Kkachiul",
+"ja": "カチウル",
+"zh": "喜鹊屋",
+"lat": 37.506207,
+"lon": 126.810939
+},
+{
+"line": "7호선",
+"code": "755",
+"name": "부천시청",
+"en": "Bucheon City Hall",
+"ja": "プチョンシチョン",
+"zh": "富川市厅",
+"lat": 37.504631,
+"lon": 126.763538
+},
+{
+"line": "7호선",
+"code": "753",
+"name": "춘의",
+"en": "Chunui",
+"ja": "チュニ",
+"zh": "春衣",
+"lat": 37.503663,
+"lon": 126.787036
+},
+{
+"line": "8호선",
+"code": "820",
+"name": "복정",
+"en": "Bokjeong",
+"ja": "ポクチョン",
+"zh": "福井",
+"lat": 37.471052,
+"lon": 127.126732
+},
+{
+"line": "8호선",
+"code": "821",
+"name": "남위례",
+"en": "Namwirye",
+"ja": "ナムィレ",
+"zh": "南慰礼",
+"lat": 37.4624,
+"lon": 127.13977
+},
+{
+"line": "8호선",
+"code": "818",
+"name": "문정",
+"en": "Munjeong",
+"ja": "ムンジョン",
+"zh": "文井",
+"lat": 37.485855,
+"lon": 127.1225
+},
+{
+"line": "8호선",
+"code": "816",
+"name": "송파",
+"en": "Songpa",
+"ja": "ソンパ",
+"zh": "松坡",
+"lat": 37.499703,
+"lon": 127.112183
+},
+{
+"line": "8호선",
+"code": "808",
+"name": "장자호수공원",
+"en": "Jangja Lake Park",
+"ja": "チャンジャホスゴンウォン",
+"zh": "长者湖水公园",
+"lat": null,
+"lon": null
+},
+{
+"line": "8호선",
+"code": "817",
+"name": "가락시장",
+"en": "Garak Market",
+"ja": "カラク・シジャン",
+"zh": "可乐市场",
+"lat": 37.492888,
+"lon": 127.118398
+},
+{
+"line": "8호선",
+"code": "819",
+"name": "장지",
+"en": "Jangji",
+"ja": "チャンジ",
+"zh": "长旨",
+"lat": 37.478703,
+"lon": 127.126191
+},
+{
+"line": "8호선",
+"code": "806",
+"name": "동구릉",
+"en": "Donggureung",
+"ja": "トングルン",
+"zh": "东九陵",
+"lat": null,
+"lon": null
+},
+{
+"line": "8호선",
+"code": "807",
+"name": "구리",
+"en": "Guri",
+"ja": "クリ",
+"zh": "九里",
+"lat": null,
+"lon": null
+},
+{
+"line": "8호선",
+"code": "805",
+"name": "다산",
+"en": "Dasan",
+"ja": "タサン",
+"zh": "茶山",
+"lat": null,
+"lon": null
+},
+{
+"line": "8호선",
+"code": "804",
+"name": "별내",
+"en": "Byeollae",
+"ja": "ピョルネ",
+"zh": "別內",
+"lat": null,
+"lon": null
+},
+{
+"line": "8호선",
+"code": "814",
+"name": "잠실",
+"en": "Jamsil",
+"ja": "チャムシル",
+"zh": "蚕室",
+"lat": 37.514692,
+"lon": 127.104338
+},
+{
+"line": "8호선",
+"code": "813",
+"name": "몽촌토성",
+"en": "Mongchontoseong",
+"ja": "モンチョントソン",
+"zh": "梦村土城",
+"lat": 37.517409,
+"lon": 127.112359
+},
+{
+"line": "8호선",
+"code": "812",
+"name": "강동구청",
+"en": "Gangdong-gu Office",
+"ja": "カンドングチョン",
+"zh": "江东区厅",
+"lat": 37.530341,
+"lon": 127.120508
+},
+{
+"line": "8호선",
+"code": "811",
+"name": "천호",
+"en": "Cheonho",
+"ja": "チョンホ",
+"zh": "千戶",
+"lat": 37.538113,
+"lon": 127.123254
+},
+{
+"line": "8호선",
+"code": "810",
+"name": "암사",
+"en": "Amsa",
+"ja": "アムサ",
+"zh": "岩寺",
+"lat": 37.55021,
+"lon": 127.127562
+},
+{
+"line": "8호선",
+"code": "809",
+"name": "암사역사공원",
+"en": "Amsa History Park",
+"ja": "アムサヨクサゴンウォン",
+"zh": "岩寺历史公园",
+"lat": 37.55695,
+"lon": 127.13702
+},
+{
+"line": "8호선",
+"code": "827",
+"name": "모란",
+"en": "Moran",
+"ja": "モラン",
+"zh": "牡丹",
+"lat": 37.433824,
+"lon": 127.129837
+},
+{
+"line": "8호선",
+"code": "826",
+"name": "수진",
+"en": "Sujin",
+"ja": "スジン",
+"zh": "寿进",
+"lat": 37.437428,
+"lon": 127.140722
+},
+{
+"line": "8호선",
+"code": "825",
+"name": "신흥",
+"en": "Sinheung",
+"ja": "シンフン",
+"zh": "新兴",
+"lat": 37.440918,
+"lon": 127.147564
+},
+{
+"line": "8호선",
+"code": "824",
+"name": "단대오거리",
+"en": "Dandaeogeori",
+"ja": "タンデオゴリ",
+"zh": "丹垈五岔路口",
+"lat": 37.44521,
+"lon": 127.156866
+},
+{
+"line": "8호선",
+"code": "823",
+"name": "남한산성입구",
+"en": "Namhansanseong",
+"ja": "ナムハンサンソンイック",
+"zh": "南汉山城",
+"lat": 37.451535,
+"lon": 127.159816
+},
+{
+"line": "8호선",
+"code": "822",
+"name": "산성",
+"en": "Sanseong",
+"ja": "サンソン",
+"zh": "山城",
+"lat": 37.457122,
+"lon": 127.149908
+},
+{
+"line": "8호선",
+"code": "815",
+"name": "석촌",
+"en": "Seokchon",
+"ja": "ソクチョン",
+"zh": "石村",
+"lat": 37.505557,
+"lon": 127.106832
+},
+{
+"line": "9호선",
+"code": "909",
+"name": "등촌",
+"en": "Deungchon",
+"ja": "トゥンチョン",
+"zh": "登村",
+"lat": 37.550632,
+"lon": 126.865689
+},
+{
+"line": "9호선",
+"code": "930",
+"name": "종합운동장",
+"en": "Sports Complex",
+"ja": "チョンハブンドンジャン",
+"zh": "综合运动场",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "929",
+"name": "봉은사",
+"en": "Bongeunsa",
+"ja": "ポンウンサ",
+"zh": "奉恩寺",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "928",
+"name": "삼성중앙",
+"en": "Samseong Jungang",
+"ja": "サムソン・チュンアン",
+"zh": "三成中央",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "924",
+"name": "사평",
+"en": "Sapyeong",
+"ja": "サピョン",
+"zh": "砂平",
+"lat": 37.504206,
+"lon": 127.015259
+},
+{
+"line": "9호선",
+"code": "923",
+"name": "고속터미널",
+"en": "Express Bus Terminal",
+"ja": "コソクターミナル",
+"zh": "高速巴士客运站",
+"lat": 37.50598,
+"lon": 127.004403
+},
+{
+"line": "9호선",
+"code": "922",
+"name": "신반포",
+"en": "Sinbanpo",
+"ja": "シンバンポ",
+"zh": "新盘浦",
+"lat": 37.503415,
+"lon": 126.995925
+},
+{
+"line": "9호선",
+"code": "921",
+"name": "구반포",
+"en": "Gubanpo",
+"ja": "クバンポ",
+"zh": "旧盘浦",
+"lat": 37.501364,
+"lon": 126.987332
+},
+{
+"line": "9호선",
+"code": "918",
+"name": "노들",
+"en": "Nodeul",
+"ja": "ノドゥル",
+"zh": "鹭得",
+"lat": 37.512887,
+"lon": 126.953222
+},
+{
+"line": "9호선",
+"code": "919",
+"name": "흑석",
+"en": "Heukseok",
+"ja": "フッソク",
+"zh": "黑石",
+"lat": 37.50877,
+"lon": 126.963708
+},
+{
+"line": "9호선",
+"code": "920",
+"name": "동작",
+"en": "Dongjak",
+"ja": "トンジャク",
+"zh": "铜雀",
+"lat": 37.502878,
+"lon": 126.978153
+},
+{
+"line": "9호선",
+"code": "933",
+"name": "석촌",
+"en": "Seokchon(Hansol Hospital)",
+"ja": "ソクチョン",
+"zh": "石村",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "934",
+"name": "송파나루",
+"en": "Songpanaru",
+"ja": "ソンパナル",
+"zh": "松坡渡口",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "935",
+"name": "한성백제",
+"en": "Hanseong Baekje",
+"ja": "ハンソンベクチェ",
+"zh": "汉城百济",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "925",
+"name": "신논현",
+"en": "Sinnonhyeon",
+"ja": "シンノンヒョン",
+"zh": "新论岘",
+"lat": 37.504598,
+"lon": 127.02506
+},
+{
+"line": "9호선",
+"code": "926",
+"name": "언주",
+"en": "Eonju",
+"ja": "オンジュ",
+"zh": "彦州",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "927",
+"name": "선정릉",
+"en": "Seonjeongneung",
+"ja": "ソンジョンヌン",
+"zh": "宣靖陵",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "916",
+"name": "샛강",
+"en": "Saetgang",
+"ja": "セッカン",
+"zh": "赛江",
+"lat": 37.517274,
+"lon": 126.928422
+},
+{
+"line": "9호선",
+"code": "936",
+"name": "올림픽공원",
+"en": "Olympic Park",
+"ja": "オリンピックゴンウォン",
+"zh": "奥林匹克公园",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "917",
+"name": "노량진",
+"en": "Noryangjin",
+"ja": "ノリャンジン",
+"zh": "鹭梁津",
+"lat": 37.513534,
+"lon": 126.941005
+},
+{
+"line": "9호선",
+"code": "901",
+"name": "개화",
+"en": "Gaehwa",
+"ja": "ケファ",
+"zh": "開化",
+"lat": 37.578608,
+"lon": 126.798153
+},
+{
+"line": "9호선",
+"code": "902",
+"name": "김포공항",
+"en": "Gimpo Intl. Airport",
+"ja": "キンポゴンハン",
+"zh": "金浦机场",
+"lat": 37.561916,
+"lon": 126.802152
+},
+{
+"line": "9호선",
+"code": "903",
+"name": "공항시장",
+"en": "Airport Market",
+"ja": "コンハンシジャン",
+"zh": "空港市场",
+"lat": 37.563726,
+"lon": 126.810678
+},
+{
+"line": "9호선",
+"code": "904",
+"name": "신방화",
+"en": "Sinbanghwa",
+"ja": "シンバンファ",
+"zh": "新傍花",
+"lat": 37.567532,
+"lon": 126.816601
+},
+{
+"line": "9호선",
+"code": "912",
+"name": "선유도",
+"en": "Seonyudo",
+"ja": "ソニュド",
+"zh": "仙游岛",
+"lat": 37.53802,
+"lon": 126.893525
+},
+{
+"line": "9호선",
+"code": "913",
+"name": "당산",
+"en": "Dangsan",
+"ja": "タンサン",
+"zh": "堂山",
+"lat": 37.533406,
+"lon": 126.902809
+},
+{
+"line": "9호선",
+"code": "938",
+"name": "중앙보훈병원",
+"en": "VHS Medical Center",
+"ja": "チュンアンボフンビョンウォン",
+"zh": "中央报勋医院",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "937",
+"name": "둔촌오륜",
+"en": "Dunchon Oryun",
+"ja": "トゥンチョノリュン",
+"zh": "遁村五轮",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "932",
+"name": "석촌고분",
+"en": "Seokchon Gobun",
+"ja": "ソクチョンコブン",
+"zh": "石村古坟",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "911",
+"name": "신목동",
+"en": "Sinmokdong",
+"ja": "シンモクトン",
+"zh": "新木洞",
+"lat": 37.544277,
+"lon": 126.88308
+},
+{
+"line": "9호선",
+"code": "910",
+"name": "염창",
+"en": "Yeomchang",
+"ja": "ヨムチャン",
+"zh": "盐仓",
+"lat": 37.546936,
+"lon": 126.874916
+},
+{
+"line": "9호선",
+"code": "931",
+"name": "삼전",
+"en": "Samjeon",
+"ja": "サムジョン",
+"zh": "三田",
+"lat": null,
+"lon": null
+},
+{
+"line": "9호선",
+"code": "908",
+"name": "증미",
+"en": "Jeungmi",
+"ja": "チュンミ",
+"zh": "曾米",
+"lat": 37.557402,
+"lon": 126.861939
+},
+{
+"line": "9호선",
+"code": "907",
+"name": "가양",
+"en": "Gayang",
+"ja": "カヤン",
+"zh": "加阳",
+"lat": 37.561391,
+"lon": 126.854456
+},
+{
+"line": "9호선",
+"code": "906",
+"name": "양천향교",
+"en": "Yangcheon Hyanggyo",
+"ja": "ヤンチョンヒャンギョ",
+"zh": "阳川乡校",
+"lat": 37.568381,
+"lon": 126.841333
+},
+{
+"line": "9호선",
+"code": "905",
+"name": "마곡나루",
+"en": "Magongnaru",
+"ja": "マゴンナル",
+"zh": "麻谷渡口",
+"lat": 37.566778,
+"lon": 126.82731
+},
+{
+"line": "9호선",
+"code": "915",
+"name": "여의도",
+"en": "Yeouido",
+"ja": "ヨイド",
+"zh": "汝矣岛",
+"lat": 37.52176,
+"lon": 126.92403
+},
+{
+"line": "9호선",
+"code": "914",
+"name": "국회의사당",
+"en": "National Assembly",
+"ja": "ククェウィサダン",
+"zh": "国会议事堂",
+"lat": 37.528105,
+"lon": 126.917874
+},
+{
+"line": "GTX-A",
+"code": "X106",
+"name": "서울",
+"en": "Seoul",
+"ja": "ソウル",
+"zh": "首尔",
+"lat": null,
+"lon": null
+},
+{
+"line": "GTX-A",
+"code": "X110",
+"name": "구성",
+"en": "Guseong",
+"ja": "クソン",
+"zh": "駒城",
+"lat": null,
+"lon": null
+},
+{
+"line": "GTX-A",
+"code": "X105",
+"name": "연신내",
+"en": "Yeonsinnae",
+"ja": "ヨンシンネ",
+"zh": "延新川",
+"lat": null,
+"lon": null
+},
+{
+"line": "GTX-A",
+"code": "X102",
+"name": "킨텍스",
+"en": "Kintex",
+"ja": "キンテックス",
+"zh": "韩国国际会展中心",
+"lat": null,
+"lon": null
+},
+{
+"line": "GTX-A",
+"code": "X103",
+"name": "대곡",
+"en": "Daegok",
+"ja": "テゴク",
+"zh": "大谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "GTX-A",
+"code": "X111",
+"name": "동탄",
+"en": "Dongtan",
+"ja": "トンタン",
+"zh": "東灘",
+"lat": null,
+"lon": null
+},
+{
+"line": "GTX-A",
+"code": "X108",
+"name": "수서",
+"en": "Suseo",
+"ja": "スソ",
+"zh": "水西",
+"lat": null,
+"lon": null
+},
+{
+"line": "GTX-A",
+"code": "X109",
+"name": "성남",
+"en": "Seongnam",
+"ja": "ソンナム",
+"zh": "城南",
+"lat": null,
+"lon": null
+},
+{
+"line": "GTX-A",
+"code": "X101",
+"name": "운정중앙",
+"en": "Unjeongjungang",
+"ja": "ウンジョンジュンアン",
+"zh": "雲井中央",
+"lat": null,
+"lon": null
+},
+{
+"line": "경강선",
+"code": "K415",
+"name": "곤지암",
+"en": "Gonjiam",
+"ja": "コンジアム",
+"zh": "昆池岩",
+"lat": 37.351315,
+"lon": 127.34674
+},
+{
+"line": "경강선",
+"code": "K413",
+"name": "경기광주",
+"en": "GyeonggiGwangju",
+"ja": "キョンギクァンジュ",
+"zh": "京畿廣州",
+"lat": 37.399907,
+"lon": 127.25263
+},
+{
+"line": "경강선",
+"code": "K420",
+"name": "여주",
+"en": "Yeoju",
+"ja": "ヨジュ",
+"zh": "驪州",
+"lat": 37.282308,
+"lon": 127.628816
+},
+{
+"line": "경강선",
+"code": "K410",
+"name": "성남",
+"en": "Seongnam",
+"ja": "ソンナム",
+"zh": "城南",
+"lat": 37.39468,
+"lon": 127.11945
+},
+{
+"line": "경강선",
+"code": "K416",
+"name": "신둔도예촌",
+"en": "Sindundoyechon",
+"ja": "シンドゥンドイェチョン",
+"zh": "新屯陶藝村",
+"lat": 37.317185,
+"lon": 127.40476
+},
+{
+"line": "경강선",
+"code": "K414",
+"name": "초월",
+"en": "Chowol",
+"ja": "チョウォル",
+"zh": "草月",
+"lat": 37.374419,
+"lon": 127.299
+},
+{
+"line": "경강선",
+"code": "K409",
+"name": "판교",
+"en": "Pangyo",
+"ja": "パンギョ",
+"zh": "板橋",
+"lat": 37.394761,
+"lon": 127.111217
+},
+{
+"line": "경강선",
+"code": "K411",
+"name": "이매",
+"en": "Imae",
+"ja": "イメ",
+"zh": "二梅",
+"lat": 37.394655,
+"lon": 127.127819
+},
+{
+"line": "경강선",
+"code": "K419",
+"name": "세종대왕릉",
+"en": "Sejongdaewangneung",
+"ja": "セジョンデワンヌン",
+"zh": "世宗大王陵",
+"lat": 37.295309,
+"lon": 127.570938
+},
+{
+"line": "경강선",
+"code": "K418",
+"name": "부발",
+"en": "Bubal",
+"ja": "プバル",
+"zh": "夫鉢",
+"lat": 37.260192,
+"lon": 127.490277
+},
+{
+"line": "경강선",
+"code": "K412",
+"name": "삼동",
+"en": "Samdong",
+"ja": "サムドン",
+"zh": "三洞",
+"lat": 37.409522,
+"lon": 127.20336
+},
+{
+"line": "경강선",
+"code": "K417",
+"name": "이천",
+"en": "Icheon",
+"ja": "セジョンデワンヌン",
+"zh": "利川",
+"lat": 37.265579,
+"lon": 127.44226
+},
+{
+"line": "경의선",
+"code": "K135",
+"name": "양평",
+"en": "Yangpyeong",
+"ja": "ヤンピョン",
+"zh": "杨平",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K314",
+"name": "홍대입구",
+"en": "Hongik Univ.",
+"ja": "ホンデイック",
+"zh": "弘益大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K136",
+"name": "원덕",
+"en": "Wondeok",
+"ja": "ウォンドク",
+"zh": "元德",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K117",
+"name": "청량리",
+"en": "Cheongnyangni",
+"ja": "チョンニャンニ",
+"zh": "清凉里",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K113",
+"name": "한남",
+"en": "Hannam",
+"ja": "ハンナム",
+"zh": "汉南",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K114",
+"name": "옥수",
+"en": "Oksu",
+"ja": "オッス",
+"zh": "玉水",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K110",
+"name": "용산",
+"en": "Yongsan",
+"ja": "ヨンサン",
+"zh": "龙山",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K137",
+"name": "용문",
+"en": "Yongmun",
+"ja": "ヨンムン",
+"zh": "龙门",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K138",
+"name": "지평",
+"en": "Jipyeong",
+"ja": "チピョン",
+"zh": "砥平",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K121",
+"name": "망우",
+"en": "Mangu",
+"ja": "マンウ",
+"zh": "忘忧",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K120",
+"name": "상봉",
+"en": "Sangbong",
+"ja": "サンボン",
+"zh": "上凤",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K119",
+"name": "중랑",
+"en": "Jungnang",
+"ja": "チュンナン",
+"zh": "中浪",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K315",
+"name": "가좌",
+"en": "Gajwa",
+"ja": "カジュア",
+"zh": "加佐",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K316",
+"name": "디지털미디어시티",
+"en": "Digital Media City",
+"ja": "デジタルメディアシティ",
+"zh": "数码媒体城",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K317",
+"name": "수색",
+"en": "Susaek",
+"ja": "スセク",
+"zh": "水色",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K318",
+"name": "한국항공대",
+"en": "Korea Aerospace Univ.",
+"ja": "ハングクハンゴンデ",
+"zh": "韩国航空大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K319",
+"name": "강매",
+"en": "Gangmae",
+"ja": "カンメ",
+"zh": "江梅",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K320",
+"name": "행신",
+"en": "Haengsin",
+"ja": "ヘンシン",
+"zh": "幸信",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K325",
+"name": "풍산",
+"en": "Pungsan",
+"ja": "プンサン",
+"zh": "枫山",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K326",
+"name": "일산",
+"en": "Ilsan",
+"ja": "イルサン",
+"zh": "一山",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K327",
+"name": "탄현",
+"en": "Tanhyeon",
+"ja": "タンヒョン",
+"zh": "炭岘",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K328",
+"name": "야당",
+"en": "Yadang",
+"ja": "ヤダン",
+"zh": "野塘",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K329",
+"name": "운정",
+"en": "Unjeong",
+"ja": "ウンジョン",
+"zh": "云井",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K330",
+"name": "금릉",
+"en": "Geumneung",
+"ja": "クムヌン",
+"zh": "金陵",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K331",
+"name": "금촌",
+"en": "Geumchon",
+"ja": "クムチョン",
+"zh": "金村",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K334",
+"name": "파주",
+"en": "Paju",
+"ja": "パジュ",
+"zh": "坡州",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K335",
+"name": "문산",
+"en": "Munsan",
+"ja": "ムンサン",
+"zh": "汶山",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K337",
+"name": "임진강",
+"en": "Imjingang",
+"ja": "イムジンガン",
+"zh": "臨津江",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K336",
+"name": "운천",
+"en": "Uncheon",
+"ja": "ウンチョン",
+"zh": "云泉",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K123",
+"name": "구리",
+"en": "Guri",
+"ja": "クリ",
+"zh": "九里",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K122",
+"name": "양원",
+"en": "Yangwon",
+"ja": "ヤンウォン",
+"zh": "养源",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K321",
+"name": "능곡",
+"en": "Neunggok",
+"ja": "ヌンゴク",
+"zh": "陵谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K333",
+"name": "월롱",
+"en": "Wollong",
+"ja": "ウォルロン",
+"zh": "月笼",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K324",
+"name": "백마",
+"en": "Baengma",
+"ja": "ペンマ",
+"zh": "白马",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K118",
+"name": "회기",
+"en": "Hoegi",
+"ja": "フェギ",
+"zh": "回基",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K322",
+"name": "대곡",
+"en": "Daegok",
+"ja": "テゴク",
+"zh": "大谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K111",
+"name": "이촌",
+"en": "Ichon",
+"ja": "イチョン",
+"zh": "二村",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K323",
+"name": "곡산",
+"en": "Goksan",
+"ja": "コッサン",
+"zh": "谷山",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K115",
+"name": "응봉",
+"en": "Eungbong",
+"ja": "ウンボン",
+"zh": "鹰峰",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K116",
+"name": "왕십리",
+"en": "Wangsimni",
+"ja": "ワンシムニ",
+"zh": "往十里",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K112",
+"name": "서빙고",
+"en": "Seobinggo",
+"ja": "ソビンゴ",
+"zh": "西冰库",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K130",
+"name": "양수",
+"en": "Yangsu",
+"ja": "ヤンス",
+"zh": "兩水",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K127",
+"name": "도심",
+"en": "Dosim",
+"ja": "トシム",
+"zh": "陶深",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K126",
+"name": "덕소",
+"en": "Deokso",
+"ja": "トッソ",
+"zh": "德沼",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K125",
+"name": "양정",
+"en": "Yangjeong",
+"ja": "ヤンジョン",
+"zh": "养正",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K128",
+"name": "팔당",
+"en": "Paldang",
+"ja": "パルタン",
+"zh": "八堂",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K132",
+"name": "국수",
+"en": "Guksu",
+"ja": "クッス",
+"zh": "菊秀",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K129",
+"name": "운길산",
+"en": "Ungilsan",
+"ja": "ウンギルサン",
+"zh": "云吉山",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K131",
+"name": "신원",
+"en": "Sinwon",
+"ja": "シヌォン",
+"zh": "新院",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "P313",
+"name": "서울역",
+"en": "Seoul Station",
+"ja": "ソウル",
+"zh": "首爾站",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K133",
+"name": "아신",
+"en": "Asin",
+"ja": "アシン",
+"zh": "我新",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "P312",
+"name": "신촌",
+"en": "Sinchon",
+"ja": "シンチョン",
+"zh": "新村",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K826",
+"name": "효창공원앞",
+"en": "Hyochang Park",
+"ja": "ヒョチャンゴンウォンアプ",
+"zh": "孝昌公园",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K312",
+"name": "공덕",
+"en": "Gongdeok",
+"ja": "コンドク",
+"zh": "孔德",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K134",
+"name": "오빈",
+"en": "Obin",
+"ja": "オビン",
+"zh": "梧滨",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K124",
+"name": "도농",
+"en": "Donong",
+"ja": "トノン",
+"zh": "陶农",
+"lat": null,
+"lon": null
+},
+{
+"line": "경의선",
+"code": "K313",
+"name": "서강대",
+"en": "Sogang Univ.",
+"ja": "ソガンデ",
+"zh": "西江大",
+"lat": null,
+"lon": null
+},
+{
+"line": "경춘선",
+"code": "P126",
+"name": "사릉",
+"en": "Sareung",
+"ja": "サルン",
+"zh": "思陵",
+"lat": 37.65108,
+"lon": 127.176933
+},
+{
+"line": "경춘선",
+"code": "P116",
+"name": "광운대",
+"en": "Kwangwoon Univ.",
+"ja": "クァンウンデ",
+"zh": "光云大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "경춘선",
+"code": "P117",
+"name": "청량리",
+"en": "Cheongnyangni",
+"ja": "チョンニャンニ",
+"zh": "淸凉里",
+"lat": null,
+"lon": null
+},
+{
+"line": "경춘선",
+"code": "P128",
+"name": "평내호평",
+"en": "Pyeongnae Hopyeong",
+"ja": "ピョンネホピョン",
+"zh": "坪內好坪",
+"lat": 37.653225,
+"lon": 127.244493
+},
+{
+"line": "경춘선",
+"code": "P129",
+"name": "천마산",
+"en": "Cheonmasan",
+"ja": "チョンマサン",
+"zh": "天摩山",
+"lat": 37.658978,
+"lon": 127.285379
+},
+{
+"line": "경춘선",
+"code": "P130",
+"name": "마석",
+"en": "Maseok",
+"ja": "マソク",
+"zh": "磨石",
+"lat": 37.652782,
+"lon": 127.311767
+},
+{
+"line": "경춘선",
+"code": "P131",
+"name": "대성리",
+"en": "Daeseong-ri",
+"ja": "テソンニ",
+"zh": "大成里",
+"lat": 37.684071,
+"lon": 127.379319
+},
+{
+"line": "경춘선",
+"code": "P132",
+"name": "청평",
+"en": "Cheongpyeong",
+"ja": "チョンピョン",
+"zh": "淸平",
+"lat": 37.735488,
+"lon": 127.42661
+},
+{
+"line": "경춘선",
+"code": "P133",
+"name": "상천",
+"en": "Sangcheon",
+"ja": "サンチョン",
+"zh": "上泉",
+"lat": 37.770246,
+"lon": 127.454821
+},
+{
+"line": "경춘선",
+"code": "P134",
+"name": "가평",
+"en": "Gapyeong",
+"ja": "カピョン",
+"zh": "加平",
+"lat": 37.814536,
+"lon": 127.510739
+},
+{
+"line": "경춘선",
+"code": "P140",
+"name": "춘천",
+"en": "Chuncheon",
+"ja": "チュンチョン",
+"zh": "春川",
+"lat": 37.885054,
+"lon": 127.717023
+},
+{
+"line": "경춘선",
+"code": "P139",
+"name": "남춘천",
+"en": "Namchuncheon",
+"ja": "ナムチュンチョン",
+"zh": "南春川",
+"lat": 37.864007,
+"lon": 127.723792
+},
+{
+"line": "경춘선",
+"code": "P138",
+"name": "김유정",
+"en": "Gimyujeong",
+"ja": "キミュジョン",
+"zh": "金裕貞",
+"lat": 37.818466,
+"lon": 127.71434
+},
+{
+"line": "경춘선",
+"code": "P135",
+"name": "굴봉산",
+"en": "Gulbongsan",
+"ja": "クルボンサン",
+"zh": "屈峰山",
+"lat": 37.832067,
+"lon": 127.557695
+},
+{
+"line": "경춘선",
+"code": "P127",
+"name": "금곡",
+"en": "Geumgok",
+"ja": "クムゴク",
+"zh": "金谷",
+"lat": 37.637382,
+"lon": 127.207853
+},
+{
+"line": "경춘선",
+"code": "P125",
+"name": "퇴계원",
+"en": "Toegyewon",
+"ja": "トェゲウォン",
+"zh": "退溪院",
+"lat": 37.648311,
+"lon": 127.143952
+},
+{
+"line": "경춘선",
+"code": "P124",
+"name": "별내",
+"en": "Byeollae",
+"ja": "ピョルネ",
+"zh": "別內",
+"lat": 37.64202,
+"lon": 127.12684
+},
+{
+"line": "경춘선",
+"code": "P123",
+"name": "갈매",
+"en": "Galmae",
+"ja": "カルメ",
+"zh": "葛梅",
+"lat": 37.634118,
+"lon": 127.114757
+},
+{
+"line": "경춘선",
+"code": "P122",
+"name": "신내",
+"en": "Sinnae",
+"ja": "シンネ",
+"zh": "新內",
+"lat": 37.612887,
+"lon": 127.103218
+},
+{
+"line": "경춘선",
+"code": "P121",
+"name": "망우",
+"en": "Mangu",
+"ja": "マンウ",
+"zh": "忘憂",
+"lat": null,
+"lon": null
+},
+{
+"line": "경춘선",
+"code": "P120",
+"name": "상봉",
+"en": "Sangbong",
+"ja": "サンボン",
+"zh": "上鳳",
+"lat": null,
+"lon": null
+},
+{
+"line": "경춘선",
+"code": "P119",
+"name": "중랑",
+"en": "Jungnang",
+"ja": "チュンナン",
+"zh": "中浪",
+"lat": null,
+"lon": null
+},
+{
+"line": "경춘선",
+"code": "P137",
+"name": "강촌",
+"en": "Gangchon",
+"ja": "カンチョン",
+"zh": "江村",
+"lat": 37.805723,
+"lon": 127.634146
+},
+{
+"line": "경춘선",
+"code": "P118",
+"name": "회기",
+"en": "Hoegi",
+"ja": "フェギ",
+"zh": "回基",
+"lat": null,
+"lon": null
+},
+{
+"line": "경춘선",
+"code": "P136",
+"name": "백양리",
+"en": "Baegyang-ri",
+"ja": "ペギャンニ",
+"zh": "白楊里",
+"lat": 37.830779,
+"lon": 127.58933
+},
+{
+"line": "공항철도",
+"code": "A042",
+"name": "마곡나루",
+"en": "Magongnaru",
+"ja": "マゴンナル",
+"zh": "麻谷渡口",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A04",
+"name": "디지털미디어시티",
+"en": "Digital Media City",
+"ja": "デジタルメディアシティ",
+"zh": "数码媒体城",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A072",
+"name": "영종",
+"en": "Yeongjong",
+"ja": "ヨンジョン",
+"zh": "永宗",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A03",
+"name": "홍대입구",
+"en": "Hongik Univ.",
+"ja": "ホンデイック",
+"zh": "弘益大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A11",
+"name": "인천공항2터미널",
+"en": "Incheon Int’l Airport Terminal 2",
+"ja": "仁川国際空港 ２ターミナル",
+"zh": "仁川国际机场 2号航站楼",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A10",
+"name": "인천공항1터미널",
+"en": "Incheon Int’l Airport Terminal 1",
+"ja": "仁川国際空港 1ターミナル",
+"zh": "仁川国际机场 1号航站楼",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A09",
+"name": "공항화물청사",
+"en": "Incheon Intl. Airport Cargo Terminal",
+"ja": "コンハンファムルチョンサ",
+"zh": "机场货物厅舍",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A08",
+"name": "운서",
+"en": "Unseo",
+"ja": "ウンソ",
+"zh": "云西",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A02",
+"name": "공덕",
+"en": "Gongdeok",
+"ja": "コンドク",
+"zh": "孔德",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A01",
+"name": "서울역",
+"en": "Seoul Station",
+"ja": "ソウルヨク",
+"zh": "首爾站",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A06",
+"name": "계양",
+"en": "Gyeyang",
+"ja": "ケヤン",
+"zh": "桂阳",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A07",
+"name": "검암",
+"en": "Geomam",
+"ja": "コマム",
+"zh": "黔岩",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A05",
+"name": "김포공항",
+"en": "Gimpo Intl. Airport",
+"ja": "キンポゴンハン",
+"zh": "金浦机场",
+"lat": null,
+"lon": null
+},
+{
+"line": "공항철도",
+"code": "A071",
+"name": "청라국제도시",
+"en": "Cheongna Int’l City Station",
+"ja": "チョンナグクチェドシ",
+"zh": "靑羅國際城驛",
+"lat": null,
+"lon": null
+},
+{
+"line": "김포도시철도",
+"code": "696",
+"name": "사우",
+"en": "Sau",
+"ja": "サウ",
+"zh": "沙隅",
+"lat": null,
+"lon": null
+},
+{
+"line": "김포도시철도",
+"code": "699",
+"name": "김포공항",
+"en": "Gimpo Int’l Airport",
+"ja": "キンポ空港",
+"zh": "金浦机场",
+"lat": null,
+"lon": null
+},
+{
+"line": "김포도시철도",
+"code": "698",
+"name": "고촌",
+"en": "Gochon",
+"ja": "コチョン",
+"zh": "高村",
+"lat": null,
+"lon": null
+},
+{
+"line": "김포도시철도",
+"code": "697",
+"name": "풍무",
+"en": "Pungmu",
+"ja": "プンム",
+"zh": "丰舞",
+"lat": null,
+"lon": null
+},
+{
+"line": "김포도시철도",
+"code": "695",
+"name": "걸포북변",
+"en": "Geolpo Bukbyeon",
+"ja": "コルポブクビョン",
+"zh": "杰浦北边",
+"lat": null,
+"lon": null
+},
+{
+"line": "김포도시철도",
+"code": "694",
+"name": "운양",
+"en": "Unyang",
+"ja": "ウニャン",
+"zh": "云阳",
+"lat": null,
+"lon": null
+},
+{
+"line": "김포도시철도",
+"code": "693",
+"name": "장기",
+"en": "Janggi",
+"ja": "チャンギ",
+"zh": "场基",
+"lat": null,
+"lon": null
+},
+{
+"line": "김포도시철도",
+"code": "692",
+"name": "마산",
+"en": "Masan",
+"ja": "マサン",
+"zh": "麻山",
+"lat": null,
+"lon": null
+},
+{
+"line": "김포도시철도",
+"code": "691",
+"name": "구래",
+"en": "Gurae",
+"ja": "クレ",
+"zh": "九來",
+"lat": null,
+"lon": null
+},
+{
+"line": "김포도시철도",
+"code": "690",
+"name": "양촌",
+"en": "Yangchon",
+"ja": "ヤンチョン",
+"zh": "阳村",
+"lat": null,
+"lon": null
+},
+{
+"line": "서해선",
+"code": "S23",
+"name": "시흥능곡",
+"en": "Siheung Neunggok",
+"ja": "シフンヌンゴク",
+"zh": "始兴陵谷",
+"lat": 37.369864,
+"lon": 126.808573
+},
+{
+"line": "서해선",
+"code": "S12",
+"name": "능곡",
+"en": "Neunggok",
+"ja": "陵谷",
+"zh": "陵谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "서해선",
+"code": "S10",
+"name": "곡산",
+"en": "Goksan",
+"ja": "谷山",
+"zh": "谷山",
+"lat": null,
+"lon": null
+},
+{
+"line": "서해선",
+"code": "S15",
+"name": "부천종합운동장",
+"en": "Bucheon Stadium",
+"ja": "プチョンジョンハブンドンジャン",
+"zh": "富川綜合運動場",
+"lat": 37.505457,
+"lon": 126.797289
+},
+{
+"line": "서해선",
+"code": "S14",
+"name": "원종",
+"en": "Wonjong",
+"ja": "ウォンジョン",
+"zh": "遠宗",
+"lat": 37.5239,
+"lon": 126.8049
+},
+{
+"line": "서해선",
+"code": "S09",
+"name": "백마",
+"en": "Baengma",
+"ja": "白馬",
+"zh": "白馬",
+"lat": null,
+"lon": null
+},
+{
+"line": "서해선",
+"code": "S08",
+"name": "풍산",
+"en": "Pungsan",
+"ja": "楓山",
+"zh": "楓山",
+"lat": null,
+"lon": null
+},
+{
+"line": "서해선",
+"code": "S07",
+"name": "일산",
+"en": "Ilsan",
+"ja": "一山",
+"zh": "一山",
+"lat": null,
+"lon": null
+},
+{
+"line": "서해선",
+"code": "S28",
+"name": "원시",
+"en": "Wonsi",
+"ja": "ウォンシ",
+"zh": "元时",
+"lat": 37.302371,
+"lon": 126.786691
+},
+{
+"line": "서해선",
+"code": "S27",
+"name": "시우",
+"en": "Siu",
+"ja": "ウォンゴク",
+"zh": "元谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "서해선",
+"code": "S26",
+"name": "초지",
+"en": "Choji",
+"ja": "チョジ",
+"zh": "草芝",
+"lat": 37.319619,
+"lon": 126.808147
+},
+{
+"line": "서해선",
+"code": "S17",
+"name": "소새울",
+"en": "Sosaeul",
+"ja": "ソセウル",
+"zh": "素砂屋",
+"lat": 37.468467,
+"lon": 126.797252
+},
+{
+"line": "서해선",
+"code": "S25",
+"name": "선부",
+"en": "Seonbu",
+"ja": "ソンブ",
+"zh": "仙府",
+"lat": 37.334353,
+"lon": 126.809904
+},
+{
+"line": "서해선",
+"code": "S24",
+"name": "달미",
+"en": "Dalmi",
+"ja": "タルミ",
+"zh": "达美",
+"lat": 37.348847,
+"lon": 126.809409
+},
+{
+"line": "서해선",
+"code": "S11",
+"name": "대곡",
+"en": "Daegok",
+"ja": "大谷",
+"zh": "大谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "서해선",
+"code": "S20",
+"name": "신현",
+"en": "Sinhyeon",
+"ja": "シンヒョン",
+"zh": "新岘",
+"lat": 37.409008,
+"lon": 126.788017
+},
+{
+"line": "서해선",
+"code": "S16",
+"name": "소사",
+"en": "Sosa",
+"ja": "ソサ",
+"zh": "素砂",
+"lat": 37.483279,
+"lon": 126.795023
+},
+{
+"line": "서해선",
+"code": "S19",
+"name": "신천",
+"en": "Sincheon",
+"ja": "シンチョン(新川)",
+"zh": "新川",
+"lat": 37.439066,
+"lon": 126.786788
+},
+{
+"line": "서해선",
+"code": "S13",
+"name": "김포공항",
+"en": "Gimpo Int'l Airport",
+"ja": "キンポ",
+"zh": "金浦空港",
+"lat": 37.5617,
+"lon": 126.8041
+},
+{
+"line": "서해선",
+"code": "S18",
+"name": "시흥대야",
+"en": "Siheung Daeya",
+"ja": "シフンデヤ",
+"zh": "始兴大也",
+"lat": 37.450145,
+"lon": 126.793041
+},
+{
+"line": "서해선",
+"code": "S22",
+"name": "시흥시청",
+"en": "Siheung City Hall",
+"ja": "シフンシチョン",
+"zh": "始兴市厅",
+"lat": 37.382223,
+"lon": 126.805625
+},
+{
+"line": "수인분당선",
+"code": "K272",
+"name": "인천",
+"en": "Incheon",
+"ja": "インチョン",
+"zh": "仁川",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K246",
+"name": "고색",
+"en": "Gosaek",
+"ja": "ゴセク",
+"zh": "古索",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K250",
+"name": "사리",
+"en": "Sari",
+"ja": "サリ",
+"zh": "四里",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K209",
+"name": "청량리",
+"en": "Cheongnyangni",
+"ja": "チョンニャンニ",
+"zh": "清凉里",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K257",
+"name": "정왕",
+"en": "Jeongwang",
+"ja": "チョンワン",
+"zh": "正往",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K226",
+"name": "야탑",
+"en": "Yatap",
+"ja": "ヤタプ",
+"zh": "野塔",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K255",
+"name": "안산",
+"en": "Ansan",
+"ja": "アンサン",
+"zh": "安山",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K259",
+"name": "달월",
+"en": "Dalwol",
+"ja": "タロル",
+"zh": "達月",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K260",
+"name": "월곶",
+"en": "Wolgot",
+"ja": "ウォルゴッ",
+"zh": "月串",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K256",
+"name": "신길온천",
+"en": "Neunggil",
+"ja": "シンギル・オンチョン",
+"zh": "新吉温泉",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K245",
+"name": "수원",
+"en": "Suwon",
+"ja": "スウォン",
+"zh": "水原",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K224",
+"name": "태평",
+"en": "Taepyeong",
+"ja": "テピョン",
+"zh": "太平",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K262",
+"name": "인천논현",
+"en": "Incheon Nonhyeon",
+"ja": "インチョンノンヒョン",
+"zh": "仁川论岘",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K229",
+"name": "수내",
+"en": "Sunae",
+"ja": "スネ",
+"zh": "薮内",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K230",
+"name": "정자",
+"en": "Jeongja",
+"ja": "チョンジャ",
+"zh": "亭子",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K231",
+"name": "미금",
+"en": "Migeum",
+"ja": "ミグム",
+"zh": "美金",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K232",
+"name": "오리",
+"en": "Ori",
+"ja": "オリ",
+"zh": "梧里",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K227",
+"name": "이매",
+"en": "Imae",
+"ja": "イメ",
+"zh": "二梅",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K234",
+"name": "보정",
+"en": "Bojeong",
+"ja": "ポジョン",
+"zh": "宝亭",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K236",
+"name": "신갈",
+"en": "Singal",
+"ja": "シンガル",
+"zh": "新葛",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K242",
+"name": "매탄권선",
+"en": "MaetanGwonseon",
+"ja": "メタン",
+"zh": "梅滩",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K243",
+"name": "수원시청",
+"en": "Suwon City Hall",
+"ja": "スウォンシチョン",
+"zh": "水原市厅",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K261",
+"name": "소래포구",
+"en": "Soraepogu",
+"ja": "ソレポグ",
+"zh": "苏莱浦口",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K248",
+"name": "어천",
+"en": "Eocheon",
+"ja": "オチョン",
+"zh": "漁川",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K223",
+"name": "가천대",
+"en": "Gachon Univ.",
+"ja": "カチョンデ",
+"zh": "嘉泉大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K214",
+"name": "선정릉",
+"en": "Seonjeongneung",
+"ja": "ソンジョンヌン",
+"zh": "宣靖陵",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K213",
+"name": "강남구청",
+"en": "Gangnam-gu Office",
+"ja": "カンナムグチョン",
+"zh": "江南区厅",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K212",
+"name": "압구정로데오",
+"en": "Apgujeong rodeo",
+"ja": "アックジョンロデオ",
+"zh": "狎鸥亭罗德奥",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K211",
+"name": "서울숲",
+"en": "Seoul-forest",
+"ja": "ソウルスプ",
+"zh": "首尔林",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K247",
+"name": "오목천",
+"en": "Omokcheon",
+"ja": "オモックチョン",
+"zh": "梧木川",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K269",
+"name": "인하대",
+"en": "Inha Univ.",
+"ja": "インハデ",
+"zh": "仁荷大学 ",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K271",
+"name": "신포",
+"en": "Sinpo",
+"ja": "シンポ",
+"zh": "新浦",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K225",
+"name": "모란",
+"en": "Moran",
+"ja": "モラン",
+"zh": "牡丹",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K263",
+"name": "호구포",
+"en": "Hogupo",
+"ja": "ホグポ",
+"zh": "虎口浦",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K216",
+"name": "한티",
+"en": "Hanti",
+"ja": "ハンティ",
+"zh": "汉堤",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K237",
+"name": "기흥",
+"en": "Giheung",
+"ja": "キフン",
+"zh": "器兴",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K249",
+"name": "야목",
+"en": "Yamok",
+"ja": "ヤモク",
+"zh": "野牧",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K215",
+"name": "선릉",
+"en": "Seolleung",
+"ja": "ソンルン",
+"zh": "宣陵",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K238",
+"name": "상갈",
+"en": "Sanggal",
+"ja": "サンガル",
+"zh": "上葛",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K239",
+"name": "청명",
+"en": "Cheongmyeong",
+"ja": "チョンミョン",
+"zh": "清明",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K240",
+"name": "영통",
+"en": "Yeongtong",
+"ja": "ヨントン",
+"zh": "灵通",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K217",
+"name": "도곡",
+"en": "Dogok",
+"ja": "トゴク",
+"zh": "道谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K218",
+"name": "구룡",
+"en": "Guryong",
+"ja": "クリョン",
+"zh": "九龙",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K219",
+"name": "개포동",
+"en": "Gaepo-dong",
+"ja": "ケポドン",
+"zh": "开浦洞",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K220",
+"name": "대모산입구",
+"en": "Daemosan",
+"ja": "テモサンイック",
+"zh": "大母山",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K210",
+"name": "왕십리",
+"en": "Wangsimni",
+"ja": "ワンシムニ",
+"zh": "往十里",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K221",
+"name": "수서",
+"en": "Suseo",
+"ja": "スソ",
+"zh": "水西",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K222",
+"name": "복정",
+"en": "Bokjeong",
+"ja": "ポクチョン",
+"zh": "福井",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K241",
+"name": "망포",
+"en": "Mangpo",
+"ja": "マンポ",
+"zh": "网浦",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K244",
+"name": "매교",
+"en": "Maegyo",
+"ja": "メギョ",
+"zh": "梅桥",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K265",
+"name": "원인재",
+"en": "Woninjae",
+"ja": "ウォニンジェ",
+"zh": "源仁斋",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K266",
+"name": "연수",
+"en": "Yeonsu",
+"ja": "ヨンス",
+"zh": "延寿",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K267",
+"name": "송도",
+"en": "Songdo",
+"ja": "ソンド",
+"zh": "松岛",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K270",
+"name": "숭의",
+"en": "Sungui",
+"ja": "スンイ",
+"zh": "仁荷大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K252",
+"name": "중앙",
+"en": "Jungang",
+"ja": "チュンアン",
+"zh": "中央",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K258",
+"name": "오이도",
+"en": "Oido",
+"ja": "オイド",
+"zh": "乌耳岛",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K233",
+"name": "죽전",
+"en": "Jukjeon",
+"ja": "チュクチョン",
+"zh": "竹田",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K254",
+"name": "초지",
+"en": "Choji",
+"ja": "チョジ",
+"zh": "草芝",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K253",
+"name": "고잔",
+"en": "Gojan",
+"ja": "コジャン",
+"zh": "古栈",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K251",
+"name": "한대앞",
+"en": "Hanyang Univ. at Ansan",
+"ja": "ハンデアプ",
+"zh": "汉阳大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K264",
+"name": "남동인더스파크",
+"en": "Namdong Induspark",
+"ja": "ナムドン・インドスパーク",
+"zh": "南洞产业园地",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K235",
+"name": "구성",
+"en": "Guseong",
+"ja": "クソン",
+"zh": "驹城",
+"lat": null,
+"lon": null
+},
+{
+"line": "수인분당선",
+"code": "K228",
+"name": "서현",
+"en": "Seohyeon",
+"ja": "ソヒョン",
+"zh": "书岘",
+"lat": null,
+"lon": null
+},
+{
+"line": "신림선",
+"code": "S404",
+"name": "보라매",
+"en": "Boramae",
+"ja": "ポラメ",
+"zh": "波拉美",
+"lat": 37.5002739,
+"lon": 126.9204355
+},
+{
+"line": "신림선",
+"code": "S403",
+"name": "서울지방병무청",
+"en": "Seoul Regional Office of Military Manpower",
+"ja": "ソウルジバンビョンムチョン",
+"zh": "首尔地方兵务厅",
+"lat": 37.5060464,
+"lon": 126.9227083
+},
+{
+"line": "신림선",
+"code": "S408",
+"name": "신림",
+"en": "Sillim",
+"ja": "シンリム",
+"zh": "新林",
+"lat": 37.4849266,
+"lon": 126.9296159
+},
+{
+"line": "신림선",
+"code": "S407",
+"name": "당곡",
+"en": "Danggok",
+"ja": "タンゴク",
+"zh": "堂谷",
+"lat": 37.4902998,
+"lon": 126.9275133
+},
+{
+"line": "신림선",
+"code": "S406",
+"name": "보라매병원",
+"en": "Boramae MedicalCenter",
+"ja": "ポラメビョンウォン",
+"zh": "波拉美医院",
+"lat": 37.4929598,
+"lon": 126.9234964
+},
+{
+"line": "신림선",
+"code": "S405",
+"name": "보라매공원",
+"en": "Boramae Park",
+"ja": "ポラメゴンウォン",
+"zh": "波拉美公园",
+"lat": 37.4955691,
+"lon": 126.9180827
+},
+{
+"line": "신림선",
+"code": "S411",
+"name": "관악산",
+"en": "Gwanaksan",
+"ja": "クァナクサン",
+"zh": "冠岳山",
+"lat": 37.4691018,
+"lon": 126.9450639
+},
+{
+"line": "신림선",
+"code": "S410",
+"name": "서울대벤처타운",
+"en": "Seoul National Univ. Venture Town",
+"ja": "ソウルデベンチャータウン",
+"zh": "首尔大学创投城",
+"lat": 37.4720019,
+"lon": 126.9339351
+},
+{
+"line": "신림선",
+"code": "S409",
+"name": "서원",
+"en": "Sutgogae",
+"ja": "スッコゲ",
+"zh": "炭岭",
+"lat": 37.4782341,
+"lon": 126.9330365
+},
+{
+"line": "신림선",
+"code": "S402",
+"name": "대방",
+"en": "Daebang",
+"ja": "テバン",
+"zh": "大方",
+"lat": 37.5133059,
+"lon": 126.9257265
+},
+{
+"line": "신림선",
+"code": "S401",
+"name": "샛강",
+"en": "Saetgang",
+"ja": "セッカン",
+"zh": "赛江",
+"lat": 37.5170969,
+"lon": 126.929399
+},
+{
+"line": "신분당선",
+"code": "D14",
+"name": "동천",
+"en": "Dongcheon",
+"ja": "トンチョン",
+"zh": "東川",
+"lat": null,
+"lon": null
+},
+{
+"line": "신분당선",
+"code": "D8",
+"name": "양재",
+"en": "Yangjae",
+"ja": "ヤンジェ",
+"zh": "良才",
+"lat": 37.483809,
+"lon": 127.034653
+},
+{
+"line": "신분당선",
+"code": "D7",
+"name": "강남",
+"en": "Gangnam",
+"ja": "カンナム",
+"zh": "江南",
+"lat": 37.496837,
+"lon": 127.028104
+},
+{
+"line": "신분당선",
+"code": "D4",
+"name": "신사",
+"en": "Sinsa",
+"ja": "シンサ",
+"zh": "新沙",
+"lat": null,
+"lon": null
+},
+{
+"line": "신분당선",
+"code": "D9",
+"name": "양재시민의숲",
+"en": "Yangjae Citizen's Forest",
+"ja": "ヤンジェ・シミネスプ",
+"zh": "良才市民之林",
+"lat": 37.470023,
+"lon": 127.03842
+},
+{
+"line": "신분당선",
+"code": "D11",
+"name": "판교",
+"en": "Pangyo",
+"ja": "パンギョ",
+"zh": "板橋",
+"lat": 37.394761,
+"lon": 127.112217
+},
+{
+"line": "신분당선",
+"code": "D12",
+"name": "정자",
+"en": "Jeongja",
+"ja": "チョンジャ",
+"zh": "亭子",
+"lat": 37.367098,
+"lon": 127.108403
+},
+{
+"line": "신분당선",
+"code": "D5",
+"name": "논현",
+"en": "Nonhyeon",
+"ja": "ノンヒョン",
+"zh": "论岘",
+"lat": null,
+"lon": null
+},
+{
+"line": "신분당선",
+"code": "D13",
+"name": "미금",
+"en": "Migeum",
+"ja": "ミグム",
+"zh": "美金",
+"lat": null,
+"lon": null
+},
+{
+"line": "신분당선",
+"code": "D15",
+"name": "수지구청",
+"en": "Suji-gu office",
+"ja": "スヅグチョン",
+"zh": "水枝區廳",
+"lat": null,
+"lon": null
+},
+{
+"line": "신분당선",
+"code": "D16",
+"name": "성복",
+"en": "Seongbok",
+"ja": "ソンボク",
+"zh": "星福",
+"lat": null,
+"lon": null
+},
+{
+"line": "신분당선",
+"code": "D17",
+"name": "상현",
+"en": "Sanghyeon",
+"ja": "サンヒョン",
+"zh": "上峴",
+"lat": null,
+"lon": null
+},
+{
+"line": "신분당선",
+"code": "D18",
+"name": "광교중앙",
+"en": "GwanggyoJungang",
+"ja": "クァンギョジュンアン",
+"zh": "光敎中央",
+"lat": null,
+"lon": null
+},
+{
+"line": "신분당선",
+"code": "D6",
+"name": "신논현",
+"en": "Sinnonhyeon",
+"ja": "カンナム",
+"zh": "江南",
+"lat": null,
+"lon": null
+},
+{
+"line": "신분당선",
+"code": "D19",
+"name": "광교",
+"en": "Gwanggyo",
+"ja": "クァンギョ",
+"zh": "光敎",
+"lat": null,
+"lon": null
+},
+{
+"line": "신분당선",
+"code": "D10",
+"name": "청계산입구",
+"en": "Cheonggyesan",
+"ja": "チョンゲサンイック",
+"zh": "淸溪山入口",
+"lat": 37.447211,
+"lon": 127.055664
+},
+{
+"line": "용인경전철",
+"code": "Y121",
+"name": "고진",
+"en": "Gojin",
+"ja": "コジン",
+"zh": "古陣",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y110",
+"name": "기흥",
+"en": "Giheung",
+"ja": "キフン",
+"zh": "器興",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y126",
+"name": "전대.에버랜드",
+"en": "Jeondae · Everland",
+"ja": "チョンデ・エバーランド",
+"zh": "前垈･愛寶樂園",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y116",
+"name": "삼가",
+"en": "Samga",
+"ja": "サムガ",
+"zh": "三街",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y117",
+"name": "시청.용인대",
+"en": "City Hall, Yongin Univ.",
+"ja": "シチョン,ヨンインデ",
+"zh": "市廳龍仁大",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y114",
+"name": "동백",
+"en": "Dongbaek",
+"ja": "トンベク",
+"zh": "東栢",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y112",
+"name": "지석",
+"en": "Jiseok",
+"ja": "チソク",
+"zh": "支石",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y123",
+"name": "보평",
+"en": "Bopyeong",
+"ja": "ポピョン",
+"zh": "洑坪",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y125",
+"name": "둔전",
+"en": "Dunjeon",
+"ja": "トゥンジョン",
+"zh": "屯田",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y115",
+"name": "초당",
+"en": "Chodang",
+"ja": "チョダン",
+"zh": "草堂",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y113",
+"name": "어정",
+"en": "Eojeong",
+"ja": "オジョン",
+"zh": "御井",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y111",
+"name": "강남대",
+"en": "Kangnam Univ.",
+"ja": "カンナムデ",
+"zh": "江南大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y119",
+"name": "김량장",
+"en": "Gimnyangjang",
+"ja": "キムニャンジャン",
+"zh": "金良場",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y120",
+"name": "용인중앙시장",
+"en": "Yongin Jungang Market",
+"ja": "ヨンインチュンアンシジャン",
+"zh": "龙仁中央市场",
+"lat": null,
+"lon": null
+},
+{
+"line": "용인경전철",
+"code": "Y118",
+"name": "명지대",
+"en": "Myongji Univ.",
+"ja": "ミョンジデ",
+"zh": "明知大",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "952",
+"name": "보문",
+"en": "Bomun",
+"ja": "ポムン",
+"zh": "普門",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "945",
+"name": "화계",
+"en": "Hwagye",
+"ja": "ファゲ",
+"zh": "華溪",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "953",
+"name": "신설동",
+"en": "Sinseoldong",
+"ja": "シンソルトン",
+"zh": "新設洞",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "941",
+"name": "북한산우이",
+"en": "Bukhansan Ui",
+"ja": "プカンサンウイ",
+"zh": "北漢山牛耳",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "942",
+"name": "솔밭공원",
+"en": "Solbat Park",
+"ja": "ソルバッコンウォン",
+"zh": "松林公園",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "943",
+"name": "4·19민주묘지",
+"en": "April 19th National Cemetery",
+"ja": "サ.イルグミンジュミョジ",
+"zh": "四一九民主墓地",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "944",
+"name": "가오리",
+"en": "Gaori",
+"ja": "カオリ",
+"zh": "加五里",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "946",
+"name": "삼양",
+"en": "Samyang",
+"ja": "サミャン",
+"zh": "三陽",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "947",
+"name": "삼양사거리",
+"en": "Samyang Sageori",
+"ja": "サミャンサゴリ",
+"zh": "三阳十字路口",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "948",
+"name": "솔샘",
+"en": "Solsaem",
+"ja": "ソルセム",
+"zh": "松泉",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "949",
+"name": "북한산보국문",
+"en": "Bukhansan Bogungmun",
+"ja": "プカンサンボグンムン",
+"zh": "北漢山輔國門",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "950",
+"name": "정릉",
+"en": "Jeongneung",
+"ja": "チョンヌン",
+"zh": "貞陵",
+"lat": null,
+"lon": null
+},
+{
+"line": "우이신설경전철",
+"code": "951",
+"name": "성신여대입구",
+"en": "Sungshin Women`s Univ.",
+"ja": "誠信女大入口",
+"zh": "誠信女大入口",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U113",
+"name": "경전철의정부",
+"en": "Lrt Uijeongbu",
+"ja": "キョンジョンチョルウィジョンブ",
+"zh": "輕電鐵議政府",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U115",
+"name": "흥선",
+"en": "Heungseon",
+"ja": "ホンソン",
+"zh": "興宣",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U112",
+"name": "범골",
+"en": "Beomgol",
+"ja": "ポムゴル",
+"zh": "虎谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U111",
+"name": "회룡",
+"en": "Hoeryong",
+"ja": "フェリョン",
+"zh": "回龍",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U110",
+"name": "발곡",
+"en": "Balgok",
+"ja": "バルゴク",
+"zh": "鉢谷",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U117",
+"name": "의정부중앙",
+"en": "Uijeongbu Jung-ang",
+"ja": "ウィジョンブチュンアン",
+"zh": "議政府中央",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U118",
+"name": "동오",
+"en": "Dong-o",
+"ja": "トンオ",
+"zh": "東梧",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U119",
+"name": "새말",
+"en": "sae-mal",
+"ja": "セマル",
+"zh": "赛马",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U120",
+"name": "경기도청북부청사",
+"en": "Gyeonggi Provincial Government Northern Office",
+"ja": "キョンギドチョンプップチョンサ",
+"zh": "京畿道廳北部廳舍",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U121",
+"name": "효자",
+"en": "hyoja",
+"ja": "ヒョジャ",
+"zh": "孝子",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U122",
+"name": "곤제",
+"en": "gonjae",
+"ja": "コンジェ",
+"zh": "昆弟",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U123",
+"name": "어룡",
+"en": "eoryong",
+"ja": "オリョン",
+"zh": "魚龍",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U124",
+"name": "송산",
+"en": "Songsan",
+"ja": "ソンサン",
+"zh": "松山",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U125",
+"name": "탑석",
+"en": "Tapseok",
+"ja": "タプソク",
+"zh": "塔石",
+"lat": null,
+"lon": null
+},
+{
+"line": "의정부경전철",
+"code": "U114",
+"name": "의정부시청",
+"en": "Uijeongbu City Hall",
+"ja": "ウィジョンブシチョン",
+"zh": "議政府市廳",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천2호선",
+"code": "I203",
+"name": "검단사거리",
+"en": "Geomdan Sageori",
+"ja": "黔丹サゴリ",
+"zh": "黔丹十字路口",
+"lat": 37.60185,
+"lon": 126.657108
+},
+{
+"line": "인천2호선",
+"code": "I202",
+"name": "왕길",
+"en": "Wanggil",
+"ja": "旺吉",
+"zh": "旺吉",
+"lat": 37.59518,
+"lon": 126.642696
+},
+{
+"line": "인천2호선",
+"code": "I218",
+"name": "주안",
+"en": "Juan",
+"ja": "朱安",
+"zh": "朱安",
+"lat": 37.464992,
+"lon": 126.679098
+},
+{
+"line": "인천2호선",
+"code": "I212",
+"name": "가정중앙시장",
+"en": "Gajeong Jungang Market",
+"ja": "佳亭中央市場",
+"zh": "佳亭中央市场",
+"lat": 37.517054,
+"lon": 126.676672
+},
+{
+"line": "인천2호선",
+"code": "I201",
+"name": "검단오류",
+"en": "Geomdan Oryu",
+"ja": "黔丹梧柳",
+"zh": "黔丹梧柳",
+"lat": 37.594877,
+"lon": 126.627178
+},
+{
+"line": "인천2호선",
+"code": "I208",
+"name": "검바위",
+"en": "Geombawi",
+"ja": "コムバウィ",
+"zh": "黔石",
+"lat": 37.561405,
+"lon": 126.677566
+},
+{
+"line": "인천2호선",
+"code": "I211",
+"name": "가정",
+"en": "Gajeong",
+"ja": "佳亭",
+"zh": "佳亭",
+"lat": 37.524649,
+"lon": 126.675539
+},
+{
+"line": "인천2호선",
+"code": "I209",
+"name": "아시아드경기장",
+"en": "Asiad Stadium",
+"ja": "アジアード競技場",
+"zh": "亚运会赛场",
+"lat": 37.5517,
+"lon": 126.677122
+},
+{
+"line": "인천2호선",
+"code": "I210",
+"name": "서해구청",
+"en": "Seohae-gu Office",
+"ja": "西区庁",
+"zh": "西区厅",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천2호선",
+"code": "I215",
+"name": "인천가좌",
+"en": "Incheon Gajwa",
+"ja": "インチョンカジュア",
+"zh": "仁川佳佐",
+"lat": 37.4897,
+"lon": 126.675208
+},
+{
+"line": "인천2호선",
+"code": "I214",
+"name": "서부여성회관",
+"en": "West Woman's Community Center",
+"ja": "ソブヨソンフェグァン",
+"zh": "西部女性会馆",
+"lat": 37.500168,
+"lon": 126.675795
+},
+{
+"line": "인천2호선",
+"code": "I204",
+"name": "마전",
+"en": "Majeon",
+"ja": "麻田",
+"zh": "麻田",
+"lat": 37.597566,
+"lon": 126.666998
+},
+{
+"line": "인천2호선",
+"code": "I213",
+"name": "석남",
+"en": "Seongnam",
+"ja": "石南",
+"zh": "石南",
+"lat": 37.506193,
+"lon": 126.676203
+},
+{
+"line": "인천2호선",
+"code": "I206",
+"name": "독정",
+"en": "Dokjeong",
+"ja": "ドクチョン",
+"zh": "篤亭",
+"lat": 37.585212,
+"lon": 126.675844
+},
+{
+"line": "인천2호선",
+"code": "I207",
+"name": "검암",
+"en": "Geomam",
+"ja": "黔岩",
+"zh": "黔岩",
+"lat": 37.56866,
+"lon": 126.675687
+},
+{
+"line": "인천2호선",
+"code": "I205",
+"name": "완정",
+"en": "Wanjeong",
+"ja": "完井",
+"zh": "完井",
+"lat": 37.592928,
+"lon": 126.673203
+},
+{
+"line": "인천2호선",
+"code": "I216",
+"name": "가재울",
+"en": "Gajaeul",
+"ja": "カジェウル",
+"zh": "蝲蛄溪",
+"lat": 37.484192,
+"lon": 126.683673
+},
+{
+"line": "인천2호선",
+"code": "I217",
+"name": "주안국가산단",
+"en": "Juan National Industrial Complex",
+"ja": "朱安国家産団",
+"zh": "朱安国家産团",
+"lat": 37.473703,
+"lon": 126.68113
+},
+{
+"line": "인천2호선",
+"code": "I221",
+"name": "인천시청",
+"en": "Inchon City Hall",
+"ja": "仁川市庁",
+"zh": "仁川市厅",
+"lat": 37.456833,
+"lon": 126.701306
+},
+{
+"line": "인천2호선",
+"code": "I222",
+"name": "석천사거리",
+"en": "Seokcheon Sageori",
+"ja": "石泉サゴリ",
+"zh": "石泉十字路口",
+"lat": 37.456805,
+"lon": 126.709986
+},
+{
+"line": "인천2호선",
+"code": "I223",
+"name": "모래내시장",
+"en": "Moraenae Market",
+"ja": "モレネ市場",
+"zh": "沙丘市场",
+"lat": 37.45583,
+"lon": 126.719298
+},
+{
+"line": "인천2호선",
+"code": "I224",
+"name": "만수",
+"en": "Mansu",
+"ja": "萬寿",
+"zh": "万寿",
+"lat": 37.454911,
+"lon": 126.732094
+},
+{
+"line": "인천2호선",
+"code": "I225",
+"name": "남동구청",
+"en": "Namdong-gu Office",
+"ja": "南洞区庁",
+"zh": "南洞区厅",
+"lat": 37.448161,
+"lon": 126.736939
+},
+{
+"line": "인천2호선",
+"code": "I226",
+"name": "인천대공원",
+"en": "Incheon Grand Park",
+"ja": "仁川大公園",
+"zh": "仁川大公园",
+"lat": 37.448769,
+"lon": 126.752618
+},
+{
+"line": "인천2호선",
+"code": "I227",
+"name": "운연",
+"en": "Unyeon",
+"ja": "雲宴",
+"zh": "云宴",
+"lat": 37.440127,
+"lon": 126.75997
+},
+{
+"line": "인천2호선",
+"code": "I220",
+"name": "석바위시장",
+"en": "Seokbawi Market",
+"ja": "ソッバウィ市場",
+"zh": "石岩市场",
+"lat": 37.457611,
+"lon": 126.692575
+},
+{
+"line": "인천2호선",
+"code": "I219",
+"name": "시민공원",
+"en": "Citizens Park",
+"ja": "市民公園",
+"zh": "市民公园",
+"lat": 37.458335,
+"lon": 126.681192
+},
+{
+"line": "인천선",
+"code": "I130",
+"name": "원인재",
+"en": "Woninjae",
+"ja": "ウァニンジエ",
+"zh": "源仁斋",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I128",
+"name": "선학",
+"en": "Seonhak",
+"ja": "ソンハク",
+"zh": "仙鹤",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I123",
+"name": "간석오거리",
+"en": "Ganseogogeori",
+"ja": "カンソク・オゴリ",
+"zh": "间石五岔路口",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I125",
+"name": "예술회관",
+"en": "Arts Center",
+"ja": "イェスルフェグァン",
+"zh": "艺术会馆",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I129",
+"name": "신연수",
+"en": "Sinyeonsu",
+"ja": "シニョンス",
+"zh": "新延寿",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I107",
+"name": "검단호수공원",
+"en": "Geomdan Lake Park",
+"ja": "コムダンホスゴンウォン",
+"zh": "黔丹湖水公園",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I124",
+"name": "인천시청",
+"en": "Incheon City Hall",
+"ja": "インチョンシチョン",
+"zh": "仁川市廳",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I122",
+"name": "부평삼거리",
+"en": "Bupyeongsamgeori",
+"ja": "プピョンサムゴリ",
+"zh": "富平丁字路口",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I139",
+"name": "송도달빛축제공원",
+"en": "Songdo Moonlight Festival Park",
+"ja": "ソンドダルピッチュクチェゴンウォン",
+"zh": "松岛月光庆典公园",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I110",
+"name": "계양",
+"en": "Gyeyang",
+"ja": "ケヤン",
+"zh": "桂阳",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I121",
+"name": "동수",
+"en": "Dongsu",
+"ja": "トンス",
+"zh": "东树",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I108",
+"name": "신검단중앙",
+"en": "Singeomdanjungang",
+"ja": "シンゴムダンジュンアン",
+"zh": "新黔丹中央",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I112",
+"name": "박촌",
+"en": "Bakchon",
+"ja": "パクチョン",
+"zh": "朴村",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I137",
+"name": "센트럴파크",
+"en": "Central Park",
+"ja": "セントラルパーク",
+"zh": "中央公园",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I136",
+"name": "인천대입구",
+"en": "Incheon Nat'l Univ.",
+"ja": "インチョンデイック",
+"zh": "仁川大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I113",
+"name": "임학",
+"en": "Imhak",
+"ja": "イムハク",
+"zh": "林鹤",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I118",
+"name": "부평구청",
+"en": "Bupyeong-gu Office",
+"ja": "プピョングチョン",
+"zh": "富平区厅",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I117",
+"name": "갈산",
+"en": "Galsan",
+"ja": "カルサン",
+"zh": "葛山",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I116",
+"name": "작전",
+"en": "Jakjeon",
+"ja": "チャクチョン",
+"zh": "鹊田",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I115",
+"name": "경인교대입구",
+"en": "Gyeong-in Nat`l Univ. of Education",
+"ja": "キョンインギョデイック",
+"zh": "京仁教育大学",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I119",
+"name": "부평시장",
+"en": "Bupyeong Market",
+"ja": "富平市場",
+"zh": "富平市場",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I111",
+"name": "귤현",
+"en": "Gyulhyeon",
+"ja": "キュルチョン",
+"zh": "橘岘",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I109",
+"name": "아라",
+"en": "Ara",
+"ja": "アラ",
+"zh": "北部法院·檢察廳",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I114",
+"name": "계산",
+"en": "Gyesan",
+"ja": "ケサン",
+"zh": "桂山",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I120",
+"name": "부평",
+"en": "Bupyeong",
+"ja": "プピョン",
+"zh": "富平",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I127",
+"name": "문학경기장",
+"en": "Munhak Sports Complex",
+"ja": "ムンハク・キョンギジャン",
+"zh": "文鹤体育场",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I126",
+"name": "인천터미널",
+"en": "Incheon Bus Terminal",
+"ja": "インチョンターミナル",
+"zh": "仁川客运站",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I138",
+"name": "국제업무지구",
+"en": "Intl. Business District",
+"ja": "ククチェオンムジグ",
+"zh": "国际业务园区",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I135",
+"name": "지식정보단지",
+"en": "BIT Zone",
+"ja": "チシク・チョンボダンジ",
+"zh": "知识信息园区",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I134",
+"name": "테크노파크",
+"en": "Technopark",
+"ja": "テクノパーク",
+"zh": "科技园",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I133",
+"name": "캠퍼스타운",
+"en": "Campus Town",
+"ja": "キャンパスタウン",
+"zh": "大学城",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I132",
+"name": "동막",
+"en": "Dongmak",
+"ja": "トンマク",
+"zh": "东幕",
+"lat": null,
+"lon": null
+},
+{
+"line": "인천선",
+"code": "I131",
+"name": "동춘",
+"en": "Dongchun",
+"ja": "トンチュン",
+"zh": "东春",
+"lat": null,
+"lon": null
+}
+]
+}

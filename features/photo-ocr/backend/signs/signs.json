@@ -1,0 +1,56 @@
+[
+  {
+    "file": "synthetic-line4-aboard-hoehyeon.jpg",
+    "label": "4호선 차내 · 다음 역 회현 (합성)",
+    "type": "subway",
+    "synthetic": true
+  },
+  {
+    "file": "synthetic-line4-aboard-chungmuro.jpg",
+    "label": "4호선 차내 · 다음 역 충무로 (합성)",
+    "type": "subway",
+    "synthetic": true
+  },
+  {
+    "file": "synthetic-line4-blurry.jpg",
+    "label": "4호선 차내 · 흐린 사진 (합성)",
+    "type": "subway",
+    "synthetic": true
+  },
+  {
+    "file": "synthetic-bus-507-02149.jpg",
+    "label": "507번 정류장 02-149 (합성)",
+    "type": "bus",
+    "synthetic": true
+  },
+  {
+    "file": "chungmuro-line4-photo.jpg",
+    "label": "충무로역 4호선 승강장 표지 · LERK (CC BY-SA 4.0)",
+    "type": "subway",
+    "synthetic": false
+  },
+  {
+    "file": "synthetic-line2-sindang-arrow-right.jpg",
+    "label": "2호선 신당 · 상왕십리 방면 화살표 (합성)",
+    "type": "subway",
+    "synthetic": true
+  },
+  {
+    "file": "synthetic-line2-sindang-arrow-left.jpg",
+    "label": "2호선 신당 · 동대문역사문화공원 방면 화살표 (합성)",
+    "type": "subway",
+    "synthetic": true
+  },
+  {
+    "file": "synthetic-line2-train-led.jpg",
+    "label": "2호선 차내 LED · 다음 역 상왕십리 (합성)",
+    "type": "subway",
+    "synthetic": true
+  },
+  {
+    "file": "synthetic-line2-train-lcd.jpg",
+    "label": "2호선 차내 LCD · 다음 역 동대문역사문화공원 (합성)",
+    "type": "subway",
+    "synthetic": true
+  }
+]

@@ -1,3 +1,4 @@
+import { legStyle } from './transitColors.ts';
 import type { Coordinate, Geometry } from './navigation.ts';
 import type { ErrorCode, Language, Messages } from './i18n.ts';
 
@@ -11,14 +12,19 @@ export type RouteLeg = {
   startName: string | null;
   endName: string | null;
   lineName: string | null;
+  lineOptions?: { name: string | null; type: number | null; color?: string }[];
+  geometryLineType?: number | null;
   directionLabel: string | null;
   stationCount: number | null;
   stations: { name: string; coordinate: Coordinate | null }[];
+  start?: Coordinate | null;
+  end?: Coordinate | null;
   geometry: Geometry | null;
   geometryStatus: 'VERIFIED' | 'UNAVAILABLE' | 'UNMATCHED';
 };
 export type RoutePlan = {
   routeId: string;
+  origin?: Coordinate;
   source: 'ODSAY';
   pathType: 'SUBWAY' | 'BUS' | 'SUBWAY_BUS' | null;
   totalMinutes: number;
@@ -68,7 +74,48 @@ export function isApiErrorBody(value: unknown): value is ApiErrorBody {
 // 서버 오류 본문의 code만 사용하고, 표시 문구는 선택 언어의 번역표에서 가져온다.
 export function errorCode(status: number, body: unknown): ErrorCode {
   if (isApiErrorBody(body) && (KNOWN_CODES as string[]).includes(body.code)) return body.code as ErrorCode;
+  if (status === 401) return 'SESSION_EXPIRED';
+  if (status === 429) return 'QUOTA_EXCEEDED';
+  if (status === 0 || (status === 200 && !body)) return 'NETWORK';
   if (status >= 500) return 'SERVER_DOWN';
   if (status === 422 || status === 400) return 'BAD_REQUEST';
   return 'GENERIC';
+}
+
+export type MapLine = { path: [number, number][]; mode: LegMode; approximate: boolean; color: string; label: string | null };
+
+export function mapLines(plan: RoutePlan | null): MapLine[] {
+  return (plan?.legs ?? []).flatMap(leg => {
+    const style = legStyle(leg);
+    if (leg.geometry && leg.geometryStatus === 'VERIFIED') {
+      const paths = leg.geometry.type === 'LineString' ? [leg.geometry.coordinates] : leg.geometry.coordinates;
+      return paths.map(path => ({ ...style, path, mode: leg.mode, approximate: false }));
+    }
+    if (leg.mode === 'WALK') {
+      const {start, end} = leg;
+      if (!start || !end || leg.distanceMeters === 0 || (start.lat === end.lat && start.lng === end.lng)) return [];
+      const path: [number, number][] = [[start.lng, start.lat], [end.lng, end.lat]];
+      return [{ ...style, path, mode: leg.mode, approximate: true }];
+    }
+    // A stop diagram is useful for display only. Keep gaps in provider coordinates.
+    const lines: MapLine[] = [];
+    let path: [number, number][] = [];
+    for (const stop of [...leg.stations, {coordinate: null}]) {
+      if (stop.coordinate) path.push([stop.coordinate.lng, stop.coordinate.lat]);
+      else {
+        if (path.length > 1) lines.push({...style, path, mode: leg.mode, approximate: true});
+        path = [];
+      }
+    }
+    return lines;
+  });
+}
+
+export function mapLegend(lines: MapLine[]) {
+  const entries = new Map<string, MapLine>();
+  for (const line of lines) {
+    const key = JSON.stringify([line.mode, line.label, line.color]);
+    if (!entries.has(key)) entries.set(key, line);
+  }
+  return entries;
 }

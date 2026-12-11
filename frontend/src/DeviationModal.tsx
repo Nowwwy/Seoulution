@@ -6,14 +6,18 @@ type Props = {
   distance: number;
   source: 'GPS' | 'SIMULATION';
   busy: boolean;
+  reconnecting: boolean;
+  uncertain: boolean;
+  uncertaintyLabel: string;
+  autoPending: boolean;
   error: string | null;
   onReroute: () => void;
   onClose: () => void;
 };
 
-// 70m 이탈 확정(OFF_ROUTE) 시 한 번 뜨는 알림. 재탐색은 사용자가 버튼을 눌렀을 때만 요청한다.
+// 경로 이탈을 확인하면 한 번 알린다. 5초 안에 닫으면 자동 재탐색을 취소한다.
 // 재탐색이 실패하면 모달과 기존 경로를 그대로 두고 오류만 보여준다(수동 재시도 가능).
-export function DeviationModal({ m, distance, source, busy, error, onReroute, onClose }: Props) {
+export function DeviationModal({ m, distance, source, busy, reconnecting, uncertain, uncertaintyLabel, autoPending, error, onReroute, onClose }: Props) {
   const rerouteButton = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
 
@@ -45,10 +49,12 @@ export function DeviationModal({ m, distance, source, busy, error, onReroute, on
           <p>{m.modalSafety}</p>
           {source === 'GPS' && <p className="hint">{m.modalUncertainty}</p>}
         </div>
+        {autoPending && !uncertain && !busy && <p role="status">{m.autoReroute}</p>}
+        {uncertain && <p role="status">{uncertaintyLabel}</p>}
         {error && <p role="alert">{error}</p>}
-        {busy && <p role="status">{m.loadingRoute}</p>}
+        {busy && <p role="status">{reconnecting ? m.reconnecting : m.loadingRoute}</p>}
         <div className="row">
-          <button ref={rerouteButton} type="button" disabled={busy} onClick={onReroute}>{m.modalReroute}</button>
+          <button ref={rerouteButton} type="button" disabled={busy || uncertain} onClick={onReroute}>{m.modalReroute}</button>
           <button type="button" className="secondary" onClick={onClose}>{m.modalClose}</button>
         </div>
       </div>

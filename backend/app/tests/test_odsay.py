@@ -117,7 +117,8 @@ class ClientTest(unittest.IsolatedAsyncioTestCase):
         client, recorder, _ = client_with(httpx.Response(200, json=ok_body([fake_path(10, [SUBWAY])])))
         result = await search_routes(client, request(), google_confirmed=False)
         self.assertEqual(len(result["routes"]), 1)
-        [sent] = recorder.requests
+        sent, graphics = recorder.requests
+        self.assertEqual(graphics.url.params['mapObject'], '0:0@1:2:3:4')
         self.assertEqual(sent.url.host, "api.odsay.com")
         self.assertTrue(sent.url.path.endswith("/searchPubTransPathT"))
         self.assertEqual({k: sent.url.params[k] for k in ("SX", "SY", "EX", "EY")}, {"SX": "127.1", "SY": "37.1", "EX": "127.2", "EY": "37.2"})

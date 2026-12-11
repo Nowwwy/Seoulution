@@ -1,44 +1,36 @@
-# Seoulution 로컬 실행
+# HY 지도와 길찾기 실행
 
-Node.js 24와 Python 3.11 기준입니다. 두 PowerShell 창에서 저장소 루트를 기준으로 실행합니다.
+Python 3.11 이상과 Node.js 24에서 실행한다. 서버 키는 `backend/.env`의 `ODSay_API_KEY`, Google 브라우저 키는 `frontend/.env.local`의 `VITE_GOOGLE_MAPS_API_KEY`에 넣는다. 두 파일 모두 Git에서 제외한다.
 
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
-```
+프로젝트 루트에서 PowerShell로 실행한다.
 
 ```powershell
+python -m venv backend/.venv
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 cd frontend
-npm install
-npm run dev
+npm ci
+npm run build
+cd ../backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 4210
 ```
 
-## Google 장소 검색 설정 (선택)
+노트북은 `http://localhost:4210`, 같은 와이파이의 휴대폰은 `http://노트북의-Wi-Fi-IPv4:4210`으로 접속한다. 주소는 `ipconfig`의 Wi-Fi IPv4 항목에서 확인한다. 학교·행사장의 게스트 네트워크가 기기 간 접속을 막으면 LAN 주소로 접근할 수 없다.
 
-키가 없으면 가상 장소 9곳으로 검색합니다. 실제 장소를 검색하려면 다음을 설정합니다.
+휴대폰의 실제 GPS는 사용자가 신뢰하는 HTTPS 주소와 브라우저 위치 권한이 필요하다. 시연용 도메인의 인증서를 준비했다면 uvicorn에 `--ssl-certfile 인증서경로 --ssl-keyfile 개인키경로`를 추가하거나 HTTPS 리버스 프록시를 사용한다. 인증서가 신뢰되고 주소와 일치해야 한다. 로컬 IP의 일반 HTTP 화면에서는 길찾기와 경로선만 시험할 수 있다.
 
-1. `frontend/.env.example`을 `frontend/.env.local`로 복사하고 `VITE_GOOGLE_MAPS_API_KEY`에 브라우저용 키를 넣습니다. 이 파일은 커밋되지 않습니다.
-2. 키에서 Maps JavaScript API와 Places API (New)가 활성화되어 있어야 합니다. HTTP 리퍼러 제한에 `http://localhost:5173/*`를 추가합니다.
-3. Vite는 시작할 때만 환경변수를 읽으므로 `npm run dev`를 다시 시작합니다.
+## 경로와 이탈 판정
 
-검색은 신규 Places 자동완성(`AutocompleteSuggestion.fetchAutocompleteSuggestions`)으로 후보 문구만 받고, 사용자가 고른 1건만 `fetchFields`로 `id`, `displayName`, `location` 필드를 조회합니다. 서울 범위를 우선하며 입력부터 선택까지 같은 세션 토큰을 쓰고, 선택 후 새 세션을 시작합니다. 입력 후 0.4초가 지나고 2글자 이상일 때 검색하고, 같은 검색어를 동시에 중복 요청하지 않습니다. 키 인증 실패나 로딩 오류가 나면 오류를 표시하고 가상 장소 결과로 대체합니다. Google 결과는 화면에서만 쓰며 백엔드에는 선택한 장소의 이름과 좌표만 보냅니다.
+1. 언어를 선택하고 출발 및 도착 역·정류장을 검색한다. ODsay 정류장 검색은 별도 Google 설정 없이 동작한다. Google 장소 검색을 사용하지 않을 때 검색 버튼을 누르면 Photon으로 서울 지역의 일반 장소·주소도 조회한다. Photon은 경로 계산에 사용하지 않는다. 기존 개발 환경 설정 `ODSAY_GOOGLE_COORDINATES_CONFIRMED=true`를 쓰는 경우 Google Places의 일반 장소도 선택할 수 있다. 팀의 외부 시연 승인 상태는 API_COMPLIANCE.md에 기록한다.
+2. 대중교통 검색과 재탐색은 ODsay의 `searchPubTransPathT`를 호출한다. 추천 후보의 `info.mapObj`로 `loadLane`을 조회한다. 동일한 동시 요청은 공유한다. API 인증·한도 오류는 화면에 표시한다.
+3. 같은 교통수단과 양 끝 승하차 위치가 맞는 선만 지도에 실선으로 표시한다. 좌표가 없는 정류장이나 떨어진 노선 조각 사이를 이어 그리지 않는다. 선 조회 실패 시 제공받은 정차 순서를 점선으로 표시할 수 있으며 GPS 판정에서는 제외한다. Google 지도를 로드할 수 없으면 OpenStreetMap 배경 지도를 사용한다.
+4. ODsay 대중교통의 도보 단계에 상세 좌표가 없으면 출발·승차 또는 하차·도착 지점 사이를 굵은 회색 방향 점선으로 표시한다. 해당 상품을 사용할 수 있는 키로 `ODSAY_PAID_ENABLED=true`를 설정하면 ODsay의 도보 API로 구간을 보완한다. 방향 점선은 이탈 거리 계산에서 제외한다. GPS 오차를 포함해 출발점에서 35m 이내이면 출발 지점으로 안내한다. 상세선이 없는 도보 구간 내부에서는 GPS 수신 상태와 상세선 누락을 구분해 표시한다.
+5. 위치 추적을 켜면 선택한 경로와 GPS 위치 사이의 최단거리를 기기에서 계산한다. GPS 오차 반경을 빼도 70m 이상인 위치를 2초 이상 간격으로 3회 확인하면 알림을 띄운다. 첫 신뢰 가능한 위치가 경로에서 확실히 멀면 한 번에 알린다. 이때 오차를 뺀 거리가 250m 이상이고 오차 반경의 두 배 이상이어야 한다. 오차 30m 초과 측정은 이 조건에서만 사용하며, 1km 초과 오차, 10초가 지난 위치, 중복 위치는 제외한다. 기기가 정지해 있어 위치 변경 알림이 뜸하면 새 측정을 요청한다. 알림 후 오차를 더해도 45m 이내인 위치가 2회 확인되면 복귀한다. 반대편 열차가 같은 선로를 달릴 때의 탑승 방향은 이 거리 기준만으로 판단할 수 없다.
+6. 알림에서 재탐색을 누르거나 5초가 지나면 마지막 유효 GPS 위치를 출발점으로 기존 목적지까지 다시 요청한다. 성공 시 경로를 바꾸고 실패하면 기존 안내를 유지한다.
 
-## 백엔드 API 키 설정
+## 인증과 네트워크
 
-ODsay, 서울 열린데이터(일반·지하철), 공공데이터포털, OpenAI 키는 서버 전용입니다. `VITE_` 접두어를 붙이지 않고 `backend/.env`에 넣습니다.
+`/api/health`의 configured 값은 키 입력 여부를 나타낸다. 실제 인증은 역 검색 또는 길찾기로 확인한다. `PROVIDER_AUTH_FAILED`이면 ODsay 콘솔에서 첨부 키가 Server 플랫폼인지와 현재 서버의 **외부 공인 IPv4** 등록 여부를 확인한다. 휴대폰 접속용 사설 IPv4와 구분한다. 시연 와이파이로 변경한 후 다시 확인한다.
 
-1. `backend/.env.example`을 `backend/.env`로 복사하고 값을 채웁니다. 이 파일은 커밋되지 않습니다. 이미 설정된 시스템 환경변수가 있으면 그 값이 우선합니다.
-2. uvicorn을 다시 시작합니다.
-3. http://localhost:8000/api/health 의 `providers`에서 각 키의 입력 여부(true/false)를 확인합니다. 키 값은 표시되지 않으며, true는 입력됐다는 뜻일 뿐 유효성 검증 결과가 아닙니다.
+## 테스트
 
-백엔드 테스트는 `backend` 폴더에서 `.\.venv\Scripts\python.exe -m unittest discover -s app/tests -t .`로 실행합니다.
-
-## 동작 확인
-
-브라우저에서 http://localhost:5173 을 열고 성수를 검색합니다. 장소를 선택해 길찾기를 실행한 뒤 이탈 위치 입력을 2초 이상 간격으로 세 번 누릅니다. 재탐색 후 목적지가 유지되는지 확인합니다.
-
-경로와 위치는 아직 합성 데이터입니다. 장소는 Google Maps 키가 있으면 Google Places, 없으면 합성 데이터를 사용합니다. 가상 도보 구간은 실제 보행 안내에 사용할 수 없습니다. ODsay, 기기 GPS 및 탑승 방향 검증은 후속 통합 범위입니다.
-
-`npm test`로 거리 계산과 이탈 상태 테스트를, `npm run build`로 타입 검사와 프런트엔드 빌드를 실행합니다.
+`backend`에서 `python -m unittest discover -s app/tests -t .`, `frontend`에서 `npm test`와 `npm run build`를 실행한다.

@@ -40,9 +40,9 @@ function walk(points: [number, number, number][]): Deviation[] {
   });
 }
 
-test('GPS 시나리오: 69m는 정상, 70m 첫 측정은 의심, 2초 간격 3회면 이탈 확정', () => {
+test('GPS 시나리오: 69m는 정상, 오차를 감안해 70m를 넘는 첫 측정은 의심, 2초 간격 3회면 이탈 확정', () => {
   assert.equal(walk([[69, 10, 1000]])[0].phase, 'ON_ROUTE');
-  const states = walk([[70.5, 10, 1000], [80, 10, 3000], [90, 10, 5000]]);
+  const states = walk([[81, 10, 1000], [82, 10, 3000], [90, 10, 5000]]);
   assert.deepEqual(states.map((s) => s.phase), ['SUSPECT', 'SUSPECT', 'OFF_ROUTE']);
 });
 
@@ -52,6 +52,6 @@ test('GPS 정확도가 30m보다 나쁘면 120m여도 확정하지 않는다', (
 });
 
 test('이탈 확정 후 45m 이하 2회면 경로 복귀', () => {
-  const states = walk([[100, 10, 1000], [100, 10, 3000], [100, 10, 5000], [50, 10, 7000], [40, 10, 9000], [30, 10, 11000]]);
+  const states = walk([[100, 10, 1000], [100, 10, 3000], [100, 10, 5000], [50, 10, 7000], [34, 10, 9000], [30, 10, 11000]]);
   assert.deepEqual(states.map((s) => s.phase), ['SUSPECT', 'SUSPECT', 'OFF_ROUTE', 'OFF_ROUTE', 'OFF_ROUTE', 'ON_ROUTE']);
 });

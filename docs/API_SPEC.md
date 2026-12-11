@@ -22,6 +22,8 @@
 | POST | /api/routes/search | `{origin:{coordinate,source}, destination:{name,coordinate,source}}` → `{routes[≤3], selectionRule, attribution}`. source=`GOOGLE`이면 계약 확인 전 403 `COMPLIANCE_PENDING` |
 | POST | /api/routes/reroute | search 요청 + `previousRouteId`, `eventId`. 목적지 유지 |
 | POST | /api/simulation/routes/search·reroute | 가상 경로(70m 이탈 감지 시험용). 실제 경로와 분리 |
+| GET | /api/routes/stations | ODsay 역·정류장 검색 |
+| GET | /api/places/search | Photon으로 서울 일반 장소·주소 검색. 결과 좌표만 경로 API에 전달 |
 | GET | /api/health | 키 입력 여부(true/false), ODsay 호출 수, 계약 플래그. 키 값 없음 |
 
 오류 형식: `{code, message, retryable, provider}` (+ `retryAfterSeconds`). 코드: `NO_ROUTE`(404), `COMPLIANCE_PENDING`(403), `QUOTA_EXCEEDED`(429), `PROVIDER_AUTH_FAILED`(502), `UPSTREAM_ERROR`(502), `UPSTREAM_UNAVAILABLE`(503), `PROVIDER_NOT_CONFIGURED`(503).
@@ -42,8 +44,8 @@
 - `info.mapObj`: **`0:0@` 접두어가 없음** → `loadLane` 호출 시 접두어를 붙인다(이미 있으면 중복 금지)
 - `subPath[].trafficType`: 1 지하철, 3 도보 확인. 버스(2) subPath 구조는 첫 경로에 없어 미확인
 - 지하철 subPath: `lane`, `startName/endName`, `startID/endID`, `startX/Y`, `endX/Y`, `way`, `wayCode`, `door`, `passStopList.stations[]`(`index`, `stationID`, `stationName`, `x`, `y`) 등
-- **도보 subPath에는 `distance`, `sectionTime`, `trafficType`만 있고 좌표·형상이 없다.** → 도보 구간은 `geometryStatus=UNAVAILABLE`, 70m 자동 감지 비활성. `searchWalkPathV2` 권한 확인 전까지 직선 등으로 대체하지 않는다
-- `loadLane.result`: `lane[]`(`class`, `type`, `section[]`), `boundary`. `section[].graphPos[]`는 `{x, y}` (x=경도, y=위도로 `[lng, lat]` 변환 예정)
+- **도보 subPath에는 `distance`, `sectionTime`, `trafficType`만 있고 좌표·형상이 없다.** → 도보 구간은 `geometryStatus=UNAVAILABLE`, 상세선이 없는 도보 구간은 두 끝점을 회색 방향 점선으로 표시한다. 이 점선은 이탈 거리 계산에서 제외한다. 출발·승하차 지점 근처에서는 알려진 지점 좌표를 이용한다.
+- `loadLane.result`: `lane[]`(`class`, `type`, `section[]`), `boundary`. `section[].graphPos[]`는 `{x, y}` (x=경도, y=위도로 `[lng, lat]` 변환)
 
 ## ODsay 인증 실패 확인 항목
 

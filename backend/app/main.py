@@ -1,15 +1,19 @@
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .routers.places import router as places_router
 from .routers.routes import odsay, router as routes_router
 from .services.errors import ApiError
 from .settings import settings
 
 app = FastAPI(title="Seoulution Navigation")
 app.include_router(routes_router)
+app.include_router(places_router)
 
 
 @app.exception_handler(ApiError)
@@ -78,3 +82,9 @@ def search(request: SearchRequest):
 @app.post("/api/simulation/routes/reroute")
 def reroute(request: RerouteRequest):
     return simulated_route(request)
+
+
+# One origin serves the built app and its API on a phone. Vite still proxies /api in development.
+dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if (dist / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")

@@ -1,12 +1,14 @@
 """ODsay 대중교통 응답 → 팀 공통 RoutePlan 후보.
 
 공식 명세의 필드를 읽어 화면 안내에 필요한 최소 정보만 담는다. 원본은 반환·저장하지 않는다.
-경로 형상(geometry)은 계약 확인(AGENTS.md 2.2.1 제3조) 전까지 만들지 않고 UNAVAILABLE로 둔다.
+선택 후보의 승하차 지점에 맞는 노선 형상을 별도로 조회한다.
 """
 
 from __future__ import annotations
 
+import asyncio
 import math
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -14,6 +16,7 @@ from typing import Any
 from ..schemas.navigation import RouteSearchRequest
 from .errors import ApiError
 from .odsay_client import OdsayClient
+from .route_geometry import enrich
 
 MAX_CANDIDATES = 3
 TRAFFIC_MODES = {1: "SUBWAY", 2: "BUS", 3: "WALK"}
@@ -48,17 +51,22 @@ def _coordinate(x: Any, y: Any) -> dict | None:
     return {"lat": lat, "lng": lng}
 
 
-def _line_name(mode: str, lanes: Any) -> str | None:
-    if not isinstance(lanes, list) or not lanes:
-        return None
-    names = []
-    for lane in lanes:
+def _line_options(mode: str, lanes: Any) -> list[dict]:
+    options = []
+    for lane in lanes if isinstance(lanes, list) else []:
         if not isinstance(lane, dict):
             continue
-        name = _text(lane.get("name")) if mode == "SUBWAY" else _text(lane.get("busNo"))
-        if name and name not in names:
-            names.append(name)
-    return " / ".join(names) or None
+        rail = mode == "SUBWAY"
+        option = {
+            "name": _text(lane.get("name" if rail else "busNo")),
+            "type": _int(lane.get("subwayCode" if rail else "type")),
+        }
+        color = _text(lane.get("busLaneColor")) if not rail else None
+        if color and re.fullmatch(r"#?[0-9a-fA-F]{6}", color):
+            option["color"] = "#" + color.lstrip("#").upper()
+        if any(value is not None for value in option.values()) and option not in options:
+            options.append(option)
+    return options
 
 
 def _leg(index: int, sub: dict) -> dict | None:
@@ -91,12 +99,15 @@ def _leg(index: int, sub: dict) -> dict | None:
             if isinstance(station, dict) and _text(station.get("stationName")):
                 stations.append({"name": _text(station.get("stationName")),
                                  "coordinate": _coordinate(station.get("x"), station.get("y"))})
+        options = _line_options(mode, sub.get("lane"))
+        names = dict.fromkeys(option["name"] for option in options if option["name"])
         leg.update({
             "startName": _text(sub.get("startName")),
             "endName": _text(sub.get("endName")),
             "start": _coordinate(sub.get("startX"), sub.get("startY")),
             "end": _coordinate(sub.get("endX"), sub.get("endY")),
-            "lineName": _line_name(mode, sub.get("lane")),
+            "lineName": " / ".join(names) or None,
+            "lineOptions": options,
             "directionLabel": _text(sub.get("way")) if mode == "SUBWAY" else None,
             "stationCount": _int(sub.get("stationCount")),
             "stations": stations,
@@ -124,6 +135,7 @@ def normalize_paths(data: dict, request: RouteSearchRequest, now: datetime) -> l
         transfers = sum(1 for leg in legs if leg["mode"] != "WALK") - 1
         candidates.append({
             "routeId": str(uuid.uuid4()),
+            "_mapObj": info.get("mapObj"),
             "source": "ODSAY",
             "pathType": PATH_TYPES.get(_int(path.get("pathType"))),
             "origin": request.origin.coordinate.model_dump(),
@@ -151,7 +163,7 @@ def check_coordinate_policy(request: RouteSearchRequest, google_confirmed: bool)
         )
 
 
-async def search_routes(client: OdsayClient, request: RouteSearchRequest, *, google_confirmed: bool) -> dict:
+async def search_routes(client: OdsayClient, request: RouteSearchRequest, *, google_confirmed: bool, walks: bool = False) -> dict:
     check_coordinate_policy(request, google_confirmed)
     origin, destination = request.origin.coordinate, request.destination.coordinate
     data = await client.get("searchPubTransPathT", {
@@ -160,4 +172,5 @@ async def search_routes(client: OdsayClient, request: RouteSearchRequest, *, goo
     candidates = normalize_paths(data, request, datetime.now(timezone.utc))
     if not candidates:
         raise ApiError("NO_ROUTE", "안내할 수 있는 대중교통 경로가 없습니다.", status=404, provider="ODSAY")
+    await asyncio.gather(*(enrich(client, plan, walks=walks) for plan in candidates))
     return {"routes": candidates, "selectionRule": SELECTION_RULE, "attribution": "ODsay"}

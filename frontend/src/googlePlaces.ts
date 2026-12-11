@@ -72,6 +72,7 @@ export function loadGoogleMaps(language: string): Promise<void> {
     // Google이 키/도메인 인증 실패 시 호출하는 전역 콜백. 키 값은 기록하지 않는다.
     window.gm_authFailure = () => {
       authFailed = true;
+      window.dispatchEvent(new Event('seoulution-map-auth-failed'));
       status = 'FAILED';
     };
     const timer = setTimeout(() => reject(new GooglePlacesError('LOAD_FAILED', '지도 스크립트 로딩 시간이 초과되었습니다.')), LOAD_TIMEOUT_MS);

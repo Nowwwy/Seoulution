@@ -1,8 +1,8 @@
 import type { Coordinate } from './navigation.ts';
 
-export type PlaceSource = 'GOOGLE' | 'SIMULATION' | 'GPS';
+export type PlaceSource = 'OSM' | 'ODSAY' | 'GOOGLE' | 'SIMULATION' | 'GPS';
 // placeId는 Google 결과에만 있으며 세션 안에서만 사용한다(저장·재배포 금지).
-export type Place = { name: string; coordinate: Coordinate; placeId?: string; source: PlaceSource };
+export type Place = { name: string; coordinate: Coordinate; placeId?: string; detail?: string; source: PlaceSource };
 type SyntheticPlace = { name: string; coordinate: Coordinate; aliases: string[] };
 
 // 합성(가상) 장소 목록. 좌표는 시연용 근사값이며 실제 공급자 데이터가 아니다.
@@ -37,6 +37,6 @@ export function searchSyntheticPlaces(query: string, candidates: readonly Synthe
 
 export function samePlace(a: Place | null, b: Place | null): boolean {
   if (a === null || b === null) return false;
-  if (a.placeId && b.placeId) return a.placeId === b.placeId;
+  if (a.placeId && b.placeId) return a.source === b.source && a.placeId === b.placeId;
   return a.name === b.name && a.coordinate.lat === b.coordinate.lat && a.coordinate.lng === b.coordinate.lng;
 }

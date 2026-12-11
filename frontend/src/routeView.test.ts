@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { messagesFor } from './i18n.ts';
-import { describeLeg, describeRoute, errorCode } from './routeView.ts';
+import { describeLeg, describeRoute, errorCode, mapLegend, mapLines } from './routeView.ts';
 import type { RouteLeg, RoutePlan } from './routeView.ts';
 
 // 직접 만든 가짜 구간 데이터만 사용한다.
@@ -44,4 +44,61 @@ test('서버 오류는 code만 쓰고 문구는 번역표에서 가져온다', (
   assert.equal(errorCode(403, { ...body, code: 'UNKNOWN_CODE' }), 'GENERIC');
   assert.equal(errorCode(500, null), 'SERVER_DOWN');
   assert.equal(errorCode(422, { detail: [] }), 'BAD_REQUEST');
+});
+
+test('임시 접속 오류 후 서버 복구를 확인하고 같은 요청을 한 번 재전송한다', async (t) => {
+  const { navigationRequest } = await import('./navigationApi.ts');
+  const payload = JSON.stringify({eventId: 'same-event', destination: 'test station'});
+  const calls: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (path: string, init: RequestInit) => {
+    calls.push(path);
+    if (path === '/api/health') return Response.json({status: 'ok'});
+    assert.equal(init.body, payload);
+    return calls.length === 1 ? new Response('Bad Gateway', {status: 502}) : Response.json({routes: [{}]});
+  });
+  const result = await navigationRequest('/api/routes/reroute', {method: 'POST', body: payload}, new AbortController().signal);
+  assert.equal(result.status, 200);
+  assert.deepEqual(calls, ['/api/routes/reroute', '/api/health', '/api/routes/reroute']);
+});
+
+test('재탐색 취소와 공급자 한도 오류는 다시 요청하지 않는다', async (t) => {
+  const { navigationRequest } = await import('./navigationApi.ts');
+  const unavailable = t.mock.method(globalThis, 'fetch', async () => new Response('', {status: 502}));
+  const controller = new AbortController();
+  await assert.rejects(navigationRequest('/api/routes/reroute', {}, controller.signal, () => controller.abort()), {name: 'AbortError'});
+  assert.equal(unavailable.mock.callCount(), 1);
+  unavailable.mock.restore();
+  const quota = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({code: 'QUOTA_EXCEEDED', message: 'test'}, {status: 429}));
+  const result = await navigationRequest('/api/routes/reroute', {}, new AbortController().signal);
+  assert.equal(errorCode(result.status, result.body), 'QUOTA_EXCEEDED');
+  assert.equal(quota.mock.callCount(), 1);
+});
+
+test('환승하는 호선별 색상과 버스 종류, 도보를 지도와 범례에 같은 순서로 반영한다', () => {
+  const shape: RouteLeg = {...base, geometryStatus: 'VERIFIED', geometry: {type: 'MultiLineString',
+    coordinates: [[[127,37],[127.01,37.01]], [[127.01,37.01],[127.02,37.02]]]}};
+  const rail = (name: string, type?: number): RouteLeg => ({...shape, mode: 'SUBWAY', lineName: name,
+    lineOptions: type ? [{name, type}] : undefined});
+  const bus = (name: string, type: number): RouteLeg => ({...shape, mode: 'BUS', lineOptions: [{name, type}]});
+  const legs = [rail('수도권 5호선', 5), shape, rail('수도권 2호선'), rail('9호선', 9), rail('인천 2호선'),
+    rail('신분당선'), bus('463',11), bus('2016',12), bus('마포01',3), bus('9401',14), bus('01A',13)];
+  const colors = ['#996CAC','#576879','#00A84D','#BDB092','#ED8B00','#D4003B',
+    '#2864C8','#369937','#369937','#D63D3C','#E5B520'];
+  const lines = mapLines({legs} as RoutePlan);
+  assert.deepEqual(lines.map(line => line.color), colors.flatMap(color => [color, color]));
+  assert.deepEqual(Array.from(mapLegend(lines).values(), line => line.color), colors);
+});
+
+test('여러 버스 후보 중 지도 노선 종류로 색을 정하고 도식화한 구간에서도 유지한다', () => {
+  const leg: RouteLeg = {...base, mode: 'BUS', lineName: '2016 / 463', geometryLineType: 11,
+    lineOptions: [{name:'2016', type:12}, {name:'463', type:11}],
+    stations: [{name:'가', coordinate:{lng:127,lat:37}}, {name:'나',coordinate:{lng:127.1,lat:37.1}}]};
+  const line = (leg: RouteLeg) => mapLines({legs:[leg]} as RoutePlan)[0];
+  assert.equal(line(leg).label, '463');
+  assert.equal(line(leg).color, '#2864C8');
+  assert.ok(line(leg).approximate);
+  assert.equal(line({...leg, geometryLineType:null}).color, '#369937');
+  assert.equal(line({...leg, lineOptions:[{name:'공항버스', type:5, color:'#135173'}]}).color, '#135173');
+  assert.equal(line({...leg, lineOptions:[], geometryLineType:null}).color, '#474253');
 });

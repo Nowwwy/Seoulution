@@ -12,6 +12,7 @@ from __future__ import annotations
 import asyncio
 import email.utils
 import time
+from urllib.parse import unquote
 from collections import Counter
 from typing import Any, Awaitable, Callable
 
@@ -20,7 +21,7 @@ import httpx
 from .errors import ApiError
 
 BASE_URL = "https://api.odsay.com/v1/api/"
-ALLOWED_ENDPOINTS = frozenset({"searchPubTransPathT", "loadLane"})
+ALLOWED_ENDPOINTS = frozenset({"searchPubTransPathT", "loadLane", "searchStation", "searchWalkPathV2"})
 PROVIDER = "ODSAY"
 MAX_RETRY_AFTER_SECONDS = 10.0  # 이보다 길게 기다리라고 하면 기다리지 않고 사용자에게 안내한다
 
@@ -72,7 +73,7 @@ class OdsayClient:
                  transport: httpx.AsyncBaseTransport | None = None,
                  force_ipv4: bool = True,
                  sleep: Callable[[float], Awaitable[None]] = asyncio.sleep):
-        self._api_key = api_key
+        self._api_key = unquote(api_key) if api_key else None
         self._timeout = timeout
         self._max_retries = max(0, min(max_retries, 2))
         self._transport = transport

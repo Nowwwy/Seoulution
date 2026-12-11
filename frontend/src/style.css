@@ -43,3 +43,7 @@ fieldset.mode input { flex: none; }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
 .modal { background: #fff; border-radius: 16px; padding: 20px; max-width: 420px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 .modal h2 { margin: 8px 0; color: #b3261e; }
+
+.route-legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; margin: .75rem 0 0; padding: 0; }
+.route-legend li { display: inline-flex; align-items: center; gap: .4rem; }
+.route-legend li span { width: 1.45rem; height: .38rem; border-radius: .3rem; box-shadow: 0 0 0 1px #0002; }

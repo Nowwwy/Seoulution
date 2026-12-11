@@ -1,37 +1,26 @@
-# 주변 도움 시설과 내부 색상
+# 주변 도움시설
 
-## 화면과 사용 흐름
+지도 메뉴 또는 길안내 화면의 도움시설 버튼에서 관광안내소, 파출소·지구대, 병원, 약국, 대사관을 조회합니다. 경로를 정하기 전에도 사용할 수 있습니다.
 
-길안내 지도 오른쪽 상단의 십자가 지도 핀을 누르면 시설 전용 화면으로 이동합니다. 관광안내소·파출소·병원을 선택하면 현재 안내 위치부터 목적지까지 남은 경로 주변의 시설을 조회합니다. 조회와 뒤로 가기는 경로, 탑승 상태, 단계, 정류장 진행 상태와 방향 확인 결과를 변경하지 않습니다. 화면 문구는 한국어·영어·일본어·간체 중국어로 바뀌며 시설명·주소는 결과 원문을 유지합니다.
+- 실제 GPS 위치가 최근 60초 안에 수신되고 추적 상태이면 현재 위치 반경 1km 안에서 찾습니다.
+- 위치 권한이 없거나 GPS를 끄거나 측정값이 만료되면, 직전에 표시된 지도 범위 안에서 찾습니다. 화면을 이동하거나 확대·축소한 뒤 다시 열면 새 범위가 적용됩니다.
+- 목록은 기준점에서 가까운 순으로 최대 30개입니다. GPS 모드에서는 현재 위치, 지도 모드에서는 지도 중심까지의 직선거리를 미터로 표시합니다. 시설을 누르면 앱 지도에 위치를 표시합니다. 출발지를 알면 확인된 도보 경로의 거리와 예상 시간도 표시합니다.
+- 목적지로 설정을 누르면 해당 시설로 안내합니다. 목록으로 돌아가면 기존 여정이 유지됩니다. 주소가 수록된 곳은 원문 주소도 표시합니다.
 
-시설 카드의 도보 길찾기는 Google Maps의 `api=1&travelmode=walking` URL을 새 탭에서 엽니다. 출발 좌표는 카드 위에 표시된 안내 위치 기준이며 실시간 GPS 위치를 확인했다고 가정하지 않습니다. 공급자에서 실제 도보 경로를 조회합니다.
+## 시설 위치 데이터
 
-‘이 시설에서 다시 출발’을 누르면 시설명과 좌표를 출발지로 기존 경로 API를 호출합니다. `destinationRequest`에 보관한 원래 목적지와 좌표를 유지하므로 마지막 정류장 이름을 목적지로 바꾸지 않습니다. 성공했을 때만 새 경로의 첫 단계로 전환합니다. 실패하면 기존 경로와 진행 상태를 유지하며 재시도 안내를 표시합니다. 반복 재출발에서도 원래 목적지를 유지합니다.
+`server/providers/korea-facilities.json.gz`는 대한민국 OpenStreetMap의 시설 태그와 이름·주소·대표 좌표를 담습니다. 시설 누락이나 이전·폐업이 있을 수 있으며 운영 시간, 응급실 수용 여부는 제공하지 않습니다. 지도 배경 API와 별개로 로컬 검색하므로 시설 목록을 여는 데 별도 키가 필요하지 않습니다.
 
-## 공급자
+원본은 2026년 12월 10일자 [Geofabrik 대한민국 추출본](https://download.geofabrik.de/asia/south-korea.html)입니다. © OpenStreetMap contributors. 추출본과 이 시설 데이터베이스의 라이선스는 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)입니다. [출처 표기](https://www.openstreetmap.org/copyright)
 
-- 화면: `src/features/mobile/facilities.js`
-- 컨텍스트·입출력·비동기 조회: `src/shared/facilities.js`
-- 인터페이스: `providers.facilities.search(input)` → `POST /api/facilities`
-- 실제 조회: `server/providers/facilities.mjs`, 기존 `KAKAO_REST_API_KEY` 사용
-- 시연 조회: `server/providers/demo-facilities.mjs`, `--demo`에서만 import
+갱신하려면 Python에 `osmium` 4.x를 설치하고 대한민국 PBF 파일이 있는 폴더에서 `python <저장소>/scripts/build-facilities.py south-korea-latest.osm.pbf`를 실행합니다.
 
-요청은 `{ category: 'tourist'|'police'|'hospital', language, anchor: [경도, 위도], geometry: Point[] }`입니다. 유효한 경로 위치가 없으면 추측 좌표로 조회하지 않습니다. geometry는 남은 경로의 최대 500개 좌표이며, 실제 조회는 현재 위치·중간·목적지의 최대 세 지점에서 반경 2km 키워드 검색 후 경로에서 1.5km 내 결과를 중복 제거합니다. 경로 전체를 빠짐없이 검색하거나 시설 영업·응급 수용 여부를 확인하는 기능은 아닙니다.
+## API
 
-응답은 `{ source: 'demo'|'kakao', facilities: [{ id, name, address, coordinates }] }`입니다. 실제 결과의 `name`은 `place_name`, `address`는 도로명 주소 우선, 없으면 지번 주소입니다. 관광안내·경찰 시설 분류와 병원 `HP8` 카테고리를 확인하고, 임의 시설을 결과로 포함하지 않습니다. 키 누락, 연결 실패, 잘못된 응답을 시연 데이터로 대체하지 않습니다. 조회 중·조회 실패·결과 없음·위치 확인 필요·재계산 실패를 네 언어로 제공합니다. 이전 탭 요청이 늦게 끝나도 현재 선택 결과를 덮어쓰지 않습니다.
+`POST /api/facilities`에 `language`, `category`, `anchor`(경도, 위도)와 `scope`를 보냅니다. `gps`는 서버가 반경을 적용하고 `viewport`는 지도 경계 `bounds`를 요구합니다. 회전 또는 기울임이 있는 Google 지도는 화면의 네 모서리 `corners`도 전달합니다. 응답의 `distanceMeters`는 기준점으로부터의 직선거리입니다. 이전 클라이언트의 경로 좌표열 요청은 기존 공급자로 처리합니다.
 
-시연은 명동관광정보센터·명동파출소·국립중앙의료원 원문 이름과 주소를 사용합니다. 좌표는 대략적입니다. 목록에 시연 표시를 하며 시설에서 출발하는 경로는 명동까지의 예시 연결 단계를 추가합니다. 실제 보행 경로/운행 정보로 사용하지 않습니다. 실제 서비스 화면에는 이 목록과 시연 문구를 표시하지 않습니다.
+`POST /api/facilities/walk`는 출발지와 시설 좌표로 도보 경로를 조회합니다. 검증된 도보 경로가 없으면 `route: null`을 반환하며, 사용자가 목적지를 확정하면 일반 경로 검색으로 이어집니다.
 
-## 색상과 검증
+## 화면 색상
 
 `theme.css`를 기존 스타일 뒤에서 읽습니다. 배경은 흰색, 카드와 구분선은 밝은 회색입니다. 주요 버튼·전용 화면 진입 아이콘·인접역·선택 탭은 `#11151C` 바탕과 `#F9FAFB` 글자를 사용합니다. 반대 방향과 이탈·오류는 따뜻한 주황 계열, 불확실 상태는 따뜻한 노랑 계열입니다. 기존 배치·지도 컨트롤 위치·지도 타일·노선 색·지리 데이터는 유지합니다.
-
-390×844 모바일 화면과 데스크톱 휴대폰 프레임에서 네 언어 시설 탭·버튼의 넘침 여부와 글자 대비, 시설 화면 복귀 시 탑승 상태 보존, 시설 재출발, 방향 확인과 질문 카드 색상을 확인했습니다. `npm test`는 경로 위치 진행, 원래 목적지 보존, DDP 재출발, 느린 요청 무시, 빈 결과·실패 상태, Kakao 원문·분류·거리 필터, 서비스 키 누락 시 실패 처리를 검증합니다. 실제 Kakao/경로 API에 키를 넣은 현장 검증은 별도로 필요합니다.
-
-## 참고 출처
-
-- [Kakao Local API](https://developers.kakao.com/docs/latest/ko/local/dev-guide)
-- [Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started)
-- [서울시 관광안내소 표준 데이터: 명동관광정보센터 주소와 좌표](https://data.seoul.go.kr/dataList/OA-20350/S/1/datasetView.do)
-- [경찰청 전국 지구대·파출소 주소: 명동파출소](https://www.data.go.kr/data/15077036/fileData.do)
-- [국립중앙의료원 센터 오시는 길: 서울 중구 을지로 245](https://22762276.nmc.or.kr/nmc22762276/main/contents.do?menuNo=1600030)

@@ -15,9 +15,10 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
   locate.className='map-location map-touch';locate.dataset.action=['tracking','locating','uncertain'].includes(state.gps.status)?'gps-stop':'gps-start';
   locate.setAttribute('aria-label',t(state.language,['tracking','locating','uncertain'].includes(state.gps.status)?'gpsStop':'gpsStart'));locate.innerHTML=icon('locate',23);el.append(locate);
   let active=true, overlays=[], walkLines=[], cleanup,updateFix=null,updateBearing=null,bearingListener;
+  let stopViewport;
   function fallback() {
     if(!active || cleanup) return;
-    view.googleFailed=true;cleanup=tiles();
+    view.googleFailed=true;stopViewport?.();stopViewport=null;cleanup=tiles();
   }
   window.addEventListener('seoulution-maps-auth-error',fallback);
   (async()=>{
@@ -27,6 +28,23 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
     if(googleAuthFailed()) return fallback();
     const map=view.googleMap ??= new maps.Map(holder,{center:{lat:37.56,lng:126.995},zoom:14,mapId:config.maps.mapId,
       streetViewControl:false,mapTypeControl:false,fullscreenControl:false,gestureHandling:'greedy',clickableIcons:false});
+    const projectionOverlay=new google.maps.OverlayView();
+    projectionOverlay.onAdd=projectionOverlay.draw=projectionOverlay.onRemove=()=>{};
+    projectionOverlay.setMap(map);
+    const saveViewport=()=>{
+      const bounds=map.getBounds(), center=map.getCenter();
+      if(!bounds || !center || !el.clientWidth || !el.clientHeight) return;
+      const viewport={bounds:bounds.toJSON(),center:[center.lng(),center.lat()]};
+      if(map.getHeading() || map.getTilt()) {
+        const region=projectionOverlay.getProjection()?.getVisibleRegion();
+        if(region) viewport.corners=[region.farLeft,region.farRight,region.nearRight,region.nearLeft].map(p=>[p.lng(),p.lat()]);
+      }
+      view.facilityViewport=viewport;
+    };
+    const boundsListener=map.addListener('bounds_changed',saveViewport);
+    const idleListener=map.addListener('idle',saveViewport);
+    saveViewport();
+    stopViewport=()=>{saveViewport();boundsListener.remove();idleListener.remove();projectionOverlay.setMap(null);};
     const bounds=new google.maps.LatLngBounds();
     function pin(point,title,color,caption,cls) {
       const dot=document.createElement('span');dot.className='navigation-pin';dot.style.backgroundColor=color;
@@ -90,7 +108,7 @@ export function mountGoogleJourney(el,state,config,view,selected,tiles) {
     };
     updateFix(state.gps);
   })().catch(fallback);
-  const dispose=()=>{active=false;bearingListener?.remove();window.removeEventListener('seoulution-maps-auth-error',fallback);cleanup?.();for(const o of [...overlays,...walkLines]){if(o.setMap)o.setMap(null);else o.map=null;}};
+  const dispose=()=>{active=false;stopViewport?.();bearingListener?.remove();window.removeEventListener('seoulution-maps-auth-error',fallback);cleanup?.();for(const o of [...overlays,...walkLines]){if(o.setMap)o.setMap(null);else o.map=null;}};
   dispose.updateGPS=gps=>{state={...state,gps};if(cleanup)cleanup.updateGPS?.(gps);else updateFix?.(gps);};
   dispose.updateHeading=()=>cleanup?cleanup.updateHeading?.():updateBearing?.();
   return dispose;

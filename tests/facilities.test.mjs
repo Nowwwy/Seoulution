@@ -4,8 +4,10 @@ import {createStore} from '../src/shared/store.js';
 import {demoRoute} from '../server/providers/demo.mjs';
 import {searchDemoFacilities} from '../server/providers/demo-facilities.mjs';
 import {searchServiceFacilities} from '../server/providers/facilities.mjs';
-import {facilityContext,facilityRouteInput,walkingURL,validateFacilityQuery,createFacilitySearch} from '../src/shared/facilities.js';
-import {renderFacilities,facilityText} from '../src/features/mobile/facilities.js';
+import {facilityContext,validateFacilityQuery,createFacilitySearch} from '../src/shared/facilities.js';
+import {facilityWalkingRoute} from '../server/providers/walking.mjs';
+import {validateRoute} from '../src/shared/contracts.js';
+import {renderFacilityPreview,renderFacilities,facilityText} from '../src/features/mobile/facilities.js';
 const setup=()=>{const store=createStore('en');store.setRoute(demoRoute({}),{destination:'성수',destinationCoordinates:[127.0559,37.5446]});return store;};
 test('facility context follows remaining route progress; querying and back keep all guidance state',async()=>{
  const store=setup(); store.update({boarded:true});store.progressRide();
@@ -18,15 +20,27 @@ test('facility context follows remaining route progress; querying and back keep 
  assert.equal(controller.state.items[0].name,'국립중앙의료원');
  store.update({recoveryRequired:true,location:null});assert.equal(facilityContext(store.get()),null);
 });
-test('facility departures preserve the original destination across repeated detours including DDP',()=>{
- const store=setup(),facility=searchDemoFacilities({...facilityContext(store.get()),category:'tourist'}).facilities[0];
- let request=facilityRouteInput(store.get(),facility);assert.equal(request.destination,'성수');assert.equal(request.origin,facility.name);
- const oldDestination=store.get().destinationRequest;store.setRoute(demoRoute(request),oldDestination);
- assert.equal(store.get().route.steps[0].from.name.en,facility.name);assert.equal(facilityRouteInput(store.get(),facility).destination,'성수');
- store.setRoute(demoRoute({destination:'동대문디자인플라자'}),{destination:'동대문디자인플라자',destinationCoordinates:[127.009,37.567]});
- request=facilityRouteInput(store.get(),facility);const route=demoRoute(request);
- assert.equal(request.destination,'동대문디자인플라자');assert.equal(route.steps[0].kind,'walk');assert.equal(route.steps[1].transport,'bus');
- const url=new URL(walkingURL([126.9864,37.5609],facility));assert.equal(url.searchParams.get('origin'),'37.5609,126.9864');assert.equal(url.searchParams.get('travelmode'),'walking');
+test('a facility preview uses the selected facility as the destination and only verified walking geometry',async()=>{
+ const store=setup(), before=store.get(), from=[126.9864,37.5609], to=[126.988,37.562];
+ const input={origin:'명동역',destination:'오성약국',originCoordinates:from,destinationCoordinates:to};
+ const shape={distanceMeters:250,durationMinutes:4,geometry:[from,to],geometryStatus:'VERIFIED'};
+ const route=validateRoute(await facilityWalkingRoute(input,async()=>shape));
+ assert.equal(route.steps[0].to.name.ko,'오성약국');
+ assert.deepEqual(route.steps[0].from.coordinates,from);
+ for(const lang of ['ko','en','ja','zh']) {
+  assert.ok(route.steps[0].instruction[lang].includes('오성약국'));
+  assert.ok(route.steps.at(-1).title[lang].includes('오성약국'));
+ }
+ assert.equal(await facilityWalkingRoute(input,async()=>null),null);
+ await assert.rejects(facilityWalkingRoute({...input,originCoordinates:null}),/INVALID_INPUT/);
+ for(const language of ['ko','en','ja','zh']) {
+  const html=renderFacilityPreview({...before,language},{facility:{name:'오성약국',address:'서울'},origin:{coordinates:from},route});
+  assert.ok(html.includes(facilityText(language,'question')));
+  assert.match(html,/data-action="facility-confirm"/);
+  assert.match(html,/data-action="facility-list"/);
+  assert.match(html,/id="route-map"/);
+ }
+ assert.equal(store.get().route,before.route);
 });
 test('facility searches ignore stale responses and expose empty, failure and no-context states',async()=>{
  const pending=[];const search=createFacilitySearch(()=>new Promise((resolve,reject)=>pending.push({resolve,reject})));
@@ -55,7 +69,7 @@ test('facility screens translate controls in four languages and escape original 
   for(const status of ['loading','done','error','no-context']) {
    const html=renderFacilities(store.get(),{category:'tourist',status,context,source:'kakao',items:[{id:'a',name:'<img onerror=bad>',address:'원문 주소',coordinates:context.anchor}]});
    assert.ok(html.includes(facilityText(language,'tourist')));assert.ok(!html.includes('<img onerror=bad>'));assert.ok(!html.includes(facilityText(language,'demo')));
-   if(status==='done') {assert.ok(html.includes('원문 주소'));assert.ok(html.includes(facilityText(language,'depart')));assert.ok(html.includes('travelmode=walking'));}
+   if(status==='done') {assert.ok(html.includes('원문 주소'));assert.ok(html.includes(facilityText(language,'preview')));assert.match(html,/data-facility-preview="0"/);assert.doesNotMatch(html,/google\.com\/maps\/dir|data-facility-depart/);}
   }
  }
 });

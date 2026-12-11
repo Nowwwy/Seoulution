@@ -43,6 +43,11 @@ function mountTiles(el, state, mode, view, selectedPlace) {
   };
   const draw = () => {
     const left = center[0]-width/2, top = center[1]-height/2, visible = new Set();
+    const [west,north]=unproject([left,top],zoom), [east,south]=unproject([left+width,top+height],zoom);
+    const wrap=lng=>((lng+180)%360+360)%360-180;
+    const [centerLng,centerLat]=unproject(center,zoom);
+    view.facilityViewport={center:[wrap(centerLng),centerLat],bounds:{west:east-west>=360?-180:wrap(west),
+      east:east-west>=360?180:wrap(east),south,north}};
     svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
     for (let x=Math.floor(left/256); x<=Math.floor((left+width)/256); x++) for (let y=Math.floor(top/256); y<=Math.floor((top+height)/256); y++) {
       if (y<0 || y>=2**zoom) continue;

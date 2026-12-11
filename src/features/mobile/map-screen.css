@@ -127,3 +127,14 @@ body { margin: 0; padding: 0; overflow: hidden; background: #e8e9eb; color: #242
 .secondary-screen .site-header { flex-shrink: 0; }
 .secondary-screen main { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 20px 24px; }
 .secondary-screen .bottom-nav { position: static; flex: 0 0 64px; margin: 0; }
+
+.facility-pick { display: grid; gap: 6px; width: 100%; text-align: start; color: inherit; font: inherit; cursor: pointer; }
+.facility-pick strong { font-size: 1.05rem; }
+.facility-view { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; }
+.secondary-screen main.facility-preview { display: flex; flex-direction: column; padding: 0; }
+.facility-preview .map-pane { min-height: 150px; }
+.facility-decision { flex: 0 0 auto; padding: 12px 16px max(12px,env(safe-area-inset-bottom)); background: white; }
+.facility-decision h2,.facility-decision p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.facility-decision p { font-size: .9rem; }
+.facility-buttons { display: flex; gap: 8px; margin-top: 10px; }
+.facility-buttons button { min-height: 44px; flex: 1; }

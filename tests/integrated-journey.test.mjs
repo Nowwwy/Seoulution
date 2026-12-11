@@ -28,3 +28,12 @@ test('missing stop order cannot generate an adjacent station for direction check
   const route=mobileRoute(incomplete,input),state={route,stepIndex:1,language:'ko'};
   assert.deepEqual(photoContext(state).leg.stops,[]);assert.equal(adjacencyFor(state),null);
 });
+
+test('a precise GPS fix in a geometry gap explains the missing walk instead of blaming the device',async()=>{
+  const {deviationStatus}=await import('../src/features/navigation/views.js');
+  const state={route:mobileRoute(plan,input),stepIndex:0,language:'ko',gps:{status:'tracking',position:{accuracy:7}},
+    deviation:{phase:'ON_ROUTE',uncertain:true,distance:null,detail:'walkGap'}};
+  assert.match(deviationStatus(state),/도보 상세선/);
+  state.deviation={phase:'ON_ROUTE',uncertain:false,distance:0,detail:'origin'};
+  assert.match(deviationStatus(state),/출발/);
+});

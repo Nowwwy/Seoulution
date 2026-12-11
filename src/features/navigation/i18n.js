@@ -1,6 +1,11 @@
 /** 길찾기·지도·GPS 이탈 문구(경로 담당). mobile/i18n.js 사전에 합쳐서 t()로 사용한다. */
 export const navigationMessages = {
   ko: {
+    atOrigin: '출발 지점에 있어요.',
+    walkGap: 'GPS 위치를 확인했어요. 이 구간은 도보 상세선이 없어 이탈 판정을 잠시 보류해요.',
+    waitingFix: "GPS 위치를 기다리고 있어요.",
+    gpsLowAccuracy: "위치 오차가 커요. 경로와 충분히 멀리 떨어져 있을 때만 이탈을 알려드려요.",
+    phaseUncertain: '70m 이탈 기준 근처예요. 다음 위치 측정을 기다리고 있어요.',
     autoRecoverNote: '5초 뒤 현재 위치에서 경로를 다시 찾아요. 닫으면 취소돼요.',
     errorPlaceNotSelected: '출발지와 목적지를 검색한 뒤 목록에서 장소를 선택해주세요.',
     errorNoRoute: '대중교통 경로를 찾지 못했어요. 두 장소가 너무 가깝거나 대중교통이 없는 구간일 수 있어요.',
@@ -18,6 +23,11 @@ export const navigationMessages = {
     mapKeyMissing: 'Google 지도 키가 설정되지 않아 지도를 표시할 수 없어요. 아래 경로 안내를 이용하세요.', mapLoadFailed: 'Google 지도를 불러오지 못했어요. 아래 경로 안내를 이용하세요.', mapCurrent: '현재 위치', mapStart: '출발', mapEnd: '도착', mapNoLine: '경로선은 공급자 형상이 확인된 구간만 표시해요.'
   },
   en: {
+    atOrigin: 'At the departure point.',
+    walkGap: 'GPS location confirmed. The detailed walking path is unavailable here, so off-route checks are paused.',
+    waitingFix: "Waiting for a GPS fix.",
+    gpsLowAccuracy: "Location accuracy is low. Alerts require a clear separation from the route.",
+    phaseUncertain: 'Near the 70 m boundary. Waiting for another location reading.',
     autoRecoverNote: 'A new route starts in 5 seconds. Close to cancel.',
     errorPlaceNotSelected: 'Search for your start and destination, then choose a place from the list.',
     errorNoRoute: 'No public transit route was found. The places may be too close, or there may be no transit service.',
@@ -35,6 +45,11 @@ export const navigationMessages = {
     mapKeyMissing: 'No Google Maps key is configured, so the map cannot be shown. Use the route steps below.', mapLoadFailed: 'Could not load Google Maps. Use the route steps below.', mapCurrent: 'Current location', mapStart: 'Start', mapEnd: 'End', mapNoLine: 'Route lines are shown only for steps with a confirmed provider shape.'
   },
   ja: {
+    atOrigin: '出発地点にいます。',
+    walkGap: '現在地を確認しました。この区間は徒歩経路の詳細がないため、逸脱判定を保留します。',
+    waitingFix: "GPS位置情報を待っています。",
+    gpsLowAccuracy: "位置誤差が大きいため、経路から十分に離れたときだけ通知します。",
+    phaseUncertain: '70mの判定境界付近です。次の測位を待っています。',
     autoRecoverNote: '5秒後に現在地から再検索します。閉じると取り消せます。',
     errorPlaceNotSelected: '出発地と目的地を検索し、一覧から場所を選択してください。',
     errorNoRoute: '公共交通機関の経路が見つかりませんでした。距離が近すぎるか、公共交通機関のない区間の可能性があります。',
@@ -52,6 +67,11 @@ export const navigationMessages = {
     mapKeyMissing: 'Google Mapsのキーが設定されていないため地図を表示できません。下の経路案内をご利用ください。', mapLoadFailed: 'Google Mapsを読み込めませんでした。下の経路案内をご利用ください。', mapCurrent: '現在地', mapStart: '出発', mapEnd: '到着', mapNoLine: '経路線は提供元の形状が確認された区間のみ表示します。'
   },
   zh: {
+    atOrigin: '位于出发地点。',
+    walkGap: '已确认 GPS 位置。此处缺少详细步行路线，暂缓偏离判断。',
+    waitingFix: "正在等待 GPS 定位。",
+    gpsLowAccuracy: "定位误差较大，仅在明显远离路线时提醒。",
+    phaseUncertain: '接近 70 米判断边界，正在等待下一次定位。',
     autoRecoverNote: '5秒后从当前位置重新规划。关闭即可取消。',
     errorPlaceNotSelected: '请搜索出发地和目的地，并从列表中选择地点。',
     errorNoRoute: '未找到公共交通路线。两地可能太近，或该路段没有公共交通。',

@@ -40,7 +40,15 @@ export function deviationStatus(state) {
   if (!state.deviation && !hasGeometry(step)) return `<p class="deviation-status muted">${tr(language, 'noGeometry')}</p>`;
   const d = state.deviation;
   if (!d) return '';
-  const label = d.uncertain ? 'positionUncertain' : d.phase === 'OFF_ROUTE' ? 'confirmed' : d.phase === 'SUSPECT' ? 'suspect' : 'onRoute';
+  const accuracy = state.gps.position?.accuracy;
+  let label = d.phase === 'OFF_ROUTE' ? 'confirmed' : d.phase === 'SUSPECT' ? 'suspect' : d.detail === 'origin' ? 'atOrigin' : 'onRoute';
+  if (d.uncertain) {
+    if (accuracy > 30) label = 'gpsLowAccuracy';
+    else if (d.detail === 'walkGap') label = 'walkGap';
+    else if (d.detail === 'transitGap') label = 'noGeometry';
+    else if (Number.isFinite(d.distance) && Math.abs(d.distance - 70) <= accuracy) label = 'phaseUncertain';
+    else label = 'waitingFix';
+  }
   const distance = !d.uncertain && Number.isFinite(d.distance) ? ` · ${tr(language, 'distance', { meters: Math.round(d.distance) })}` : '';
   const badge = state.gps.position?.source === 'SIMULATION' ? `<span class="pill sim-badge">${tr(language, 'gpsSimulated')}</span>` : '';
   return `<p class="deviation-status phase-${e(label)}">${badge}${tr(language, label)}${distance}</p>`;

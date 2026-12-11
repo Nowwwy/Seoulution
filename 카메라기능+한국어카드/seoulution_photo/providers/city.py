@@ -30,6 +30,14 @@ class RailIndex:
             self.rail_by_name[term(name)].append(sid)
             self.rail_code_ids[sid.split('/')[1]].append(sid)
             aliases = {term(label) for label in [name, *translations] if label}
+            # OCR can join the Korean name to its translation on the same display row.
+            # Only register complete pairs which the station dataset assigns to the same stop.
+            korean = term(name)
+            for label in translations:
+                translated = term(label)
+                if translated and translated != korean:
+                    for variant in {translated, re.sub("[-']", "", translated)}:
+                        aliases.update((korean + variant, variant + korean))
             self.terms[sid] = aliases
             for alias in aliases:
                 spellings[alias].add(name)

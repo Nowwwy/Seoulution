@@ -27,8 +27,14 @@ models and packages keep their own licenses, including:
 
 - server/providers/seoul-places.json.gz: ODbL 1.0, (c) OpenStreetMap contributors
   (see server/providers/seoul-places.LICENSE.md)
+- server/providers/korea-facilities.json.gz: ODbL 1.0, (c) OpenStreetMap
+  contributors (see docs/FACILITIES.md)
 - public/images/*.jpg: Seoul Tourism Organization, Visit Seoul archive,
-  KOGL Type 1 (attribution required)
+  KOGL Type 1 (attribution required; see docs/PHOTO-CREDITS.md)
 - OCR models and tessdata: Apache License 2.0 (see the LICENSE files next to them)
-- features/photo-ocr/backend/signs/chungmuro-line4-photo.jpg: CC BY-SA 4.0
-  (see features/photo-ocr/backend/signs/CREDITS.md)
+- chungmuro-line4-photo.jpg, photographed by LERK: CC BY-SA 4.0
+  - 카메라기능+한국어카드/examples/ (see CREDITS.md in that folder)
+  - features/photo-ocr/backend/signs/ (see CREDITS.md in that folder)
+
+The full list of third-party packages, data, images, models and services is in
+SBOM.md.

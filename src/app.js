@@ -24,13 +24,14 @@ import { icon } from './features/mobile/html.js';
 import { t } from './features/mobile/i18n.js';
 import { readLanguage, rememberLanguage } from './features/mobile/preferences.js';
 import { renderWelcome, mountWelcome } from './features/mobile/welcome.js';
-import { mountSheet, sheetBounds, guidanceSheetBounds } from './features/mobile/sheet.js';
+import { mountSheet, sheetBounds, guidanceSheetBounds, trackSearchKeyboard } from './features/mobile/sheet.js';
 import { localized, validPoint } from './shared/contracts.js';
 
 let savedLanguage = null;
 try { savedLanguage = readLanguage(localStorage); } catch { /* Storage may be disabled. */ }
 const language = savedLanguage || navigator.language.slice(0,2);
 const store = createStore(language), providers = createProviders(), root = document.querySelector('#app');
+trackSearchKeyboard(root);
 let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, showWelcome = !savedLanguage, operation = 0;
 let miniRouteCleanup=()=>{},swipeCleanup=()=>{},sectorLockUntil=0;
 const surfaceFocus=createSurfaceFocus();

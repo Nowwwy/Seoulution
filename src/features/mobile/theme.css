@@ -66,7 +66,7 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .facilities-screen > .facility-error { padding:15px; margin-bottom:15px; border:1px solid #E8B88F; border-radius:12px; font-size:14px; line-height:1.8; }
 .facilities-screen > .fine-print { margin-top:20px; }
 /* Compact icon shortcuts keep more of the map visible. */
-.phone-shell .guidance-shortcuts { left:16px; justify-content:flex-end; gap:6px; }
+.phone-shell .guidance-shortcuts { justify-content:flex-end; gap:6px; }
 .phone-shell .guidance-shortcuts .map-touch { flex:0 0 42px; width:42px; min-height:44px; height:44px; }
 .camera-context { display:flex; align-items:start; justify-content:space-between; gap:14px; margin-bottom:15px; }
 .camera-context > .place-name { font-size:21px; }
@@ -180,7 +180,7 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .journey-confetti i { position:absolute; width:5px; height:10px; border-radius:2px; left:var(--confetti-x); top:-15px; animation:confetti-fall 1.8s var(--confetti-delay) ease-out both; background:#DDB46D; }
 .journey-confetti .confetti-1 { background:#89919C; }.journey-confetti .confetti-2 { background:#11151C; }.journey-confetti .confetti-3 { background:#E8C995; }
 @keyframes confetti-fall { 0% { transform:translateY(-20px) rotate(0);opacity:0; } 10% {opacity:.9;} 100% { transform:translateY(750px) rotate(420deg);opacity:0; } }
-@media(min-width:681px) { .phone-shell .guidance-mode .guidance-shortcuts {top:118px;} }
+@media(min-width:681px) and (hover:hover) and (pointer:fine) { .phone-shell .guidance-mode .guidance-shortcuts {top:118px;} }
 @media(max-height:620px) { .phone-shell .sector-target .place-name {font-size:18px;} .sector-card {padding:8px 12px 6px;gap:4px;} .sector-feedback{height:28px;} .phone-shell .sector-complete{height:56px;min-height:56px;font-size:14px;} .sector-dock-bottom{height:34px;} .sector-card .location-kind{font-size:10px;} .sector-swipe-hint{font-size:9px;} }
 @media(prefers-reduced-motion:reduce) { .sector-card,.route-sheet {transition:none!important;} .sector-pop,.journey-confetti i {animation:none!important;} }
 .phone-shell .guidance-mode.sheet-collapsed .sheet-content {display:none;}
@@ -390,6 +390,12 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .phone-shell .inline-results .place-result {min-height:48px;padding:8px 10px;}
 .phone-shell .inline-results .place-result strong {font-size:13px;overflow-wrap:anywhere;}
 .phone-shell .inline-results .place-result small {font-size:10px;}
+.sheet-content:has(.inline-results:not([hidden])),
+.compact-route-form:has(.inline-results:not([hidden])),
+.compact-fields:has(.inline-results:not([hidden])) {display:flex;flex-direction:column;min-height:0;}
+.compact-fields:has(.inline-results:not([hidden])) .route-field,
+.compact-route-form:has(.inline-results:not([hidden])) .route-submit {flex-shrink:0;}
+.phone-shell .route-sheet .inline-results:not([hidden]) {min-height:78px;}
 .planner-recommendations {width:100%;min-width:0;display:flex;flex-direction:column;gap:8px;}
 .planner-recommendations h1 {font-size:16px;line-height:1.4;}
 .planner-candidates {display:grid;gap:8px;}
@@ -413,6 +419,10 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 .candidate-walks[open] summary > svg:last-child {transform:rotate(180deg);}
 .candidate-walks ul {position:relative;margin:0 0 5px;padding-inline-start:18px;overflow-wrap:anywhere;}
 .planner-recommendations > button {min-height:44px;border-radius:10px;font-size:13px;}
+.sheet-content:has(> .planner-recommendations) {display:flex;flex-direction:column;}
+.planner-recommendations {min-height:0;max-height:100%;}
+.planner-recommendations > h1,.planner-recommendations > button {flex:none;}
+.planner-candidates {min-height:0;overflow-y:auto;overscroll-behavior:contain;}
 @media (max-height:620px) {
  .planner-recommendations,.planner-candidates {gap:5px;}
  .candidate-option {padding-block:6px 2px;}
@@ -527,3 +537,13 @@ body:not(.welcome-mode) .phone-shell { background:#fff; }
 @media(max-width:360px) {.phone-shell .paired-locations .place-name {font-size:16px;}.phone-shell .paired-locations .place-name small {font-size:10px;}}
 .map-gps-status {position:absolute;left:12px;right:12px;bottom:45px;z-index:3;pointer-events:none;background:#fffffff2;color:#59636F;border-radius:8px;padding:6px 8px;font-size:11px;line-height:1.4;}
 .map-gps-status[hidden] {display:none;}
+
+/* In a shallow map the controls share one row above the attribution. */
+@container journey-map (max-height:260px) {
+  .phone-shell .map-pane .map-location {left:6px;bottom:22px;width:40px;height:44px;}
+  .phone-shell .map-pane .map-zoom {bottom:22px;right:6px;flex-direction:row;}
+  .phone-shell .map-pane .map-zoom .map-touch {width:40px;height:44px;}
+  .phone-shell .guidance-mode .map-zoom {left:50px;right:auto;}
+  .phone-shell .guidance-mode .guidance-shortcuts {top:auto;bottom:22px;right:6px;gap:3px;}
+  .phone-shell .map-pane .map-attribution {bottom:2px;}
+}

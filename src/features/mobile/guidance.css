@@ -103,7 +103,7 @@
 .bus-gps-status details button { padding: 9px; font-size: 12px; margin: 4px; }
 .dedicated-empty { padding: 50px 10px; text-align: center; }
 .dedicated-empty p { color: #84939d; font-size: 15px; line-height: 1.8; margin-bottom: 25px; }
-@media (min-width:681px) { .phone-shell .guidance-shortcuts { top: 118px; } .phone-shell .dedicated-header { padding-top: 38px; min-height: 99px; } }
+@media (min-width:681px) and (hover:hover) and (pointer:fine) { .phone-shell .guidance-shortcuts { top: 118px; } .phone-shell .dedicated-header { padding-top: 38px; min-height: 99px; } }
 @media (max-width:360px) { .spoken-card { padding: 23px 20px; } .spoken-question { font-size: 26px; } .guidance-location > .place-name { font-size: 16px; } .destination-card { padding: 9px 11px; } .destination-card .place-name { font-size: 13px; } }
 
 .destination-card .place-name strong,.destination-card .place-name small{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.destination-card>.place-name{min-width:0;width:100%}

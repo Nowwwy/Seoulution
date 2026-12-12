@@ -1,6 +1,34 @@
+// Safari can pan and shrink just the visual viewport while an input has focus.
+export function trackSearchKeyboard(root) {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  let frame;
+  function sync() {
+    const id = document.activeElement?.id;
+    const editing = ['origin','destination','place-query'].includes(id);
+    if (!editing || Math.abs(viewport.scale - 1) > .01 || window.innerHeight - viewport.height < 80) {
+      delete root.dataset.keyboard;
+      root.style.removeProperty('--visible-height');
+      root.style.removeProperty('--visible-top');
+      return;
+    }
+    root.dataset.keyboard = id === 'place-query' ? 'map' : 'route';
+    root.style.setProperty('--visible-height', viewport.height + 'px');
+    root.style.setProperty('--visible-top', viewport.offsetTop + 'px');
+  }
+  function schedule() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(sync);
+  }
+  viewport.addEventListener('resize',schedule);
+  viewport.addEventListener('scroll',schedule);
+  root.addEventListener('focusin',schedule);
+  root.addEventListener('focusout',schedule);
+}
+
 export function sheetBounds(height, mapMinimum = 248) {
-  // Leave room for the floating search, 90px zoom controls and attribution.
-  const max = Math.max(180, height - mapMinimum);
+  // On short viewports keep the form open even with the browser bars visible.
+  const max = Math.min(height, Math.max(216, height - mapMinimum));
   const min = Math.min(116, max);
   const base = Math.min(max, Math.max(260, Math.min(310, height * .35)));
   return { min, base, max };
@@ -10,7 +38,7 @@ export function clampSheet(value, height, mapMinimum = 248) {
   return Math.max(min, Math.min(max, value));
 }
 export function guidanceSheetBounds(height) {
-  const max=Math.max(184,height-220),min=Math.min(184,max);
+  const max=Math.min(height,Math.max(216,height-220)),min=Math.min(184,max);
   return {min,max,base:Math.min(max,Math.max(348,Math.min(360,height*.40)))};
 }
 export function mountSheet(screen, view) {
@@ -18,25 +46,35 @@ export function mountSheet(screen, view) {
   const bounds=screen.classList.contains('guidance-mode')?guidanceSheetBounds:sheetBounds;
   let plannerResults;
   const sheet = screen.querySelector('.route-sheet'), handle = screen.querySelector('.sheet-handle');
+  const topBar = screen.querySelector('.map-topbar');
+  const mapControlsHeight = () => topBar.offsetTop + topBar.offsetHeight + 70;
   let drag = null, moved = false, height = screen.clientHeight, frame, contentMax = 0, disposed = false;
   const update = value => {
-    view.sheetHeight = Math.max(bounds(height).min,Math.min(Math.max(bounds(height).max,contentMax,plannerResults?height-170:0),value));
+    // A landscape side panel or an open software keyboard owns the entire pane.
+    // Keep the user's portrait drag position for when they return.
+    if (!handle.offsetHeight) {
+      screen.classList.remove('sheet-collapsed','sheet-expanded');
+      return;
+    }
+    const limits = bounds(height);
+    const max = Math.max(limits.max,contentMax,plannerResults ? height - mapControlsHeight() : 0);
+    view.sheetHeight = Math.max(limits.min,Math.min(max,value));
     // CSSOM property updates are compatible with the application's strict CSP.
     screen.style.setProperty('--sheet-height', `${view.sheetHeight}px`);
-    const { min } = bounds(height), max=Math.max(bounds(height).max,contentMax);
+    const { min } = limits;
     handle.setAttribute('aria-valuenow', Math.round(view.sheetHeight));
     handle.setAttribute('aria-valuemin', Math.round(min)); handle.setAttribute('aria-valuemax', Math.round(max));
     screen.classList.toggle('sheet-collapsed', view.sheetHeight < 210);
     screen.classList.toggle('sheet-expanded', view.sheetHeight > bounds(height).base + 40);
   };
   const fitContent = () => {
-    if(disposed || drag || !screen.classList.contains('guidance-mode') || view.sheetHeight<210)return;
+    if(disposed || drag || !handle.offsetHeight || !screen.classList.contains('guidance-mode') || view.sheetHeight<210)return;
     const content=screen.querySelector('.sheet-content');
     if(!content?.querySelector('.active-guidance'))return;
     const overflow=Math.max(0,content.scrollHeight-content.clientHeight);
     if(overflow<2)return;
     const needed=Math.ceil(view.sheetHeight+overflow+2);
-    contentMax=Math.max(bounds(height).max,Math.min(height-160,needed));
+    contentMax=Math.max(bounds(height).max,Math.min(height-mapControlsHeight(),needed));
     if(view.sheetHeight>=contentMax)return;
     screen.classList.add('sheet-dragging');update(Math.min(needed,contentMax));
     sheet.getBoundingClientRect();screen.classList.remove('sheet-dragging');
@@ -73,6 +111,7 @@ export function mountSheet(screen, view) {
       screen.classList.add('sheet-dragging');
       update(!view.sheetHeight || Math.abs(view.sheetHeight-bounds(old).base) < 2 ? bounds(height).base : view.sheetHeight);
       sheet.getBoundingClientRect();
+      if (plannerResults) fitPlanner();
       fitContent();
       if (!drag) screen.classList.remove('sheet-dragging');
     });
@@ -85,7 +124,10 @@ export function mountSheet(screen, view) {
     plannerResults=screen.querySelector('.inline-results:not([hidden]),.planner-recommendations');
     if(plannerResults) {
       const content=screen.querySelector('.sheet-content');
-      const needed=Math.ceil(content.scrollHeight+handle.getBoundingClientRect().height+8);
+      const cards=plannerResults.querySelector('.planner-candidates');
+      const innerOverflow=cards ? cards.scrollHeight-cards.clientHeight :
+        Math.max(0,Math.min(plannerResults.scrollHeight,154)-plannerResults.clientHeight);
+      const needed=Math.ceil(content.scrollHeight+innerOverflow+handle.offsetHeight);
       update(Math.max(bounds(height).base,needed));
     } else if(wasOpen) update(bounds(height).base);
   };

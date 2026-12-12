@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sheetBounds, clampSheet } from '../src/features/mobile/sheet.js';
+import { sheetBounds, clampSheet, guidanceSheetBounds } from '../src/features/mobile/sheet.js';
 import { project, unproject } from '../src/features/navigation/map.js';
 import { searchDemoPlaces, searchServicePlaces } from '../server/providers/places.mjs';
 import { renderJourney } from '../src/features/mobile/journey.js';
@@ -15,6 +15,14 @@ test('sheet keeps a usable default, clamps dragging and leaves visible map space
     assert.equal(clampSheet(2000,height),max);
   }
   assert.ok(sheetBounds(844).base < 844 * .4);
+});
+test('short viewports initially show both the planner and guidance in the open state', () => {
+  for (const height of [320,375,430]) {
+    for (const bounds of [sheetBounds(height),guidanceSheetBounds(height)]) {
+      assert.ok(bounds.base >= 210 && bounds.base <= height);
+      assert.ok(bounds.min < 210);
+    }
+  }
 });
 test('map zoom projection preserves geographic coordinates without changing provider tiles', () => {
   const point=[126.9864,37.5609];

@@ -32,7 +32,8 @@ try { savedLanguage = readLanguage(localStorage); } catch { /* Storage may be di
 const language = savedLanguage || navigator.language.slice(0,2);
 const store = createStore(language), providers = createProviders(), root = document.querySelector('#app');
 trackSearchKeyboard(root);
-let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, showWelcome = !savedLanguage, operation = 0;
+let showWelcome = true;
+let config, photo = null, mapCleanup = () => {}, welcomeCleanup = () => {}, operation = 0;
 let miniRouteCleanup=()=>{},swipeCleanup=()=>{},sectorLockUntil=0;
 const surfaceFocus=createSurfaceFocus();
 let rerouteController=null, fieldTimer=null, deviation=null, alertArmed=true;

@@ -45,7 +45,7 @@
 | Valhalla (`valhalla1.openstreetmap.de`) | 도보 경로 | `server/providers/walking.mjs` | 없음 | FOSSGIS 공개 서버 이용 정책 |
 | OSRM (`routing.openstreetmap.de`) | 도보 경로(대체) | `server/providers/walking.mjs` | 없음 | FOSSGIS 공개 서버 이용 정책 |
 | Kakao Local API (`dapi.kakao.com`) | 장소·주변 시설 검색 (선택) | `server/providers/places.mjs`, `server/providers/facilities.mjs` | `KAKAO_REST_API_KEY` (서버) | Kakao Developers 약관. 현재 키 미설정 |
-| OpenAI API (`api.openai.com`) | 사진 판독 보조 (선택) | `카메라기능+한국어카드/seoulution_photo/providers/openai.py` | `OPENAI_API_KEY` (서버) | 기본 꺼짐. `PHOTO_OCR_USE_CLOUD=1`일 때만 사용. 현재 키 미설정 |
+| OpenAI API (`api.openai.com`) | 사진 판독 보조 (선택). 모델 `gpt-5.4-mini`(기본값, `OPENAI_MODEL`로 변경 가능) | `카메라기능+한국어카드/seoulution_photo/providers/openai.py` | `OPENAI_API_KEY` (서버) | 기본 꺼짐. `PHOTO_OCR_USE_CLOUD=1`일 때만 사용. 현재 키 미설정 |
 | 서울 열린데이터광장·공공데이터포털 | 버스 노선·실시간 지하철 도착 | `features/photo-ocr/` (참고용, 통합 앱에서 실행 안 함) | `SEOUL_*`, `PUBLIC_DATA_API_KEY` (서버) | 공공누리 등 각 데이터 이용 조건. HTTP 전용 |
 | RapidOCR 모델 저장소 (`modelscope.cn`) | OCR 기본 모델 최초 다운로드 | `rapidocr` 패키지 | 없음 | Apache-2.0 |
 
@@ -234,6 +234,7 @@
 
 | 도구 | 제공 | 용도 |
 |---|---|---|
+| OpenAI Codex | OpenAI | 기능 구현과 테스트 작성(참가신청서 개발계획). 작업 지침 문서 `AGENTS.md`를 코드 주석이 참조하지만 저장소에는 아직 없습니다. |
 | Claude Code (Claude 데스크톱 앱) | Anthropic | 저장소 점검, 실행 환경 구성, 문서(LICENSE·README·SBOM) 작성 |
 | 내장 브라우저 도구 (Claude 데스크톱 앱) | Anthropic | 로컬 앱 화면 확인 |
 | _(팀원별 사용 도구 추가 필요)_ | | |
